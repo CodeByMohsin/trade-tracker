@@ -54,6 +54,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .h,.hk i{width:var(--c,10px);height:var(--c,10px);border-radius:2px;background:var(--hc);box-shadow:inset 0 0 0 1px var(--he);border:0;padding:0;min-height:0}
 .h{cursor:pointer;padding:0;display:grid;place-items:center;font-size:calc(var(--c)*.72);line-height:1}.h:hover{box-shadow:inset 0 0 0 1px var(--mut)}
 .h.sel{outline:2px solid var(--ink);outline-offset:1px}
+.h.today,.h.today:hover{box-shadow:inset 0 0 0 1px #fde68a}
 .hk{display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.hk i{display:inline-block;--c:10px}.hk b{font-weight:400;margin-inline:4px}
 @media(max-width:600px){.hk{justify-content:center}}
 .p1{background:var(--g1)!important}.p2{background:var(--g2)!important}.p3{background:var(--g3)!important}.p4{background:var(--g4)!important}
@@ -402,7 +403,7 @@ function render(){
 }
 // Year heatmap: one column per week (Mon at top). Shade = amount vs the year's biggest move.
 function heat(ys){
- const mx=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
+ const mx=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));const td=key(new Date());
  $('heat').innerHTML=MN.map((m,mi)=>{
   const off=(new Date(year,mi,1).getDay()+6)%7,days=new Date(year,mi+1,0).getDate();
   let c='';
@@ -410,7 +411,7 @@ function heat(ys){
    const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],j=d-1+off,a=Math.abs(+e?.amt||0);
    const cls=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
    const lbl=`${m} ${d}`+(e?.r?`: ${RL[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'')+(e?.st?' '+e.st:'');
-   c+=`<button class="h ${cls}${stf.size&&!stHit(e)?' off':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
+   c+=`<button class="h ${cls}${stf.size&&!stHit(e)?' off':''}${k===td?' today':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
   }
   return `<div class="hm"><span>${m}</span><div class="hg">${c}</div></div>`;
  }).join('');
