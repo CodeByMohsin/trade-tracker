@@ -32,8 +32,8 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 /* Year heatmap, styled after GitHub's contribution graph: small 2px-round squares, GitHub's greens (reds for loss),
    a faint edge on each square, legend under the graph. Each month is a small calendar: days run left to right, Mon to Sun. */
 :root{--hc:light-dark(#ebedf0,#161b22);--he:light-dark(#1f23280f,#ffffff0d);--g1:light-dark(#9be9a8,#0e4429);--g2:light-dark(#40c463,#006d32);--g3:light-dark(#30a14e,#26a641);--g4:light-dark(#216e39,#39d353);--r1:light-dark(#ffcecb,#5d0f12);--r2:light-dark(#ff8182,#8e1519);--r3:light-dark(#e5534b,#da3633);--r4:light-dark(#b62324,#f85149)}
-#heat{--n:6;--c:clamp(9px,calc((min(100vw,1240px) - 120px - (var(--n) - 1)*16px)/(var(--n)*7) - 3px),16px);display:grid;grid-template-columns:repeat(var(--n),max-content);justify-content:space-between;gap:16px;padding:3px}
-@media(max-width:899px){#heat{--n:4}}@media(max-width:600px){#heat{--n:3}}
+#heat{--cols:6;--c:clamp(9px,calc((min(100vw,1240px) - 120px - (var(--cols) - 1)*16px)/(var(--cols)*7) - 3px),16px);display:grid;grid-template-columns:repeat(var(--cols),max-content);justify-content:space-between;gap:16px;padding:3px}
+@media(max-width:899px){#heat{--cols:4}}@media(max-width:600px){#heat{--cols:3}}
 .hm{display:flex;flex-direction:column;gap:6px;flex:none}.hm span{font-size:12px;color:var(--mut);line-height:1}
 .hg{display:grid;grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--c);gap:3px}
 .h,.hk i{width:var(--c,10px);height:var(--c,10px);border-radius:2px;background:var(--hc);box-shadow:inset 0 0 0 1px var(--he);border:0;padding:0;min-height:0}
