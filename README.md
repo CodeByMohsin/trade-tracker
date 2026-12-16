@@ -14,9 +14,9 @@ The same `docs/index.html` also runs as a claude.ai artifact, where it saves to 
 
 **Year at a glance.** Net result, balance, win rate and days logged at the top. Below, each month is a small calendar of squares, green for profit, red for loss and gray for neutral; the brighter the square, the bigger the day. Tap any square to open that day.
 
-<img src="screenshots/day-editor.png" alt="Day editor with balances, a withdrawal, notes, a screenshot and a voice note" width="320" align="right">
+<img src="screenshots/day-editor.png" alt="Day editor with balances, money not traded, notes, a screenshot and a voice note" width="320" align="right">
 
-**Log a day.** Enter the start and end balance and the result is worked out for you, or tick Profit, Loss or Neutral and type the amount. Profit is always positive and loss always negative.
+**Log a day.** Enter the start and end balance and the result is worked out for you, or pick Profit, Loss or Neutral and type the amount. Profit is always positive and loss always negative.
 
 **Not every drop is a loss.** Under *Money not traded*, pick why the balance is lower, *Open positions*, *Moved money* or *Other*, then enter the amount and any details. That amount is added back, so a $2,500 → $2,000 day with $600 moved out counts as +$100.
 
