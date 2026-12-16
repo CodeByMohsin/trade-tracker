@@ -16,7 +16,7 @@ The same `docs/index.html` also runs as a claude.ai artifact, where it saves to 
 
 <img src="screenshots/day-editor.png" alt="Day editor with balances, money not traded, notes, a screenshot and a voice note" width="320" align="right">
 
-**Log a day.** Enter the start and end balance and the result is worked out for you, or pick Profit, Loss or No trading and type the amount. Profit is always positive and loss always negative.
+**Log a day.** Click a day and a panel slides in from the right (from the bottom on a phone). A day you have already filled in opens as a summary with an *Edit day* button; an empty day opens straight into the form. Enter the start and end balance and the result is worked out for you, or pick Profit, Loss or No trading and type the amount. Profit is always positive and loss always negative.
 
 **Not every drop is a loss.** Under *Money not traded*, pick why the balance is lower, *Open positions*, *Moved money* or *Other*, then enter the amount and any details. That amount is added back, so a $2,500 → $2,000 day with $600 moved out counts as +$100.
 

@@ -50,7 +50,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .p1{background:var(--g1)!important}.p2{background:var(--g2)!important}.p3{background:var(--g3)!important}.p4{background:var(--g4)!important}
 .l1{background:var(--r1)!important}.l2{background:var(--r2)!important}.l3{background:var(--r3)!important}.l4{background:var(--r4)!important}
 .hn{background:var(--n)!important}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-bottom:28px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start;margin-bottom:28px}
 .wrap section{margin:0}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .g i{font-style:normal;font-size:13px;color:var(--mut);text-align:center;padding-bottom:2px}
@@ -91,8 +91,27 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .d.we{opacity:.6}.d.today{border-color:var(--ink)}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
-aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding:20px}
-aside .hd{margin-bottom:4px}
+/* The day panel slides in from the right on a computer and up from the bottom on a phone. */
+aside{--ap:24px;position:fixed;top:0;right:0;bottom:0;z-index:20;width:min(460px,100vw);display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:0 var(--ap);background:var(--mist);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0/.35);transform:translateX(104%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+body.open aside{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+aside .hd{position:sticky;top:0;z-index:2;margin:0 calc(-1*var(--ap)) 4px;padding:20px var(--ap) 12px;background:var(--mist)}
+.foot{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;justify-content:flex-end;margin:auto calc(-1*var(--ap)) 0;padding:14px var(--ap) calc(18px + env(safe-area-inset-bottom));background:var(--mist);border-top:1px solid var(--line)}
+#form{padding-bottom:16px}aside:focus{outline:none}
+aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
+.pri{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+/* Read-only view of a filled day */
+#view{display:grid;gap:18px;padding:4px 0 20px}
+.vres{display:flex;align-items:center;gap:14px;padding:18px;border-radius:14px;background:var(--card)}
+.vres small{display:block;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.vres b{display:block;font:700 30px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
+.vres b.pos{color:var(--p)}.vres b.neg{color:var(--l)}
+.vst{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
+.vsec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.vbal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.vbal div{padding:12px 14px;border-radius:12px;background:var(--card)}.vbal small{display:block;color:var(--mut);font-size:13px}.vbal strong{font-size:18px;font-variant-numeric:tabular-nums}
+.vbal>span{color:var(--mut)}
+.vtxt{margin:0;padding:14px;border-radius:12px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#vmedia{display:grid;gap:8px}
 .adj{margin:12px 0 0;padding:12px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:12px;min-width:0}.adj legend{padding:0 6px;font-size:14px;font-weight:700}.adj>.note{margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chips label{position:relative;display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid color-mix(in srgb,var(--mut) 45%,transparent);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
@@ -108,7 +127,8 @@ aside .hd{margin-bottom:4px}
 .f input,.f select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .amt{position:relative}.amt input{padding-inline-start:26px}.amt span{position:absolute;left:12px;bottom:11px;color:var(--mut)}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
-.only-sheet,.backdrop{display:none}
+.only-sheet{display:none}
+.backdrop{position:fixed;inset:0;z-index:19;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .32s}body.open .backdrop{opacity:1;pointer-events:auto}
 #dirty{margin:0;font-size:13px}#done.on,#stkd [type=submit]{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
 .bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
 .track{height:16px;position:relative;background:var(--cell);border-radius:4px}
@@ -128,14 +148,14 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
 .note{color:var(--mut);font-size:14px;margin:0}
 @media(max-width:899px){
  .wrap{grid-template-columns:minmax(0,1fr)}
- aside{position:fixed;inset:auto 0 0 0;z-index:20;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -8px 30px #0003}
- body.open aside{transform:none}
- body.open .backdrop{display:block;position:fixed;inset:0;background:#0006;z-index:19}
+ aside{--ap:16px;top:auto;left:0;width:auto;max-height:88vh;border-left:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgb(0 0 0/.3);transform:translateY(104%);transition:transform .28s ease,visibility 0s .28s}
+ body.open aside{transition:transform .28s ease}
  .only-sheet{display:inline-flex;align-items:center}
- aside::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+ aside::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
+ aside .hd{padding-top:10px}
 }
 @media(max-width:480px){.stats div{padding:12px 8px}.d{padding:4px 5px}.d small{font-size:11px}.g{gap:4px}}
-@media(prefers-reduced-motion:reduce){aside{transition:none}}
+@media(prefers-reduced-motion:reduce){aside,body.open aside,.backdrop{transition:none}}
 </style></head><body>
 <main>
 <header>
@@ -155,8 +175,10 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
   <p class="hint" id="hint"></p>
  </section>
  <div class="backdrop" id="bd"></div>
- <aside id="sheet" aria-label="Edit day" tabindex="-1">
-  <div class="hd"><h2 id="dlabel">Pick a day</h2><button id="done">Done</button></div>
+ <aside id="sheet" role="dialog" aria-labelledby="dlabel" tabindex="-1" inert>
+  <div class="hd"><h2 id="dlabel">Pick a day</h2><button type="button" id="xclose" class="ic ghost" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+  <div id="view" hidden></div>
+  <div id="form">
   <div class="bal">
    <label class="f amt">Start balance<span>$</span><input type="number" step="0.01" min="0" id="sb" inputmode="decimal" placeholder="0.00"></label>
    <label class="f amt">End balance<span>$</span><input type="number" step="0.01" min="0" id="eb" inputmode="decimal" placeholder="0.00"></label>
@@ -189,6 +211,8 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
   <p class="note" id="medstat" role="status"></p>
   <div id="media"></div>
   <div class="row"><button id="clear" class="ghost">Clear day</button></div>
+  </div>
+  <div class="foot"><button type="button" id="edit" class="pri"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit day</button><button type="button" id="cancel" class="ghost">Cancel</button><button id="done">Done</button></div>
  </aside>
 </div>
 <dialog id="stkd" aria-labelledby="stkdh"><form id="stkf">
@@ -305,6 +329,7 @@ function heat(ys){
 function editor(){
  const e=data[sel]||{};
  $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
+ const vw=mode==='view';$('view').hidden=!vw;$('form').hidden=vw;$('edit').hidden=!vw;$('cancel').hidden=vw;$('done').hidden=vw;if(vw)renderView(e);
  const both=num(e.start)&&num(e.end),pk=num(e.start)?null:prevClose(sel);
  for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both}
  const sg=JSON.stringify(stk),pb=$('stk');if(pb.dataset.sig!==sg){pb.dataset.sig=sg;pb.innerHTML=stk.map(x=>`<button type="button" data-s="${x.e}" aria-label="${esc(x.n||'Sticker '+x.e)}" title="${esc(x.n)}">${x.e}</button>`).join('')+`<button type="button" class="stke" aria-label="Edit stickers" title="Edit stickers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
@@ -323,11 +348,23 @@ function editor(){
  if(document.activeElement!==$('amt'))$('amt').value=a;
  if(document.activeElement!==$('note'))$('note').value=e.note??'';
  showMedia(e.media||[]);
- const dirty=!!draft&&draft.k===sel&&same(data[sel])!==same(draft.orig);$('done').classList.toggle('on',dirty);$('done').textContent=dirty?'Done (save)':'Done';
+ const dirty=!!draft&&draft.k===sel&&same(data[sel])!==same(draft.orig);$('done').classList.toggle('on',dirty);$('done').textContent=dirty?'Save':'Done';
+}
+// A filled day opens as this read-only summary; Edit day switches to the form.
+function renderView(e){
+ const v=$('view'),sg=JSON.stringify([sel,e,stk]);if(v.dataset.sig===sg)return;v.dataset.sig=sg;
+ const[lab,cl]=e.r==='p'?['Profit','pos']:e.r==='l'?['Loss','neg']:e.r==='n'?['No trading','']:['No result yet',''];
+ const sn=e.st?stk.find(x=>x.e===e.st)?.n||'':'',cap=t=>t[0].toUpperCase()+t.slice(1);
+ let h=`<div class="vres"><div><small>${lab}</small><b class="${cl}">${e.r!=='n'&&num(e.amt)?money(+e.amt):'—'}</b></div>${e.st?`<span class="vst">${e.st}${sn?' '+esc(sn):''}</span>`:''}</div>`;
+ if(num(e.start)||num(e.end))h+=`<div class="vsec"><h3>Balance</h3><div class="vbal"><div><small>Start</small><strong>${num(e.start)?cash(e.start):'—'}</strong></div><span aria-label="to">→</span><div><small>End</small><strong>${num(e.end)?cash(e.end):'—'}</strong></div></div></div>`;
+ if(num(e.adj)&&+e.adj){const ar=AL[e.adjr]?e.adjr:{x:'o',w:'m'}[e.adjr]||'o';h+=`<div class="vsec"><h3>Money not traded</h3><p class="vtxt">${cash(e.adj)} · ${cap(AL[ar])}${e.adjn?' · '+esc(e.adjn):''}</p></div>`}
+ if(e.note)h+=`<div class="vsec"><h3>Notes</h3><p class="vtxt">${esc(e.note)}</p></div>`;
+ if(e.media?.length)h+=`<div class="vsec"><h3>Voice notes and screenshots</h3><div id="vmedia"></div></div>`;
+ v.innerHTML=h;if(e.media?.length)showMedia(e.media,$('vmedia'),false);
 }
 // The open day is a draft: edits show at once but are saved only by Done. Closing, Escape or picking
 // another day puts back the last saved version. draft = {k, orig, drops} while there are unsaved edits.
-let draft=null;
+let draft=null,mode='edit',back=null;
 const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 // A day's content in a fixed form, so typing a value and putting it back counts as no change.
 const same=e=>{const o={};if(e)for(const k of Object.keys(e).sort()){const v=e[k];if(v===''||v==null||Array.isArray(v)&&!v.length||(k==='adjr'||k==='adjn')&&!+e.adj)continue;o[k]=k==='media'?v.map(m=>m.id):v}return JSON.stringify(o)};
@@ -365,10 +402,13 @@ function set(patch){
 const signed=(r,v)=>v===''||v==null||r==='n'?'':r==='l'?-Math.abs(v):r==='p'?Math.abs(v):v;
 function pick(k){
  if(k!==sel)discard();
- sel=k;adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();
- if(mobile.matches){document.body.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
+ if(!(k===sel&&draft))mode=isEmpty(data[k]||{})?'edit':'view';
+ sel=k;adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();openPanel();
 }
-function hide(){document.body.classList.remove('open');$('sheet').inert=mobile.matches}
+function openPanel(){const b=document.body;if(b.classList.contains('open'))return;back=document.activeElement;b.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
+function hide(){const b=document.body;if(!b.classList.contains('open'))return;b.classList.remove('open');$('sheet').inert=true;(document.querySelector(`.d[data-k="${sel}"]`)||back)?.focus?.({preventScroll:true})}
+// After saving or cancelling, a filled day goes back to its summary and an empty one closes.
+const toView=()=>{if(isEmpty(data[sel]||{}))hide();else{mode='view';render();$('edit').focus()}};
 function close(){discard();hide()}
 $('month').addEventListener('click',ev=>{const b=ev.target.closest('.d');if(b)pick(b.dataset.k)});
 $('heat').addEventListener('click',ev=>{const b=ev.target.closest('.h');if(b)pick(b.dataset.k)});
@@ -387,7 +427,10 @@ $('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
 $('adjn').addEventListener('input',ev=>{if(num(data[sel]?.adj))set({adjn:ev.target.value})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
 $('clear').addEventListener('click',()=>{begin();for(const m of data[sel]?.media||[])draft.drops.push(m.id);delete data[sel];render()});
-$('done').addEventListener('click',()=>{commit();hide()});$('bd').addEventListener('click',close);
+$('done').addEventListener('click',()=>{commit();toView()});
+$('cancel').addEventListener('click',()=>{discard();toView()});
+$('edit').addEventListener('click',()=>{mode='edit';render();$('sb').focus()});
+$('xclose').addEventListener('click',close);$('bd').addEventListener('click',close);
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
 mobile.addEventListener('change',()=>{close();render()});
 // Sticker filter: dims every day without the chosen sticker, in the month and the year view.
@@ -449,7 +492,7 @@ $('stkf').addEventListener('submit',ev=>{ev.preventDefault();
  retag(m);stk=keep.map(({e,n})=>({e,n}));saveStk();
  for(const v of[...stf]){if(v in m){stf.delete(v);if(m[v])stf.add(m[v])}else if(!stk.some(x=>x.e===v))stf.delete(v)}stfLabel();
  $('stkd').close();render()});
-$('today').addEventListener('click',()=>{const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
+$('today').addEventListener('click',()=>{close();const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
 $('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
 $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
 $('prev').addEventListener('click',()=>{year--;render()});
@@ -529,22 +572,21 @@ async function addBlob(kind,blob){
  data[k]=add(data[k]);draft.orig=add(draft.orig);persist(k);upMedia();
  render();msay(kind==='a'?'Voice note saved.':'Screenshot saved.');
 }
-let shown='',showN=0;
-async function showMedia(list){
- const sig=sel+list.map(m=>m.id).join();if(sig===shown)return;shown=sig;const n=++showN;
- const box=$('media');box.innerHTML='';
+async function showMedia(list,box=$('media'),edit=true){
+ const sig=sel+list.map(m=>m.id).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;const n=box.n=(box.n||0)+1;
+ box.innerHTML='';
  for(const m of list){
   if(!urls.has(m.id)){
    let b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);
    if(!b&&remote?.download){b=await remote.download(m.id).catch(()=>null);if(b)idb('readwrite',s=>s.put(b,m.id),'media').catch(()=>{})}
    if(b)urls.set(m.id,URL.createObjectURL(b));
   }
-  if(n!==showN)return;
+  if(n!==box.n)return;
   const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med';
   d.innerHTML=!u?`<span class="note" style="flex:1">${m.kind==='a'?'Voice note':'Screenshot'} saved on another device</span>`:m.kind==='a'?`<audio controls preload="metadata" src="${u}" aria-label="Voice note ${t}"></audio>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Screenshot added ${t}"></a>`;
   const x=document.createElement('button');x.className='ghost';x.textContent='✕';x.setAttribute('aria-label',`Delete ${m.kind==='a'?'voice note':'screenshot'} from ${t}`);
   x.onclick=()=>{begin();draft.drops.push(m.id);const e=data[sel]={...data[sel]};e.media=e.media.filter(o=>o.id!==m.id);if(!e.media.length)delete e.media;set({});msay('')};
-  d.append(x);box.append(d);
+  if(edit)d.append(x);box.append(d);
  }
 }
 let rec=null,recT=null;
