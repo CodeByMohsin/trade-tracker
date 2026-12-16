@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal laid out as a calendar of day squares. Tick each trading day as profit, loss or neutral, add the amount and a note, and see win rate, net result and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal laid out as a calendar of day squares. Tick each trading day as profit, loss or neutral, add the amount and a note, and see win rate, net result, a year heatmap of weeks shaded by profit or loss, and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
@@ -28,6 +28,15 @@ button:focus-visible,input:focus-visible,.d:focus-visible{outline:3px solid var(
 .d{aspect-ratio:1;border-radius:6px;background:var(--cell);border:1px solid transparent;font-size:13px;display:grid;place-items:center;cursor:pointer;padding:0;min-height:0;color:var(--mut)}
 .d.we{opacity:.55}.d.today{border-color:var(--ink)}.d.sel{outline:2px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
+.heat{margin-bottom:28px}.heat .scroll{padding-bottom:4px}
+#heat{--c:clamp(11px,calc((min(100vw,1240px) - 72px)/53 - 3px),18px);display:grid;grid-template-columns:32px repeat(var(--w),var(--c));grid-template-rows:18px repeat(7,var(--c));gap:3px;width:max-content;font-size:12px;color:var(--mut);line-height:1}
+#heat span{white-space:nowrap;grid-column-end:span 4}
+.h{width:var(--c);height:var(--c);border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0;cursor:pointer}.hk i{width:12px;height:12px;border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0;cursor:pointer}
+.h.sel{outline:2px solid var(--ink);outline-offset:1px}
+.p1{background:color-mix(in srgb,var(--p) 35%,var(--cell))!important}.p2{background:color-mix(in srgb,var(--p) 58%,var(--cell))!important}.p3{background:color-mix(in srgb,var(--p) 80%,var(--cell))!important}.p4{background:var(--p)!important}
+.l1{background:color-mix(in srgb,var(--l) 35%,var(--cell))!important}.l2{background:color-mix(in srgb,var(--l) 58%,var(--cell))!important}.l3{background:color-mix(in srgb,var(--l) 80%,var(--cell))!important}.l4{background:var(--l)!important}
+.hn{background:var(--n)!important}
+.hk{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-size:13px;color:var(--mut);margin-top:8px}.hk i{display:inline-block;cursor:default}.hk b{font-weight:400;margin-inline:6px}
 aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding:20px}
 @media(max-width:900px){aside{position:static;order:-1}}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -52,6 +61,10 @@ aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding
  <div class="yr"><button id="prev" aria-label="Previous year">‹</button><strong id="year" class="big"></strong><button id="next" aria-label="Next year">›</button><button id="csv">Export CSV</button></div>
 </header>
 <section class="stats" id="stats"></section>
+<section class="heat" aria-label="Year at a glance">
+ <div class="scroll"><div id="heat"></div></div>
+ <div class="hk" aria-hidden="true"><b>Bigger loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Bigger profit</b><i class="hn"></i><b>Neutral</b></div>
+</section>
 <div class="wrap">
  <div class="months" id="months"></div>
  <aside aria-label="Edit day">
@@ -104,7 +117,23 @@ function render(){
  const mon=MN.map((m,i)=>ys.filter(([k])=>k.slice(5,7)==pad(i+1)).reduce((s,[,e])=>s+(+e.amt||0),0));
  const mx=Math.max(1,...mon.map(Math.abs));
  $('bars').innerHTML=mon.map((v,i)=>{const w=Math.abs(v)/mx*50;return `<div class="bar"><span>${MN[i]}</span><div class="track"><span style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v<0?'--l':'--p'})"></span></div><em class="${v<0?'neg':v>0?'pos':''}">${money(v)}</em></div>`}).join('');
+ heat(ys);
  editor();
+}
+// Year heatmap: one column per week (Mon at top). Shade = amount vs the year's biggest move.
+function heat(ys){
+ const off=(new Date(year,0,1).getDay()+6)%7,n=Math.round((new Date(year+1,0,1)-new Date(year,0,1))/864e5);
+ const mx=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
+ let h=['Mon','','Wed','','Fri','',''].map((d,i)=>d&&`<span style="grid-area:${i+2}/1">${d}</span>`).join('');
+ for(let m=0;m<12;m++){const i=Math.round((new Date(year,m,1)-new Date(year,0,1))/864e5)+off;h+=`<span style="grid-area:1/${(i/7|0)+2}">${MN[m]}</span>`}
+ for(let i=0;i<n;i++){
+  const d=new Date(year,0,1+i),k=key(d),e=data[k],j=i+off,a=Math.abs(+e?.amt||0);
+  const c=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
+  const lbl=`${MN[d.getMonth()]} ${d.getDate()}`+(e?.r?`: ${R[e.r]}${e.amt!==''&&e.amt!=null?' '+money(+e.amt):''}`:'');
+  h+=`<button class="h ${c}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${j%7+2}/${(j/7|0)+2}" title="${lbl}" aria-label="${lbl}"></button>`;
+ }
+ $('heat').style.setProperty('--w',Math.ceil((n+off)/7));
+ $('heat').innerHTML=h;
 }
 function editor(){
  const e=data[sel]||{};
@@ -130,6 +159,7 @@ function set(patch){
  persist(sel);render();
 }
 $('months').addEventListener('click',ev=>{const b=ev.target.closest('.d');if(b){sel=b.dataset.k;render()}});
+$('heat').addEventListener('click',ev=>{const b=ev.target.closest('.h');if(b){sel=b.dataset.k;render()}});
 for(const r of'pln')$('r'+r).addEventListener('change',ev=>set({r:ev.target.checked?r:''}));
 $('amt').addEventListener('input',ev=>{const v=ev.target.value;const p={amt:v===''?'':+v};
  if(v!==''&&!(data[sel]?.r))p.r=+v>0?'p':+v<0?'l':'n';set(p)});
