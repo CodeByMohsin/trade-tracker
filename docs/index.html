@@ -66,7 +66,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 #stkl .se{height:44px;width:100%;padding:0;font-size:22px;border-radius:10px;border:1px solid var(--line);background:var(--cell);display:grid;place-items:center;cursor:pointer}#stkl .se[aria-expanded=true]{border-color:var(--ink)}#stkl .se:empty::before{content:'+';font-size:20px;color:var(--mut)}#stkl li.gone .se{opacity:.35}
 #stkl .pk{grid-column:1/-1;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--cell);animation:ddin .14s ease-out}
 #stkl .pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
-#stkl .pkg button{height:40px;min-height:0;padding:0;font-size:22px;border:0;border-radius:8px;background:transparent}#stkl .pkg button:hover,#stkl .pkg button:focus-visible{background:color-mix(in srgb,var(--ink) 12%,transparent)}#stkl .pkg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent);outline:1px solid var(--ink)}#stkl .pkg button:disabled{opacity:.25;cursor:default}
+#stkl .pkg button{height:40px;min-height:0;padding:0;font-size:22px;border:0;border-radius:8px;background:transparent}#stkl .pkg button:hover,#stkl .pkg button:focus-visible{background:color-mix(in srgb,var(--ink) 12%,transparent)}#stkl .pkg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent);outline:1px solid var(--ink)}#stkl .pkg button:disabled{opacity:.25;cursor:default}button.busy,button.busy:disabled{opacity:1;cursor:progress;display:inline-flex;align-items:center;gap:8px}button.busy::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){button.busy::before{animation-duration:2s}}
 #stkl .pko{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}#stkl .pko input{flex:1;height:38px;font-size:18px}#stkl li.gone input{opacity:.35;text-decoration:line-through}
 #stkl .gn{grid-column:1/-1;margin:-2px 0 4px;font-size:13px;color:var(--mut)}#stkl .gn button{font:inherit;color:var(--ink);background:none;border:0;padding:0 4px;min-height:0;text-decoration:underline;cursor:pointer}
 .bad{color:var(--l)}.stk button{width:46px;height:46px;padding:0;font-size:22px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.stk button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
@@ -708,12 +708,22 @@ $('imp').addEventListener('click',()=>openImp($('impbox').hidden));
 $('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('pastebox','imppaste',o);if(o)$('imptext').focus()});
 $('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
 $('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openImp(false)});
-$('impfile').addEventListener('click',()=>$('csvfile').click());
-$('csvfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
- const z=new Uint8Array(await f.slice(0,4).arrayBuffer());if(z[0]===0x50&&z[1]===0x4b){if(await importZip(f))openImp(false)}else if(importCSV(await f.text()))openImp(false)});
+// Where the browser can, the imported CSV becomes the linked file, so Save the CSV and auto-save update it in place.
+async function importFile(f,h){const z=new Uint8Array(await f.slice(0,4).arrayBuffer());
+ if(z[0]===0x50&&z[1]===0x4b){if(await importZip(f))openImp(false);return}
+ if(!importCSV(await f.text()))return;openImp(false);if(!h)return;
+ const msg=$('filestat').textContent;fh=h;lastCSV=null;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});
+ const ok=await h.requestPermission({mode:'readwrite'}).catch(()=>'')==='granted';showLink(!ok);
+ let wrote=false;if(ok)try{const c=toCSV(),w=await h.createWritable();await w.write(c);await w.close();lastCSV=c;wrote=true}catch{}
+ fsay(msg.replace(/\.$/,'')+(ok?`. ${h.name} is now linked${wrote?' and updated with all your days':''}; Save the CSV keeps updating it.`:`. ${h.name} is linked: click "Reconnect" to let this page update it.`))}
+$('impfile').addEventListener('click',async()=>{
+ if(!canLink||!('showOpenFilePicker' in window))return $('csvfile').click();
+ let h;try{[h]=await showOpenFilePicker({types:[{description:'CSV or backup',accept:{'text/csv':['.csv'],'application/zip':['.zip']}}]})}catch{return}
+ importFile(await h.getFile(),h)});
+$('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importFile(f)});
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
-let fh=null,ft=null,lastCSV=null;
+let fh=null,ft=null,lastCSV=null,bh=null;
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 const idb=(mode,f,st='h')=>new Promise((ok,no)=>{const q=indexedDB.open('tt',2);q.onupgradeneeded=()=>{for(const n of['h','media'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n)};q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
 // Voice clips and screenshots: the files live in this browser (IndexedDB); the day keeps a list of them.
@@ -793,17 +803,24 @@ async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=n
   p+=46+nl+xl+cl}
  return out}
 const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav'};
-$('bak').addEventListener('click',async()=>{const b=$('bak');b.disabled=true;fsay('Making the backup…');
+$('bak').addEventListener('click',async()=>{const b=$('bak');
+ // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
+ let h=null;if(canLink){h=bh;
+  if(h&&await h.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await h.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted')h=null;
+  if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
+ b.disabled=true;b.classList.add('busy');fsay('Making the backup…');
  try{const S=saved(),te=new TextEncoder(),files=[{name:'trades.csv',data:te.encode(toCSV())}],list=[];let miss=0;
   for(const k of Object.keys(S).sort())for(const[i,m]of(S[k].media||[]).entries()){
    let bl=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(!bl&&remote?.download)bl=await remote.download(m.id).catch(()=>null);
    if(!bl){miss++;continue}const t=(bl.type||'').split(';')[0],name=`media/${k}/${pad(i+1)}-${m.kind==='a'?'voice':'screenshot'}.${EXT[t]||(m.kind==='a'?'webm':'png')}`;
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day:k,id:m.id,kind:m.kind,at:m.at||0,type:t,file:name})}
   files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
-  const zip=makeZip(files),name=`trade-tracker-backup-${key(new Date())}.zip`,n=list.length,msg=`Saved ${name}: ${Object.keys(S).length} days, ${n} file${n===1?'':'s'}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
+  const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length,msg=`Saved ${name}: ${nd} day${nd===1?'':'s'}, ${n} file${n===1?'':'s'}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
   if(window.claude){const dl=await window.claude.use('downloads').catch(()=>null);if(!dl)return fsay('Saving a backup needs the page open in a browser.');await dl.save({filename:name,data:new Uint8Array(await zip.arrayBuffer())});return fsay(msg)}
+  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
+  if(h){const w=await h.createWritable();await w.write(zip);await w.close();return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
   const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);fsay(msg)
- }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':'Could not make the backup here; try opening the page in a browser.')}finally{b.disabled=false}});
+ }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':h?`Could not write ${h.name} (is it open in another app?).`:'Could not make the backup here; try opening the page in a browser.')}finally{b.disabled=false;b.classList.remove('busy')}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
  const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
  if(!csvName)return fsay('That .zip has no CSV in it. Choose a backup saved from this page.');
@@ -817,7 +834,15 @@ async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}cat
  return true}
 // Save the CSV: the save dialog where the browser has one (pick any folder), otherwise a normal download.
 $('save').addEventListener('click',async()=>{
- const csv=toCSV(),name='trades.csv';
+ const csv=toCSV(),name='trades.csv',b=$('save');
+ // Already linked: update that file in place, only if something changed.
+ if(canLink&&fh){if(b.disabled)return;const t=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent='Saving…';b.setAttribute('aria-busy','true');const t0=Date.now();
+  try{if(await fh.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await fh.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted'){showLink(true);fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`)}
+   else if(csv===lastCSV){showLink(false);fsay(`No new changes: ${fh.name} is up to date.`)}
+   else{clearTimeout(ft);const w=await fh.createWritable();await w.write(csv);await w.close();lastCSV=csv;showLink(false);fsay(`${fh.name} updated at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Auto-saves every 10 seconds.`)}
+  }catch{fsay(`Could not write ${fh.name} (is it open in another app?). Try again in a moment.`)}
+  finally{await new Promise(r=>setTimeout(r,Math.max(0,450-(Date.now()-t0))));b.classList.remove('busy');b.textContent=t;b.disabled=false;b.removeAttribute('aria-busy')}
+  return}
  if(canLink){
   let h;try{h=await showSaveFilePicker({suggestedName:name,types:[{description:'CSV file',accept:{'text/csv':['.csv']}}]})}catch{return}
   try{const w=await h.createWritable();await w.write(csv);await w.close();lastCSV=csv}catch{return fsay(`Could not write ${h.name}.`)}
@@ -832,6 +857,7 @@ $('save').addEventListener('click',async()=>{
  }catch(e){fsay(e?.code==='declined'?'Save cancelled.':'Could not save here; try opening the page in a browser.')}
 });
 if(canLink){
+ idb('readonly',s=>s.get('bak')).then(h=>{if(h)bh=h}).catch(()=>{});
  idb('readonly',s=>s.get('file')).then(h=>{if(h){fh=h;showLink(true)}}).catch(()=>{});
  $('link').addEventListener('click',async()=>{try{if(await fh.requestPermission({mode:'readwrite'})==='granted'){showLink(false);writeFile()}}catch{}});
  // Every 10 seconds, rewrite the linked file if the tracker has anything it does not have yet.
