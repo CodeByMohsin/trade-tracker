@@ -160,9 +160,8 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 .mt th:first-child,.mt td:first-child{text-align:left}.mt tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
 .mt td button{font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.mt td button:hover{text-decoration-color:currentColor}
 .mt tbody tr.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.mt .nb{display:flex;align-items:center;justify-content:flex-end;gap:8px}.mt .nb i{display:block;height:8px;border-radius:4px;min-width:2px}
 .mt .pos{color:var(--p)}.mt .neg{color:var(--l)}.mt .mu{color:var(--mut)}
-@media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb,.mt .nb i{display:none}.mt th,.mt td{padding:9px 8px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
+@media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb{display:none}.mt th,.mt td{padding:9px 8px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
 textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);resize:vertical}
 #imptext{background:var(--bg)}
 .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -183,7 +182,7 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  aside::before{content:"";display:block;flex:none;width:40px;height:4px;border-radius:2px;background:var(--line);margin:10px auto 0}
  aside .hd{padding-top:10px}
 }
-@media(max-width:480px){.stats div{padding:12px 8px}.d{padding:4px 5px}.d small{font-size:11px}.g{gap:4px}}
+@media(max-width:480px){.stats div{padding:12px 8px}.d{padding:4px 4px}.d small{font-size:9.5px;letter-spacing:-.02em}.d small.lg{font-size:8.5px;letter-spacing:-.04em}.g{gap:4px}}
 @media(prefers-reduced-motion:reduce){aside,body.open aside,.backdrop{transition:none}}
 </style></head><body>
 <main>
@@ -298,7 +297,7 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 // Whole dollars stay whole; anything with cents shows two digits ($2,480.50).
-const fmt=v=>v.toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const fmt=v=>v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const money=v=>(v<0?'-':v>0?'+':'')+'$'+fmt(Math.abs(v));
 // R is what the CSV and database store; RL is what the page shows.
 const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n','no trading':'n'},RL={p:'profit',l:'loss',n:'no trading'};
@@ -368,7 +367,7 @@ function render(){
  let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
  for(let d=1;d<=days;d++){
   const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],wd=new Date(year,vm,d).getDay(),has=e&&e.amt!==''&&e.amt!=null;
-  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf.size&&!stHit(e)?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small>${has?short(+e.amt):''}</small></button>`;
+  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf.size&&!stHit(e)?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small${has&&Math.abs(+e.amt)>=1000?' class="lg"':''}>${has?(+e.amt>0?'+':+e.amt<0?'-':'')+Math.abs(+e.amt).toFixed(2):''}</small></button>`;
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
@@ -459,11 +458,11 @@ ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l
   return{i,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
  const T=$('mtab');
  if(!rows.length){T.innerHTML='<tbody><tr><td class="mu" style="text-align:center;padding:18px">Months you trade show up here.</td></tr></tbody>';return}
- const mx=Math.max(1,...rows.map(x=>Math.abs(x.net))),c=v=>v<0?'neg':v>0?'pos':'mu',wr=x=>x.w+x.l?Math.round(x.w/(x.w+x.l)*100)+'%':'—';
+ const c=v=>v<0?'neg':v>0?'pos':'mu',wr=x=>x.w+x.l?Math.round(x.w/(x.w+x.l)*100)+'%':'—';
  const sum=rows.reduce((a,x)=>({net:r2(a.net+x.net),days:a.days+x.days,w:a.w+x.w,l:a.l+x.l,com:r2(a.com+x.com),best:x.best==null?a.best:a.best==null?x.best:Math.max(a.best,x.best),worst:x.worst==null?a.worst:a.worst==null?x.worst:Math.min(a.worst,x.worst)}),{net:0,days:0,w:0,l:0,com:0,best:null,worst:null});
  const cells=x=>`<td>${x.days} <span class="mu wl">(${x.w}W ${x.l}L)</span></td><td>${wr(x)}</td><td class="hb ${x.best==null?'mu':c(x.best)}">${x.best==null?'—':money(x.best)}</td><td class="hb ${x.worst==null?'mu':c(x.worst)}">${x.worst==null?'—':money(x.worst)}</td><td class="${x.com?'':'mu'}">${x.com?cash(x.com):'—'}</td>`;
  T.innerHTML=`<thead><tr><th scope="col">Month</th><th scope="col">Net</th><th scope="col">Days</th><th scope="col">Win rate</th><th scope="col" class="hb">Best day</th><th scope="col" class="hb">Worst day</th><th scope="col">Fees</th></tr></thead>
-<tbody>${rows.map(x=>`<tr${x.i===vm?' class="cur"':''}><td><button type="button" data-m="${x.i}" aria-label="Show ${MN[x.i]} in the calendar">${MN[x.i]}</button></td><td><span class="nb"><i aria-hidden="true" style="width:${Math.round(Math.abs(x.net)/mx*60)}px;background:var(${x.net<0?'--l':'--p'})"></i><span class="${c(x.net)}">${money(x.net)}</span></span></td>${cells(x)}</tr>`).join('')}</tbody>
+<tbody>${rows.map(x=>`<tr${x.i===vm?' class="cur"':''}><td><button type="button" data-m="${x.i}" aria-label="Show ${MN[x.i]} in the calendar">${MN[x.i]}</button></td><td><span class="${c(x.net)}">${money(x.net)}</span></td>${cells(x)}</tr>`).join('')}</tbody>
 ${rows.length>1?`<tfoot><tr><td>Total</td><td class="${c(sum.net)}">${money(sum.net)}</td>${cells(sum)}</tr></tfoot>`:''}`;
 }
 $('mtab').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;vm=+b.dataset.m;render();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})});
