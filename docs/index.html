@@ -148,10 +148,21 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .only-sheet{display:none}
 .backdrop{position:fixed;inset:0;z-index:19;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .32s}body.open .backdrop{opacity:1;pointer-events:auto}
 #dirty{margin:0;font-size:13px}#done.on,#stkd [type=submit]{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
-.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
-.track{height:16px;position:relative;background:var(--cell);border-radius:4px}
-.track span{position:absolute;top:0;bottom:0;border-radius:4px}
-.bar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+.cstat{display:flex;flex-wrap:wrap;gap:6px 20px;margin:-4px 0 12px;font-size:14px;color:var(--mut)}.cstat b{color:var(--ink);font-variant-numeric:tabular-nums}.cstat .pos{color:var(--p)}.cstat .neg{color:var(--l)}
+.curve{position:relative;height:220px;border:1px solid var(--line);border-radius:14px;background:var(--cell);padding:14px 14px 26px 56px;touch-action:pan-y}
+.curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:-42px}
+.curve .yl,.curve .xl{position:absolute;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}.curve .yl{left:8px;width:42px;text-align:right;transform:translateY(-50%)}.curve .xl{bottom:6px;transform:translateX(-50%)}
+.curve .tip{position:absolute;top:6px;transform:translateX(-50%);padding:5px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgb(0 0 0/.35)}.curve .tip b{font-variant-numeric:tabular-nums}
+.hd.mt{margin-top:24px}.mtw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.mt th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mt td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.mt tbody tr:last-child td{border-bottom:0}
+.mt th:first-child,.mt td:first-child{text-align:left}.mt tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
+.mt td button{font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.mt td button:hover{text-decoration-color:currentColor}
+.mt tbody tr.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.mt .nb{display:flex;align-items:center;justify-content:flex-end;gap:8px}.mt .nb i{display:block;height:8px;border-radius:4px;min-width:2px}
+.mt .pos{color:var(--p)}.mt .neg{color:var(--l)}.mt .mu{color:var(--mut)}
+@media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb,.mt .nb i{display:none}.mt th,.mt td{padding:9px 8px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
 textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);resize:vertical}
 #imptext{background:var(--bg)}
 .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -249,7 +260,12 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  <p class="note bad" id="stkerr" role="alert"></p>
  <div class="row end"><button type="button" id="stkc" class="ghost">Cancel</button><button type="submit">Save</button></div>
 </form></dialog>
-<section><div class="hd"><h2>Net result by month</h2></div><div id="bars"></div></section>
+<section id="review"><div class="hd"><h2>Running total</h2></div>
+ <p class="cstat" id="cstat"></p>
+ <div class="curve" id="curve"></div>
+ <div class="hd mt"><h2>By month</h2></div>
+ <div class="mtw"><table class="mt" id="mtab"></table></div>
+</section>
 <section aria-label="Your data as CSV">
  <div class="hd"><h2>Your data as CSV</h2><button id="save" class="ghost">Save the CSV</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
  <p class="note" id="filestat">Save all your days as a CSV file, or import one to add days back.</p>
@@ -353,8 +369,7 @@ function render(){
  const mon=MN.map((m,i)=>ys.filter(([k])=>k.slice(5,7)==pad(i+1)).reduce((s,[,e])=>s+(+e.amt||0),0));
  // Page tint follows the month on screen in the calendar.
  document.documentElement.dataset.mood=mon[vm]>0?'p':mon[vm]<0?'l':'n';
- const mx=Math.max(1,...mon.map(Math.abs));
- $('bars').innerHTML=mon.map((v,i)=>{const w=Math.abs(v)/mx*50;return `<div class="bar"><span>${MN[i]}</span><div class="track"><span style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v<0?'--l':'--p'})"></span></div><em class="${v<0?'neg':v>0?'pos':''}">${money(v)}</em></div>`}).join('');
+ review(ys);
  heat(ys);
  editor();
 }
@@ -399,6 +414,61 @@ function editor(){
  showMedia(e.media||[]);
  const dirty=!!draft&&draft.k===sel&&same(data[sel])!==same(draft.orig);$('done').classList.toggle('on',dirty);$('done').textContent=dirty?'Save':'Done';
 }
+// Year review: a running total of every logged result, day by day, and a table of the months you traded.
+const dayLbl=k=>parse(k).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+let curvePts=[];
+function review(ys){
+ const pts=[],tr=ys.filter(([,e])=>num(e.amt)&&(e.r==='p'||e.r==='l')).sort((a,b)=>a[0]<b[0]?-1:1);
+ let run=0,peak=0,pk=null,dd=0,ddFrom=null,ddTo=null;
+ for(const[k,e]of tr){run=r2(run+ +e.amt);pts.push({k,v:run,d:+e.amt});if(run>peak){peak=run;pk=k}const fall=r2(peak-run);if(fall>dd){dd=fall;ddFrom=pk;ddTo=k}}
+ curvePts=pts;
+ const C=$('curve');
+ if(pts.length<2){$('cstat').innerHTML='';C.innerHTML=`<div class="em">${pts.length?'Log one more profit or loss day to see the line.':'Your running total appears here once you log profit or loss days.'}</div>`}
+ else{
+  const best=pts.reduce((a,b)=>b.v>a.v?b:a),now=pts[pts.length-1].v,cls=v=>v<0?'neg':v>0?'pos':'';
+  $('cstat').innerHTML=`<span>Now <b class="${cls(now)}">${money(now)}</b></span><span>Peak <b class="${cls(best.v)}">${money(best.v)}</b> on ${dayLbl(best.k)}</span><span>Biggest drop <b class="${dd?'neg':''}">${dd?money(-dd):'none'}</b>${dd?` · ${dayLbl(ddFrom||pts[0].k)} → ${dayLbl(ddTo)}`:''}</span>`;
+  // x by date, from the day before the first trade (total 0) to the last trade
+  const t0=parse(pts[0].k).getTime()-864e5,t1=parse(pts[pts.length-1].k).getTime(),W=1000,H=200;
+  const all=[{t:t0,v:0},...pts.map(p=>({t:parse(p.k).getTime(),v:p.v}))];
+  let lo=Math.min(0,...all.map(p=>p.v)),hi=Math.max(0,...all.map(p=>p.v));if(hi===lo)hi=lo+1;const pd=(hi-lo)*.08;lo-=lo<0?pd:0;hi+=pd;
+  const X=t=>(t-t0)/(t1-t0)*W,Y=v=>(hi-v)/(hi-lo)*H,z=Y(0);
+  // step line: the total holds between trading days
+  let d=`M0 ${z}`;for(let i=1;i<all.length;i++)d+=` H${X(all[i].t).toFixed(1)} V${Y(all[i].v).toFixed(1)}`;
+  const area=d+` V${z} Z`;
+  const ticks=[hi-pd,0,lo<0?lo+pd:null].filter((v,i,a)=>v!=null&&a.indexOf(v)===i&&(i===1||Math.abs(Y(v)-z)>18));
+  const xs=[];for(let m=new Date(t0);m.getTime()<=t1;m=new Date(m.getFullYear(),m.getMonth()+1,1)){const t=new Date(m.getFullYear(),m.getMonth(),1).getTime();if(t>=t0)xs.push(t)}
+  const xl=(xs.length>1?xs:[t0+864e5,t1]).map(t=>`<span class="xl" style="left:calc(56px + (100% - 70px) * ${(X(t)/W).toFixed(4)})">${xs.length>1?MN[new Date(t).getMonth()]:dayLbl(key(new Date(t)))}</span>`).join('');
+  C.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Running total from ${money(0)} to ${money(now)}, peak ${money(best.v)}${dd?', biggest drop '+money(-dd):''}">
+<defs><clipPath id="cup"><rect x="0" y="-10" width="${W}" height="${z+10}"/></clipPath><clipPath id="cdn"><rect x="0" y="${z}" width="${W}" height="${H-z+10}"/></clipPath></defs>
+${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"${v?' stroke-dasharray="3 4"':''}/>`).join('')}
+<path d="${area}" fill="var(--p)" opacity=".18" clip-path="url(#cup)"/><path d="${area}" fill="var(--l)" opacity=".2" clip-path="url(#cdn)"/>
+<path d="${d}" fill="none" stroke="var(--p)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" clip-path="url(#cup)"/><path d="${d}" fill="none" stroke="var(--l)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round" clip-path="url(#cdn)"/>
+<line id="cx" y1="0" y2="${H}" stroke="var(--mut)" stroke-width="1" vector-effect="non-scaling-stroke" visibility="hidden"/>
+</svg>${ticks.map(v=>`<span class="yl" style="top:calc(14px + (100% - 40px) * ${(Y(v)/H).toFixed(4)})">${short(v).replace(/^([+-]?)/,'$1$')}</span>`).join('')}${xl}<div class="tip" hidden></div>`;
+  C._map={X,W,t0,t1};
+ }
+ // Month table: only months with logged days
+ const rows=MN.map((m,i)=>{const es=ys.filter(([k])=>+k.slice(5,7)===i+1).map(([,e])=>e);if(!es.length)return null;
+  const pl=es.filter(e=>(e.r==='p'||e.r==='l')&&num(e.amt)),w=pl.filter(e=>e.r==='p').length,l=pl.length-w,amts=pl.map(e=>+e.amt);
+  return{i,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
+ const T=$('mtab');
+ if(!rows.length){T.innerHTML='<tbody><tr><td class="mu" style="text-align:center;padding:18px">Months you trade show up here.</td></tr></tbody>';return}
+ const mx=Math.max(1,...rows.map(x=>Math.abs(x.net))),c=v=>v<0?'neg':v>0?'pos':'mu',wr=x=>x.w+x.l?Math.round(x.w/(x.w+x.l)*100)+'%':'—';
+ const sum=rows.reduce((a,x)=>({net:r2(a.net+x.net),days:a.days+x.days,w:a.w+x.w,l:a.l+x.l,com:r2(a.com+x.com),best:x.best==null?a.best:a.best==null?x.best:Math.max(a.best,x.best),worst:x.worst==null?a.worst:a.worst==null?x.worst:Math.min(a.worst,x.worst)}),{net:0,days:0,w:0,l:0,com:0,best:null,worst:null});
+ const cells=x=>`<td>${x.days} <span class="mu wl">(${x.w}W ${x.l}L)</span></td><td>${wr(x)}</td><td class="hb ${x.best==null?'mu':c(x.best)}">${x.best==null?'—':money(x.best)}</td><td class="hb ${x.worst==null?'mu':c(x.worst)}">${x.worst==null?'—':money(x.worst)}</td><td class="${x.com?'':'mu'}">${x.com?cash(x.com):'—'}</td>`;
+ T.innerHTML=`<thead><tr><th scope="col">Month</th><th scope="col">Net</th><th scope="col">Days</th><th scope="col">Win rate</th><th scope="col" class="hb">Best day</th><th scope="col" class="hb">Worst day</th><th scope="col">Fees</th></tr></thead>
+<tbody>${rows.map(x=>`<tr${x.i===vm?' class="cur"':''}><td><button type="button" data-m="${x.i}" aria-label="Show ${MN[x.i]} in the calendar">${MN[x.i]}</button></td><td><span class="nb"><i aria-hidden="true" style="width:${Math.round(Math.abs(x.net)/mx*60)}px;background:var(${x.net<0?'--l':'--p'})"></i><span class="${c(x.net)}">${money(x.net)}</span></span></td>${cells(x)}</tr>`).join('')}</tbody>
+${rows.length>1?`<tfoot><tr><td>Total</td><td class="${c(sum.net)}">${money(sum.net)}</td>${cells(sum)}</tr></tfoot>`:''}`;
+}
+$('mtab').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;vm=+b.dataset.m;render();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})});
+// Hover or drag on the line shows the total on that day.
+$('curve').addEventListener('pointermove',ev=>{const C=$('curve'),m=C._map,svg=C.querySelector('svg');if(!m||!svg||!curvePts.length)return;
+ const b=svg.getBoundingClientRect(),f=Math.min(1,Math.max(0,(ev.clientX-b.left)/b.width)),t=m.t0+f*(m.t1-m.t0);
+ let p=curvePts[0];for(const q of curvePts)if(parse(q.k).getTime()<=t+432e5)p=q;
+ const x=m.X(parse(p.k).getTime()),cx=svg.querySelector('#cx'),tip=C.querySelector('.tip');cx.setAttribute('x1',x);cx.setAttribute('x2',x);cx.setAttribute('visibility','visible');
+ tip.hidden=false;tip.innerHTML=`${dayLbl(p.k)} · <b class="${p.d<0?'neg':'pos'}">${money(p.d)}</b> · total <b>${money(p.v)}</b>`;
+ const cb=C.getBoundingClientRect(),hw=tip.offsetWidth/2,px=b.left-cb.left+x/m.W*b.width;tip.style.left=Math.min(Math.max(px,hw+6),C.clientWidth-hw-6)+'px'});
+$('curve').addEventListener('pointerleave',()=>{const C=$('curve');C.querySelector('#cx')?.setAttribute('visibility','hidden');const t=C.querySelector('.tip');if(t)t.hidden=true});
 function renderTr(e){const t=e.tr||[],box=$('trl'),sg=sel+'|'+t.length;
  if(box.dataset.sig!==sg){box.dataset.sig=sg;box.innerHTML=t.map((x,i)=>`<div class="trr" data-i="${i}"><input class="ts" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="AAPL" aria-label="Trade ${i+1} symbol"><input class="tb" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Trade ${i+1} buy orders"><input class="tn" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Trade ${i+1} sell orders"><label class="amt"><span>$</span><input class="tp" type="number" step="0.01" placeholder="120 or -45" aria-label="Trade ${i+1} profit or loss"></label><button type="button" class="ghost tx" aria-label="Remove trade ${i+1}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`).join('')}
  [...box.children].forEach((row,i)=>{const x=t[i];for(const[c,v]of[['ts',x.s],['tb',x.b],['tn',x.n],['tp',x.pl]]){const el=row.querySelector('.'+c);if(document.activeElement!==el)el.value=v??''}});
