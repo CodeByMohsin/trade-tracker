@@ -1,89 +1,114 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal laid out as a calendar of day squares. Tick each trading day as profit, loss or neutral, add the amount and a note, and see win rate, net result, a year heatmap of weeks shaded by profit or loss, and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal. Mark each trading day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,5vw,48px)}h2{font-size:20px;margin-bottom:12px}
-main{max-width:1240px;margin:0 auto;padding:24px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
-.yr{display:flex;gap:8px;align-items:center}
+h1{font-size:clamp(26px,5vw,44px)}h2{font-size:18px}
+main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+section{margin-bottom:28px}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hd h2{margin-inline-end:auto}
+header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
+.yr{display:flex;gap:4px;align-items:center}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;min-width:3.2ch;text-align:center}
 button{font:inherit;color:inherit;background:var(--cell);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,.d:focus-visible{outline:3px solid var(--p);outline-offset:2px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-block:1px solid var(--line);margin-bottom:24px}
-.stats div{padding:14px 12px;border-inline-end:1px solid var(--line)}.stats div:last-child{border:0}
-.stats small{color:var(--mut);font-size:13px;display:block}.big{font-size:30px}
+button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparent}
+button:hover{border-color:var(--mut)}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
 .pos{color:var(--p)}.neg{color:var(--l)}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px}
-.m b{font-family:"Space Grotesk";display:block;margin-bottom:6px}
-.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.g i{font-style:normal;font-size:13px;color:var(--mut);text-align:center}
-.d{aspect-ratio:1;border-radius:6px;background:var(--cell);border:1px solid transparent;font-size:13px;display:grid;place-items:center;cursor:pointer;padding:0;min-height:0;color:var(--mut)}
-.d.we{opacity:.55}.d.today{border-color:var(--ink)}.d.sel{outline:2px solid var(--ink);outline-offset:1px}
-.d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
-.heat{margin-bottom:28px}.heat .scroll{padding-bottom:4px}
-#heat{--c:clamp(11px,calc((min(100vw,1240px) - 72px)/53 - 3px),18px);display:grid;grid-template-columns:32px repeat(var(--w),var(--c));grid-template-rows:18px repeat(7,var(--c));gap:3px;width:max-content;font-size:12px;color:var(--mut);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
+.stats div{padding:14px 12px 12px}.stats div+div{border-inline-start:1px solid var(--line)}
+.stats small{color:var(--mut);font-size:13px;display:block}.big{font-size:clamp(22px,4.5vw,34px);display:block;margin-top:2px}
+.sub{font-size:13px;color:var(--mut);margin-top:4px;display:block}
+#heat{--c:clamp(11px,calc((min(100vw,1240px) - 72px)/53 - 3px),18px);display:grid;grid-template-columns:32px repeat(var(--w),var(--c));grid-template-rows:18px repeat(7,var(--c));gap:3px;width:max-content;font-size:12px;color:var(--mut);line-height:1;padding:2px}
 #heat span{white-space:nowrap;grid-column-end:span 4}
-.h{width:var(--c);height:var(--c);border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0;cursor:pointer}.hk i{width:12px;height:12px;border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0;cursor:pointer}
+.h{width:var(--c);height:var(--c);border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0;cursor:pointer}
 .h.sel{outline:2px solid var(--ink);outline-offset:1px}
+.hk{display:flex;gap:3px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}.hk i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--cell)}.hk b{font-weight:400;margin-inline:4px}
 .p1{background:color-mix(in srgb,var(--p) 35%,var(--cell))!important}.p2{background:color-mix(in srgb,var(--p) 58%,var(--cell))!important}.p3{background:color-mix(in srgb,var(--p) 80%,var(--cell))!important}.p4{background:var(--p)!important}
 .l1{background:color-mix(in srgb,var(--l) 35%,var(--cell))!important}.l2{background:color-mix(in srgb,var(--l) 58%,var(--cell))!important}.l3{background:color-mix(in srgb,var(--l) 80%,var(--cell))!important}.l4{background:var(--l)!important}
 .hn{background:var(--n)!important}
-.hk{display:flex;gap:3px;align-items:center;flex-wrap:wrap;justify-content:flex-end;font-size:13px;color:var(--mut);margin-top:8px}.hk i{display:inline-block;cursor:default}.hk b{font-weight:400;margin-inline:6px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-bottom:28px}
+.wrap section{margin:0}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.g i{font-style:normal;font-size:13px;color:var(--mut);text-align:center;padding-bottom:2px}
+.d{height:clamp(52px,9vw,78px);border-radius:10px;background:var(--cell);border:2px solid transparent;padding:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:start;color:var(--mut);min-height:0}
+.d b{font-weight:600;font-size:14px;line-height:1}.d small{font-size:12px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;max-width:100%}
+.d.we{opacity:.6}.d.today{border-color:var(--ink)}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
+.d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
+.hint{color:var(--mut);font-size:14px;margin:12px 0 0}
 aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding:20px}
-@media(max-width:900px){aside{position:static;order:-1}}
+aside .hd{margin-bottom:4px}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .opts label{display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-.opts input{width:20px;height:20px;margin:0}
+.opts input{width:20px;height:20px;margin:0;accent-color:currentColor}
 .opts label:has(:checked){border-color:currentColor}
 .opts .p{color:var(--p)}.opts .l{color:var(--l)}.opts .n{color:var(--n)}
-.f{display:block;margin-top:10px;font-size:14px;color:var(--mut)}
+.f{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
 .f input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
-.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
-.bars{margin-top:32px}
-.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
-.track{height:18px;position:relative;background:var(--cell);border-radius:4px}
+.amt{position:relative}.amt input{padding-inline-start:26px}.amt span{position:absolute;left:12px;bottom:11px;color:var(--mut)}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.only-sheet,.backdrop{display:none}
+.bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
+.track{height:16px;position:relative;background:var(--cell);border-radius:4px}
 .track span{position:absolute;top:0;bottom:0;border-radius:4px}
-.bar em{font-style:normal;text-align:end}
-.note{color:var(--mut);font-size:13px;margin-top:8px}
-.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+.bar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+footer form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(260px,100%)}
+.note{color:var(--mut);font-size:14px;margin:0}
+@media(max-width:899px){
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;inset:auto 0 0 0;z-index:20;border-radius:20px 20px 0 0;max-height:88vh;overflow:auto;padding:16px max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));transform:translateY(105%);transition:transform .25s ease;box-shadow:0 -8px 30px #0003}
+ body.open aside{transform:none}
+ body.open .backdrop{display:block;position:fixed;inset:0;background:#0006;z-index:19}
+ .only-sheet{display:inline-flex;align-items:center}
+ aside::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+}
+@media(max-width:480px){.stats div{padding:12px 8px}.d{padding:4px 5px}.d small{font-size:11px}.g{gap:4px}}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
 </style></head><body>
 <main>
 <header>
- <div><h1>Trade tracker</h1><div class="key"><span style="--c:var(--p)">Profit</span><span style="--c:var(--l)">Loss</span><span style="--c:var(--n)">Neutral</span></div></div>
- <div class="yr"><button id="prev" aria-label="Previous year">‹</button><strong id="year" class="big"></strong><button id="next" aria-label="Next year">›</button><button id="csv">Export CSV</button></div>
+ <h1>Trade tracker</h1>
+ <div class="yr"><button id="prev" class="ic ghost" aria-label="Previous year">‹</button><strong id="year"></strong><button id="next" class="ic ghost" aria-label="Next year">›</button></div>
 </header>
-<section class="stats" id="stats"></section>
-<section class="heat" aria-label="Year at a glance">
- <div class="scroll"><div id="heat"></div></div>
- <div class="hk" aria-hidden="true"><b>Bigger loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Bigger profit</b><i class="hn"></i><b>Neutral</b></div>
+<section class="stats" id="stats" aria-label="Year summary"></section>
+<section aria-label="Year at a glance">
+ <div class="hd"><h2>Year at a glance</h2><div class="hk" aria-hidden="true"><b>Loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Profit</b><i class="hn"></i><b>Neutral</b></div></div>
+ <div class="scroll" id="hs"><div id="heat"></div></div>
 </section>
 <div class="wrap">
- <div class="months" id="months"></div>
- <aside aria-label="Edit day">
-  <h2 id="dlabel">Pick a day</h2>
+ <section aria-label="Month">
+  <div class="hd"><h2 id="mlabel"></h2><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div>
+  <div class="g" id="month"></div>
+  <p class="hint" id="hint"></p>
+ </section>
+ <div class="backdrop" id="bd"></div>
+ <aside id="sheet" aria-label="Edit day" tabindex="-1">
+  <div class="hd"><h2 id="dlabel">Pick a day</h2><button id="done" class="only-sheet">Done</button></div>
   <div class="opts" role="group" aria-label="Result">
    <label class="p"><input type="checkbox" name="r" value="p" id="rp">Profit</label>
    <label class="l"><input type="checkbox" name="r" value="l" id="rl">Loss</label>
    <label class="n"><input type="checkbox" name="r" value="n" id="rn">Neutral</label>
   </div>
-  <label class="f">Date<input type="date" id="date"></label>
-  <label class="f">Amount (P/L, $)<input type="number" step="0.01" id="amt" inputmode="decimal" placeholder="e.g. 250 or -120"></label>
+  <label class="f amt" id="amtf">Amount<span>$</span><input type="number" step="0.01" min="0" id="amt" inputmode="decimal" placeholder="0.00"></label>
   <label class="f">Note<input type="text" id="note" placeholder="Setup, ticker, lesson…" maxlength="200"></label>
-  <div class="row"><button id="clear">Clear day</button><button id="today">Today</button></div>
-  <p class="note" id="status">Saving to your account…</p>
-  <form id="auth" hidden><label class="f">Sign in to sync across devices<input type="email" id="email" autocomplete="email" placeholder="you@example.com" required></label><div class="row"><button>Email me a sign-in link</button></div></form>
-  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out">Sign out</button></div>
+  <div class="row"><button id="clear" class="ghost">Clear day</button></div>
  </aside>
 </div>
-<section class="bars"><h2>Net result by month</h2><div id="bars"></div></section>
+<section><div class="hd"><h2>Net result by month</h2></div><div id="bars"></div></section>
+<footer>
+ <p class="note" id="status">Saving to your account…</p>
+ <form id="auth" hidden><input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-label="Email to sign in" required><button>Email me a sign-in link</button></form>
+ <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
+ <button id="csv" class="ghost">Export CSV</button>
+</footer>
 </main>
 <script>
 // Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
@@ -101,19 +126,26 @@ const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
 let data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
 const timers={},say=s=>$('status').textContent=s;
 
+let vm=parse(sel).getMonth(),hy=null;
+const mobile=matchMedia('(max-width:899px)');
+const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'k':String(Math.round(a)))};
+
 function render(){
  $('year').textContent=year;
- const tk=key(new Date());
- $('months').innerHTML=MN.map((m,mi)=>{
-  const first=new Date(year,mi,1),days=new Date(year,mi+1,0).getDate(),off=(first.getDay()+6)%7;
-  let c='<i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i>'+'<span></span>'.repeat(off);
-  for(let d=1;d<=days;d++){const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],wd=new Date(year,mi,d).getDay();
-   c+=`<button class="d${e?' '+e.r:''}${wd%6===0?' we':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${m} ${d}${e?', '+({p:'profit',l:'loss',n:'neutral'})[e.r]:''}">${d}</button>`}
-  return `<div class="m"><b>${m}</b><div class="g">${c}</div></div>`}).join('');
- const ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));
+ const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
- $('stats').innerHTML=[['Net result',`<span class="${net>=0?'pos':'neg'}">${money(net)}</span>`],['Win rate',wr+'%'],['Profit days',`<span class="pos">${P}</span>`],['Loss days',`<span class="neg">${L}</span>`],['Neutral days',N],['Days logged',P+L+N]].map(([a,b])=>`<div><small>${a}</small><span class="big">${b}</span></div>`).join('');
+ $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} neutral</span></div>`;
+ // Month view
+ const first=new Date(year,vm,1),days=new Date(year,vm+1,0).getDate(),off=(first.getDay()+6)%7;
+ $('mlabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
+ for(let d=1;d<=days;d++){
+  const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],wd=new Date(year,vm,d).getDay(),has=e&&e.amt!==''&&e.amt!=null;
+  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+R[e.r]:''}${has?' '+money(+e.amt):''}"><b>${d}</b><small>${has?short(+e.amt):''}</small></button>`;
+ }
+ $('month').innerHTML=c;
+ $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
  const mon=MN.map((m,i)=>ys.filter(([k])=>k.slice(5,7)==pad(i+1)).reduce((s,[,e])=>s+(+e.amt||0),0));
  const mx=Math.max(1,...mon.map(Math.abs));
  $('bars').innerHTML=mon.map((v,i)=>{const w=Math.abs(v)/mx*50;return `<div class="bar"><span>${MN[i]}</span><div class="track"><span style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v<0?'--l':'--p'})"></span></div><em class="${v<0?'neg':v>0?'pos':''}">${money(v)}</em></div>`}).join('');
@@ -134,13 +166,17 @@ function heat(ys){
  }
  $('heat').style.setProperty('--w',Math.ceil((n+off)/7));
  $('heat').innerHTML=h;
+ // On narrow screens, bring the selected week into view once per year shown.
+ if(hy!==year){hy=year;requestAnimationFrame(()=>{const s=$('heat').querySelector('.sel')||$('heat').querySelector('.h:last-child'),hs=$('hs');if(s)hs.scrollLeft=s.offsetLeft-hs.offsetLeft-hs.clientWidth/2})}
 }
 function editor(){
  const e=data[sel]||{};
- $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
- $('date').value=sel;
+ $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
  for(const r of'pln')$('r'+r).checked=e.r===r;
- if(document.activeElement!==$('amt'))$('amt').value=e.amt??'';
+ $('amtf').hidden=e.r==='n';
+ // Profit and loss show the amount without a sign: the ticked result carries it.
+ const a=e.amt===''||e.amt==null?'':e.r==='p'||e.r==='l'?Math.abs(e.amt):e.amt;
+ if(document.activeElement!==$('amt'))$('amt').value=a;
  if(document.activeElement!==$('note'))$('note').value=e.note??'';
 }
 function persist(k){
@@ -158,17 +194,32 @@ function set(patch){
  if(e.r==null&&data[sel])data[sel].r='';
  persist(sel);render();
 }
-$('months').addEventListener('click',ev=>{const b=ev.target.closest('.d');if(b){sel=b.dataset.k;render()}});
-$('heat').addEventListener('click',ev=>{const b=ev.target.closest('.h');if(b){sel=b.dataset.k;render()}});
-for(const r of'pln')$('r'+r).addEventListener('change',ev=>set({r:ev.target.checked?r:''}));
-$('amt').addEventListener('input',ev=>{const v=ev.target.value;const p={amt:v===''?'':+v};
- if(v!==''&&!(data[sel]?.r))p.r=+v>0?'p':+v<0?'l':'n';set(p)});
+// Profit is always positive, loss always negative, neutral has no amount.
+const signed=(r,v)=>v===''||v==null||r==='n'?'':r==='l'?-Math.abs(v):r==='p'?Math.abs(v):v;
+function pick(k){
+ sel=k;const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();
+ if(mobile.matches){document.body.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
+}
+function close(){document.body.classList.remove('open');$('sheet').inert=mobile.matches}
+$('month').addEventListener('click',ev=>{const b=ev.target.closest('.d');if(b)pick(b.dataset.k)});
+$('heat').addEventListener('click',ev=>{const b=ev.target.closest('.h');if(b)pick(b.dataset.k)});
+for(const r of'pln')$('r'+r).addEventListener('change',ev=>{const n=ev.target.checked?r:'';set({r:n,amt:signed(n,data[sel]?.amt)})});
+$('amt').addEventListener('input',ev=>{
+ const v=ev.target.value;if(v===''){set({amt:''});return}
+ const x=+v,r=data[sel]?.r||'';
+ if(x<0)set({r:'l',amt:x});else if(!r&&x>0)set({r:'p',amt:x});else set({amt:signed(r,x)});
+});
 $('note').addEventListener('input',ev=>set({note:ev.target.value}));
-$('date').addEventListener('change',ev=>{if(ev.target.value){sel=ev.target.value;year=+sel.slice(0,4);render()}});
 $('clear').addEventListener('click',()=>{delete data[sel];persist(sel);render()});
-$('today').addEventListener('click',()=>{sel=key(new Date());year=new Date().getFullYear();render()});
+$('done').addEventListener('click',close);$('bd').addEventListener('click',close);
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
+mobile.addEventListener('change',()=>{close();hy=null;render()});
+$('today').addEventListener('click',()=>{const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
+$('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
+$('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
 $('prev').addEventListener('click',()=>{year--;render()});
 $('next').addEventListener('click',()=>{year++;render()});
+close();
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const toCSV=y=>['date,result,amount,note',...Object.keys(data).filter(k=>k.startsWith(y+'-')).sort().map(k=>{const e=data[k];return [k,({p:'profit',l:'loss',n:'neutral'})[e.r]||'',e.amt===''||e.amt==null?'':e.amt,cell(e.note)].join(',')})].join('\n')+'\n';
