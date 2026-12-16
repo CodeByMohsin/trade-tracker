@@ -1,4 +1,4 @@
-# Trade Tracker
+# Trading Journal
 
 A one-year trading journal. Each day is a square you mark **Profit**, **Loss** or **No trading**, with an optional amount and note. Or enter the day's **start and end balance** and the profit or loss is worked out for you. The page adds up net result, win rate and day counts, and shows a bar for each month's net result.
 
