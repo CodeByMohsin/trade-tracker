@@ -66,6 +66,8 @@ aside .hd{margin-bottom:4px}
 .opts label:has(:checked){border-color:currentColor}
 .opts .p{color:var(--p)}.opts .l{color:var(--l)}.opts .n{color:var(--n)}
 .f{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
+.f textarea{display:block;width:100%;margin-top:4px;font:15px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:96px}
+#media{display:grid;gap:8px;margin-top:8px}#media:empty{display:none}.med{display:flex;gap:8px;align-items:center}.med audio{flex:1;min-width:0;height:40px}.med a{flex:1;min-width:0}.med img{display:block;max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line)}.med button{flex:none;width:36px;min-height:36px;padding:0}.tools{margin-top:8px}#rec.on{color:var(--l);border-color:var(--l)}
 .f input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .amt{position:relative}.amt input{padding-inline-start:26px}.amt span{position:absolute;left:12px;bottom:11px;color:var(--mut)}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
@@ -129,7 +131,10 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
    <label class="n"><input type="checkbox" name="r" value="n" id="rn">Neutral</label>
   </div>
   <label class="f amt" id="amtf">Amount<span>$</span><input type="number" step="0.01" min="0" id="amt" inputmode="decimal" placeholder="0.00"></label>
-  <label class="f">Note<input type="text" id="note" placeholder="Setup, ticker, lesson…" maxlength="200"></label>
+  <label class="f">Notes<textarea id="note" rows="4" placeholder="Setup, ticker, lesson… Paste a screenshot here too." maxlength="2000"></textarea></label>
+  <div class="row tools"><button type="button" id="rec" class="ghost">🎙 Record voice</button><button type="button" id="shot" class="ghost">🖼 Add screenshot</button><input type="file" id="shotfile" accept="image/*" multiple hidden></div>
+  <p class="note" id="medstat" role="status"></p>
+  <div id="media"></div>
   <div class="row"><button id="clear" class="ghost">Clear day</button></div>
  </aside>
 </div>
@@ -171,7 +176,7 @@ const money=v=>(v<0?'-':v>0?'+':'')+'$'+fmt(Math.abs(v));
 const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
 let data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
-const timers={},say=s=>$('status').textContent=s;
+const timers={},pend=new Set(),say=s=>$('status').textContent=s;
 
 let vm=parse(sel).getMonth();
 const mobile=matchMedia('(max-width:899px)');
@@ -233,22 +238,23 @@ function editor(){
  const a=e.amt===''||e.amt==null?'':e.r==='p'||e.r==='l'?Math.abs(e.amt):e.amt;
  if(document.activeElement!==$('amt'))$('amt').value=a;
  if(document.activeElement!==$('note'))$('note').value=e.note??'';
+ showMedia(e.media||[]);
 }
 function persist(k){
  const e=data[k];
  try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
  writeFile();
  if(!remote)return;
- clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
+ pend.add(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
   const r=data[k];
-  (r?remote.put(k,r):remote.del(k)).then(()=>say('Saved to your account.')).catch(()=>say('Could not save online; kept in this browser.'));
+  (r?remote.put(k,r):remote.del(k)).then(()=>say('Saved to your account.')).catch(()=>say('Could not save online; kept in this browser.')).finally(()=>pend.delete(k));
  },500);
 }
 function set(patch){
  const e={...(data[sel]||{}),...patch};
  // With both balances, the day's result is end minus start (to the cent).
  if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start)*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}
- if(!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end))delete data[sel];else data[sel]=e;
+ if(!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!e.media?.length)delete data[sel];else data[sel]=e;
  if(e.r==null&&data[sel])data[sel].r='';
  persist(sel);render();
 }
@@ -270,7 +276,7 @@ $('amt').addEventListener('input',ev=>{
 $('note').addEventListener('input',ev=>set({note:ev.target.value}));
 for(const[id,f]of[['sb','start'],['eb','end']])$(id).addEventListener('input',ev=>{const v=ev.target.value;set({[f]:v===''?'':+v})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
-$('clear').addEventListener('click',()=>{delete data[sel];persist(sel);render()});
+$('clear').addEventListener('click',()=>{for(const m of data[sel]?.media||[])dropBlob(m.id);delete data[sel];persist(sel);render()});
 $('done').addEventListener('click',close);$('bd').addEventListener('click',close);
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
 mobile.addEventListener('change',()=>{close();render()});
@@ -308,11 +314,12 @@ function importCSV(text){
   const k=get(r,'date');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||key(parse(k))!==k){skipped++;continue}
   const rs=get(r,'result').toLowerCase(),res=RR[rs]||({p:'p',l:'l',n:'n'})[rs]||'';
-  let note=get(r,'note').replace(/^'(?=[=+\-@])/,'').slice(0,200);
+  let note=get(r,'note').replace(/^'(?=[=+\-@])/,'').slice(0,2000);
   const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
   if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start)*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
   if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)){skipped++;continue}
+  if(data[k]?.media)e.media=data[k].media;
   k in data?replaced++:added++;data[k]=e;persist(k);
  }
  if(!added&&!replaced)return fsay(`No days imported${skipped?` (${skipped} row${skipped===1?'':'s'} skipped: check the dates are YYYY-MM-DD)`:''}.`);
@@ -333,12 +340,51 @@ $('impfile').addEventListener('click',()=>$('csvfile').click());
 $('csvfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f&&importCSV(await f.text()))openImp(false)});
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
-let fh=null,ft=null;
+let fh=null,ft=null,lastCSV=null;
 const canLink=!window.claude&&'showSaveFilePicker' in window;
-const idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('tt',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('h',mode),r=f(t.objectStore('h'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+const idb=(mode,f,st='h')=>new Promise((ok,no)=>{const q=indexedDB.open('tt',2);q.onupgradeneeded=()=>{for(const n of['h','media'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n)};q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+// Voice clips and screenshots: the files live in this browser (IndexedDB); the day keeps a list of them.
+// shortcut: media is not synced to your account or the CSV, only kept on this device; upgrade with Supabase Storage.
+const urls=new Map(),msay=t=>{$('medstat').textContent=t};
+const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}};
+async function addBlob(kind,blob){
+ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),k=sel;
+ try{await idb('readwrite',s=>s.put(blob,id),'media')}catch{return msay('Could not save that here: the browser storage may be full.')}
+ const e=data[k]||{};data[k]={...e,r:e.r||'',media:[...(e.media||[]),{id,kind,at:Date.now()}]};persist(k);
+ if(k===sel)render();msay(kind==='a'?'Voice note saved.':'Screenshot added.');
+}
+let shown='';
+async function showMedia(list){
+ const sig=sel+list.map(m=>m.id).join();if(sig===shown)return;shown=sig;
+ const box=$('media');box.innerHTML='';
+ for(const m of list){
+  if(!urls.has(m.id)){const b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(b)urls.set(m.id,URL.createObjectURL(b))}
+  if(shown!==sig)return;
+  const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med';
+  d.innerHTML=!u?`<span class="note" style="flex:1">${m.kind==='a'?'Voice note':'Screenshot'} saved on another device</span>`:m.kind==='a'?`<audio controls preload="metadata" src="${u}" aria-label="Voice note ${t}"></audio>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Screenshot added ${t}"></a>`;
+  const x=document.createElement('button');x.className='ghost';x.textContent='✕';x.setAttribute('aria-label',`Delete ${m.kind==='a'?'voice note':'screenshot'} from ${t}`);
+  x.onclick=()=>{dropBlob(m.id);const e=data[sel];e.media=e.media.filter(o=>o.id!==m.id);if(!e.media.length)delete e.media;set({});msay('Deleted.')};
+  d.append(x);box.append(d);
+ }
+}
+let rec=null,recT=null;
+$('rec').addEventListener('click',async()=>{
+ if(rec){rec.stop();return}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return msay('Voice recording is not supported in this browser.');
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch{return msay('Microphone access was blocked. Allow it in the browser to record.')}
+ const parts=[],t0=Date.now();rec=new MediaRecorder(st);
+ rec.ondataavailable=ev=>{if(ev.data.size)parts.push(ev.data)};
+ rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());clearInterval(recT);rec=null;$('rec').classList.remove('on');$('rec').textContent='🎙 Record voice';if(parts.length)addBlob('a',new Blob(parts,{type:parts[0].type}))};
+ rec.start();$('rec').classList.add('on');
+ const tick=()=>{const s=Math.round((Date.now()-t0)/1000);$('rec').textContent=`■ Stop ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};tick();recT=setInterval(tick,500);msay('Recording…');
+});
+$('shot').addEventListener('click',()=>$('shotfile').click());
+$('shotfile').addEventListener('change',ev=>{for(const f of ev.target.files)if(f.type.startsWith('image/'))addBlob('i',f);ev.target.value=''});
+// Paste a screenshot (Cmd+Shift+Ctrl+4, then Cmd+V) straight into the note.
+$('note').addEventListener('paste',ev=>{const fs=[...ev.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(fs.length){ev.preventDefault();fs.forEach(f=>addBlob('i',f))}});
 function writeFile(){
  if(!fh)return;clearTimeout(ft);
- ft=setTimeout(async()=>{try{const w=await fh.createWritable();await w.write(toCSV());await w.close();fsay(`${fh.name} updated ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}.`)}catch{fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`);showLink(true)}},400);
+ ft=setTimeout(async()=>{try{const c=toCSV(),w=await fh.createWritable();await w.write(c);await w.close();lastCSV=c;showLink(false);fsay(`${fh.name} saved at ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})}. Auto-saves every 10 seconds.`)}catch{const ok=await fh.queryPermission?.({mode:'readwrite'}).catch(()=>'')==='granted';if(ok)fsay(`Could not write ${fh.name} (is it open in another app?). Trying again in 10 seconds.`);else{fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`);showLink(true)}}},400);
 }
 function showLink(reconnect){
  $('filerow').hidden=!fh;$('link').hidden=!reconnect;
@@ -349,9 +395,9 @@ $('save').addEventListener('click',async()=>{
  const csv=toCSV(),name='trades.csv';
  if(canLink){
   let h;try{h=await showSaveFilePicker({suggestedName:name,types:[{description:'CSV file',accept:{'text/csv':['.csv']}}]})}catch{return}
-  try{const w=await h.createWritable();await w.write(csv);await w.close()}catch{return fsay(`Could not write ${h.name}.`)}
+  try{const w=await h.createWritable();await w.write(csv);await w.close();lastCSV=csv}catch{return fsay(`Could not write ${h.name}.`)}
   fh=h;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});showLink(false);
-  return fsay(`Saved ${h.name}. It will update after every change.`);
+  return fsay(`Saved ${h.name}. It updates after every change and auto-saves every 10 seconds.`);
  }
  try{
   if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);return fsay(`Downloaded ${name}.`)}
@@ -363,11 +409,21 @@ $('save').addEventListener('click',async()=>{
 if(canLink){
  idb('readonly',s=>s.get('file')).then(h=>{if(h){fh=h;showLink(true)}}).catch(()=>{});
  $('link').addEventListener('click',async()=>{try{if(await fh.requestPermission({mode:'readwrite'})==='granted'){showLink(false);writeFile()}}catch{}});
+ // Every 10 seconds, rewrite the linked file if the tracker has anything it does not have yet.
+ // Unchanged data is not rewritten, so edits made to the file in another app are not overwritten for nothing.
+ // It also retries a failed write, and resumes after a reload when the browser still allows the file.
+ setInterval(async()=>{if(fh&&toCSV()!==lastCSV&&await fh.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted')writeFile()},10000);
  $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked. Save the CSV any time for a fresh copy.')});
 }
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
 const local=()=>say('Saved in this browser only.');
+// A synced day keeps its voice notes and screenshots: the synced copy's list if it has one and no save of this day is
+// still on its way, else this browser's.
+function keepMedia(e,list,k){
+ const m=(Array.isArray(list)&&!pend.has(k)?list:data[k]?.media||[]).filter(o=>o&&typeof o.id==='string'&&(o.kind==='a'||o.kind==='i')).map(o=>({id:o.id,kind:o.kind,at:+o.at||0}));
+ if(m.length)e.media=m;return e;
+}
 
 // claude.ai artifact: per-user private docs in the artifact's database.
 async function claudeStore(){
@@ -378,7 +434,7 @@ async function claudeStore(){
  remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
-  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''}}
+  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};keepMedia(nd[x.id],v.media,x.id)}
   data=nd;say('Synced with your account (private to you).');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
@@ -390,7 +446,7 @@ async function supabaseStore(){
  const load=async()=>{
   const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=Object.fromEntries(rows.map(x=>[x.day,{r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance}]));
+  data=Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance},null,x.day)]));
   try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
   say('Synced with your account (private to you).');render();writeFile();
  };
