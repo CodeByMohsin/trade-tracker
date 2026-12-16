@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and save every day as a CSV (to Downloads or a chosen folder that stays updated) or import one by pasting or uploading. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and save every day as a CSV file that stays updated, or import one by pasting or uploading. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
@@ -29,13 +29,20 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .opts input:disabled+*,.opts label:has(:disabled){cursor:default}
 .stats small{color:var(--mut);font-size:13px;display:block}.big{font-size:clamp(22px,4.5vw,34px);display:block;margin-top:2px}
 .sub{font-size:13px;color:var(--mut);margin-top:4px;display:block}
-#heat{--c:clamp(11px,calc((min(100vw,1240px) - 72px)/53 - 3px),18px);display:grid;grid-template-columns:32px repeat(var(--w),var(--c));grid-template-rows:18px repeat(7,var(--c));gap:3px;width:max-content;font-size:12px;color:var(--mut);line-height:1;padding:2px}
-#heat span{white-space:nowrap;grid-column-end:span 4}
-.h{width:var(--c);height:var(--c);border-radius:3px;background:var(--cell);border:0;padding:0;min-height:0;cursor:pointer}
+/* Year heatmap, styled after GitHub's contribution graph: small 2px-round squares, GitHub's greens (reds for loss),
+   a faint edge on each square, legend under the graph. Each month is a small calendar: days run left to right, Mon to Sun. */
+:root{--hc:light-dark(#ebedf0,#161b22);--he:light-dark(#1f23280f,#ffffff0d);--g1:light-dark(#9be9a8,#0e4429);--g2:light-dark(#40c463,#006d32);--g3:light-dark(#30a14e,#26a641);--g4:light-dark(#216e39,#39d353);--r1:light-dark(#ffcecb,#5d0f12);--r2:light-dark(#ff8182,#8e1519);--r3:light-dark(#e5534b,#da3633);--r4:light-dark(#b62324,#f85149)}
+#heat{--n:6;--c:clamp(9px,calc((min(100vw,1240px) - 120px - (var(--n) - 1)*16px)/(var(--n)*7) - 3px),16px);display:grid;grid-template-columns:repeat(var(--n),max-content);justify-content:space-between;gap:16px;padding:3px}
+@media(max-width:899px){#heat{--n:4}}@media(max-width:600px){#heat{--n:3}}
+.hm{display:flex;flex-direction:column;gap:6px;flex:none}.hm span{font-size:12px;color:var(--mut);line-height:1}
+.hg{display:grid;grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--c);gap:3px}
+.h,.hk i{width:var(--c,10px);height:var(--c,10px);border-radius:2px;background:var(--hc);box-shadow:inset 0 0 0 1px var(--he);border:0;padding:0;min-height:0}
+.h{cursor:pointer}.h:hover{box-shadow:inset 0 0 0 1px var(--mut)}
 .h.sel{outline:2px solid var(--ink);outline-offset:1px}
-.hk{display:flex;gap:3px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut)}.hk i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--cell)}.hk b{font-weight:400;margin-inline:4px}
-.p1{background:color-mix(in srgb,var(--p) 35%,var(--cell))!important}.p2{background:color-mix(in srgb,var(--p) 58%,var(--cell))!important}.p3{background:color-mix(in srgb,var(--p) 80%,var(--cell))!important}.p4{background:var(--p)!important}
-.l1{background:color-mix(in srgb,var(--l) 35%,var(--cell))!important}.l2{background:color-mix(in srgb,var(--l) 58%,var(--cell))!important}.l3{background:color-mix(in srgb,var(--l) 80%,var(--cell))!important}.l4{background:var(--l)!important}
+.hk{display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.hk i{display:inline-block;--c:10px}.hk b{font-weight:400;margin-inline:4px}
+@media(max-width:600px){.hk{justify-content:center}}
+.p1{background:var(--g1)!important}.p2{background:var(--g2)!important}.p3{background:var(--g3)!important}.p4{background:var(--g4)!important}
+.l1{background:var(--r1)!important}.l2{background:var(--r2)!important}.l3{background:var(--r3)!important}.l4{background:var(--r4)!important}
 .hn{background:var(--n)!important}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-bottom:28px}
 .wrap section{margin:0}
@@ -66,7 +73,6 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 #imptext{background:var(--bg)}
 .choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;padding:12px 14px;min-height:68px;background:var(--bg)}.opt b{font-weight:600}.opt span{font-size:13px;color:var(--mut);line-height:1.4}.opt:disabled{opacity:.65;cursor:default}
-.keep{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}.keep input{width:20px;height:20px;margin:0;accent-color:var(--p)}
 
 .wide{grid-column:1/-1}
 @media(max-width:600px){.choice{grid-template-columns:minmax(0,1fr)}}
@@ -93,8 +99,9 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
 </header>
 <section class="stats" id="stats" aria-label="Year summary"></section>
 <section aria-label="Year at a glance">
- <div class="hd"><h2>Year at a glance</h2><div class="hk" aria-hidden="true"><b>Loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Profit</b><i class="hn"></i><b>Neutral</b></div></div>
- <div class="scroll" id="hs"><div id="heat"></div></div>
+ <div class="hd"><h2>Year at a glance</h2></div>
+ <div id="heat"></div>
+ <div class="hk" aria-hidden="true"><b>Loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Profit</b><i class="hn"></i><b>Neutral</b></div>
 </section>
 <div class="wrap">
  <section aria-label="Month">
@@ -123,13 +130,8 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
 </div>
 <section><div class="hd"><h2>Net result by month</h2></div><div id="bars"></div></section>
 <section aria-label="Your data as CSV">
- <div class="hd"><h2>Your data as CSV</h2><button id="save" class="ghost" aria-expanded="false" aria-controls="savebox">Save the CSV</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <div class="hd"><h2>Your data as CSV</h2><button id="save" class="ghost">Save the CSV</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
  <p class="note" id="filestat">Save all your days as a CSV file, or import one to add days back.</p>
- <div class="choice" id="savebox" hidden>
-  <button id="csv" class="opt"><b>Save to Downloads</b><span>A copy of trades.csv in your Downloads folder.</span></button>
-  <button id="pick" class="opt"><b>Choose a folder…</b><span id="pickhint">Pick any folder on this computer, including iCloud Drive.</span></button>
-  <label class="keep" id="keepl"><input type="checkbox" id="keep" checked>Keep that file updated after every change</label>
- </div>
  <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
  <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
@@ -166,7 +168,7 @@ const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
 let data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
 const timers={},say=s=>$('status').textContent=s;
 
-let vm=parse(sel).getMonth(),hy=null;
+let vm=parse(sel).getMonth();
 const mobile=matchMedia('(max-width:899px)');
 const num=v=>v!==''&&v!=null&&!isNaN(v);
 const cash=v=>'$'+fmt(+v);
@@ -199,20 +201,18 @@ function render(){
 }
 // Year heatmap: one column per week (Mon at top). Shade = amount vs the year's biggest move.
 function heat(ys){
- const off=(new Date(year,0,1).getDay()+6)%7,n=Math.round((new Date(year+1,0,1)-new Date(year,0,1))/864e5);
  const mx=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
- let h=['Mon','','Wed','','Fri','',''].map((d,i)=>d&&`<span style="grid-area:${i+2}/1">${d}</span>`).join('');
- for(let m=0;m<12;m++){const i=Math.round((new Date(year,m,1)-new Date(year,0,1))/864e5)+off;h+=`<span style="grid-area:1/${(i/7|0)+2}">${MN[m]}</span>`}
- for(let i=0;i<n;i++){
-  const d=new Date(year,0,1+i),k=key(d),e=data[k],j=i+off,a=Math.abs(+e?.amt||0);
-  const c=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
-  const lbl=`${MN[d.getMonth()]} ${d.getDate()}`+(e?.r?`: ${R[e.r]}${e.amt!==''&&e.amt!=null?' '+money(+e.amt):''}`:'');
-  h+=`<button class="h ${c}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${j%7+2}/${(j/7|0)+2}" title="${lbl}" aria-label="${lbl}"></button>`;
- }
- $('heat').style.setProperty('--w',Math.ceil((n+off)/7));
- $('heat').innerHTML=h;
- // On narrow screens, bring the selected week into view once per year shown.
- if(hy!==year){hy=year;requestAnimationFrame(()=>{const s=$('heat').querySelector('.sel')||$('heat').querySelector('.h:last-child'),hs=$('hs');if(s)hs.scrollLeft=s.offsetLeft-hs.offsetLeft-hs.clientWidth/2})}
+ $('heat').innerHTML=MN.map((m,mi)=>{
+  const off=(new Date(year,mi,1).getDay()+6)%7,days=new Date(year,mi+1,0).getDate();
+  let c='';
+  for(let d=1;d<=days;d++){
+   const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],j=d-1+off,a=Math.abs(+e?.amt||0);
+   const cls=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
+   const lbl=`${m} ${d}`+(e?.r?`: ${R[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'');
+   c+=`<button class="h ${cls}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}"></button>`;
+  }
+  return `<div class="hm"><span>${m}</span><div class="hg">${c}</div></div>`;
+ }).join('');
 }
 function editor(){
  const e=data[sel]||{};
@@ -266,7 +266,7 @@ $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({star
 $('clear').addEventListener('click',()=>{delete data[sel];persist(sel);render()});
 $('done').addEventListener('click',close);$('bd').addEventListener('click',close);
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
-mobile.addEventListener('change',()=>{close();hy=null;render()});
+mobile.addEventListener('change',()=>{close();render()});
 $('today').addEventListener('click',()=>{const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
 $('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
 $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
@@ -315,28 +315,17 @@ function importCSV(text){
 }
 let undoData=null;
 $('undo').addEventListener('click',()=>{if(!undoData)return;const ks=new Set([...Object.keys(data),...Object.keys(undoData)]);data=undoData;undoData=null;ks.forEach(persist);$('undorow').hidden=true;render();fsay('Import undone.')});
-// Save and Import each open a small set of choices; only one set is open at a time.
+// Import opens a small set of choices (paste or upload).
 const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
-const openSave=o=>{panel('savebox','save',o);if(o)openImp(false)};
-const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false);if(o)panel('savebox','save',false)};
-$('save').addEventListener('click',()=>openSave($('savebox').hidden));
+const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false)};
 $('imp').addEventListener('click',()=>openImp($('impbox').hidden));
 $('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('pastebox','imppaste',o);if(o)$('imptext').focus()});
 $('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
 $('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openImp(false)});
 $('impfile').addEventListener('click',()=>$('csvfile').click());
 $('csvfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f&&importCSV(await f.text()))openImp(false)});
-$('csv').addEventListener('click',async()=>{
- openSave(false);
- const csv=toCSV(),name='trades.csv';
- try{
-  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);fsay(`Downloaded ${name}.`);return}
-  const dl=await window.claude.use('downloads');
-  if(dl){await dl.save({filename:name,data:csv});fsay(`Saved ${name}.`)}
-  else{await navigator.clipboard.writeText(csv);fsay('Copied the CSV to the clipboard.')}
- }catch(e){fsay(e?.code==='declined'?'Download cancelled.':'Could not download here; use Copy instead.')}
-});
-// Linked file (Chrome/Edge on a computer): rewritten after every change. The handle is kept in IndexedDB so it can be reconnected next visit.
+// Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
+// The handle is kept in IndexedDB so it can be reconnected next visit.
 let fh=null,ft=null;
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 const idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('tt',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('h',mode),r=f(t.objectStore('h'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
@@ -348,19 +337,26 @@ function showLink(reconnect){
  $('filerow').hidden=!fh;$('link').hidden=!reconnect;
  if(fh)$('linkname').textContent=reconnect?`${fh.name} is linked but paused.`:`Keeping ${fh.name} updated.`;
 }
-// "Choose a folder" needs the browser's save dialog (Chrome or Edge on a computer).
-if(!canLink){$('pick').disabled=true;$('keepl').hidden=true;$('pickhint').textContent=window.claude?'Open the GitHub Pages version in Chrome or Edge to pick a folder.':'Needs Chrome or Edge on a computer. In Safari, set the folder in Settings → General → File download location.'}
-else{
+// Save the CSV: the save dialog where the browser has one (pick any folder), otherwise a normal download.
+$('save').addEventListener('click',async()=>{
+ const csv=toCSV(),name='trades.csv';
+ if(canLink){
+  let h;try{h=await showSaveFilePicker({suggestedName:name,types:[{description:'CSV file',accept:{'text/csv':['.csv']}}]})}catch{return}
+  try{const w=await h.createWritable();await w.write(csv);await w.close()}catch{return fsay(`Could not write ${h.name}.`)}
+  fh=h;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});showLink(false);
+  return fsay(`Saved ${h.name}. It will update after every change.`);
+ }
+ try{
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);return fsay(`Downloaded ${name}.`)}
+  const dl=await window.claude.use('downloads');
+  if(dl){await dl.save({filename:name,data:csv});fsay(`Saved ${name}.`)}
+  else{await navigator.clipboard.writeText(csv);fsay('Copied the CSV to the clipboard.')}
+ }catch(e){fsay(e?.code==='declined'?'Save cancelled.':'Could not save here; try opening the page in a browser.')}
+});
+if(canLink){
  idb('readonly',s=>s.get('file')).then(h=>{if(h){fh=h;showLink(true)}}).catch(()=>{});
- $('pick').addEventListener('click',async()=>{
-  let h;try{h=await showSaveFilePicker({suggestedName:'trades.csv',types:[{description:'CSV file',accept:{'text/csv':['.csv']}}]})}catch{return}
-  openSave(false);
-  try{const w=await h.createWritable();await w.write(toCSV());await w.close()}catch{return fsay(`Could not write ${h.name}.`)}
-  if($('keep').checked){fh=h;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});showLink(false);fsay(`Saved ${h.name}. It will update after every change.`)}
-  else fsay(`Saved ${h.name}.`);
- });
  $('link').addEventListener('click',async()=>{try{if(await fh.requestPermission({mode:'readwrite'})==='granted'){showLink(false);writeFile()}}catch{}});
- $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked. Save the CSV still gives you the latest copy.')});
+ $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked. Save the CSV any time for a fresh copy.')});
 }
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
