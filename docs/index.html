@@ -861,12 +861,12 @@ async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=n
 const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav','audio/x-m4a':'m4a','audio/aiff':'aif','audio/x-caf':'caf','audio/aac':'aac','video/quicktime':'mov','video/mp4':'mp4','video/webm':'webm'};
 // Each step gives up after a while, so a stuck file or prompt can't leave the button spinning.
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-$('bak').addEventListener('click',async()=>{const b=$('bak');
+$('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)return;
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
  let h=null;if(canLink){h=bh;
   if(h&&await h.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await h.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted')h=null;
   if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
- b.disabled=true;b.classList.add('busy');fsay('Making the backup…');
+ b.dataset.run='1';let okd=false;fsay('Making the backup…');
  try{const S=saved(),te=new TextEncoder(),files=[{name:'trades.csv',data:te.encode(toCSV())}],list=[];let miss=0;
   const all=Object.keys(S).sort().flatMap(k=>(S[k].media||[]).map((m,i)=>[k,m,i]));let at=0;
   for(const[k,m,i]of all){fsay(`Making the backup… file ${++at} of ${all.length}`);
@@ -880,11 +880,11 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day,id,kind:kd,at,type:t,file:name,lost:true})}
   files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
   const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length,msg=`Saved ${name}: ${nd} day${nd===1?'':'s'}, ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}${lost?` (${lost} found in this browser but not on any day: they're in the not-on-a-day folder and go back on the day they were added when you restore)`:''}${!n&&!miss?'. No screenshots or voice notes are saved in this browser: they stay where you added them (this browser, or the claude.ai page), so make the backup there':''}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
-  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});return fsay(msg)}
+  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});okd=true;return fsay(msg)}
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
-  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
-  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);fsay(msg)
- }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':h?`Could not write ${h.name} (is it open in another app?).`:'Could not make the backup here; try opening the page in a browser.')}finally{b.disabled=false;b.classList.remove('busy')}});
+  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay(msg)
+ }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':h?`Could not write ${h.name} (is it open in another app?).`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
  const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
  if(!csvName)return fsay('That .zip has no CSV in it. Choose a backup saved from this page.');
