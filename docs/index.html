@@ -25,7 +25,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 button{font:inherit;color:inherit;background:var(--cell);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparent}
 button:hover{border-color:var(--mut)}
-:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pos{color:var(--p)}.neg{color:var(--l)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
 .stats div{padding:14px 12px 12px;background:var(--bg)}
@@ -93,7 +93,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 #stfm li:first-child .ck{border:0;padding:0;background:none;visibility:hidden}#stfm li:first-child[aria-selected=true] .ck{visibility:visible;color:var(--ink)}
 .d.off,.h.off{opacity:.2}
 @media(max-width:560px){#mlabel{flex-basis:100%;margin-inline-end:0}#stf{order:1;flex-basis:100%;min-width:0}.hd #today{margin-inline-start:auto}#stfbox{max-width:none}#stfm{transform-origin:top left}}
-.d.we{opacity:.6}.d.today{border-color:var(--ink)}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
+.d.we{opacity:.6}.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
 /* The day panel slides in from the right on a computer and up from the bottom on a phone. */
