@@ -60,6 +60,10 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
 aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding:20px}
 aside .hd{margin-bottom:4px}
+.adj{margin:12px 0 0;padding:12px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:12px;min-width:0}.adj legend{padding:0 6px;font-size:14px;font-weight:700}.adj>.note{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips label{position:relative;display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid color-mix(in srgb,var(--mut) 45%,transparent);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
+.chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}.chips label:has(:checked){border-color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,var(--bg))}.chips label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .opts label{position:relative;display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
 .opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
@@ -68,10 +72,11 @@ aside .hd{margin-bottom:4px}
 .f{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
 .f textarea{display:block;width:100%;margin-top:4px;font:15px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:96px}
 #media{display:grid;gap:8px;margin-top:8px}#media:empty{display:none}.med{display:flex;gap:8px;align-items:center}.med audio{flex:1;min-width:0;height:40px}.med a{flex:1;min-width:0}.med img{display:block;max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line)}.med button{flex:none;width:36px;min-height:36px;padding:0}.tools{margin-top:8px}#rec.on{color:var(--l);border-color:var(--l)}
-.f input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.f input,.f select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .amt{position:relative}.amt input{padding-inline-start:26px}.amt span{position:absolute;left:12px;bottom:11px;color:var(--mut)}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
 .only-sheet,.backdrop{display:none}
+#dirty{margin:0;font-size:13px}#done.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
 .bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
 .track{height:16px;position:relative;background:var(--cell);border-radius:4px}
 .track span{position:absolute;top:0;bottom:0;border-radius:4px}
@@ -118,13 +123,27 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  </section>
  <div class="backdrop" id="bd"></div>
  <aside id="sheet" aria-label="Edit day" tabindex="-1">
-  <div class="hd"><h2 id="dlabel">Pick a day</h2><button id="done" class="only-sheet">Done</button></div>
+  <div class="hd"><h2 id="dlabel">Pick a day</h2><span class="note" id="dirty" hidden>Not saved yet</span><button id="done">Done</button></div>
   <div class="bal">
    <label class="f amt">Start balance<span>$</span><input type="number" step="0.01" min="0" id="sb" inputmode="decimal" placeholder="0.00"></label>
    <label class="f amt">End balance<span>$</span><input type="number" step="0.01" min="0" id="eb" inputmode="decimal" placeholder="0.00"></label>
   </div>
   <button type="button" id="carry" class="link" hidden></button>
   <p class="note" id="balhint" hidden>Profit or loss is worked out from your balances.</p>
+  <fieldset class="adj" id="adjbox">
+   <legend>Money not traded</legend>
+   <p class="note">Balance lower because money is in open positions, you moved it, or another reason? Add it here: it is added back, not counted as a loss.</p>
+   <div class="chips" role="radiogroup" aria-label="Reason">
+    <label><input type="radio" name="adjr" value="o">Open positions</label>
+    <label><input type="radio" name="adjr" value="m">Moved money</label>
+    <label><input type="radio" name="adjr" value="t">Other</label>
+   </div>
+   <div class="bal">
+    <label class="f amt">Amount<span>$</span><input type="number" step="0.01" min="0" id="adj" inputmode="decimal" placeholder="0.00"></label>
+    <label class="f">Details<input type="text" id="adjn" maxlength="120" placeholder="e.g. to savings, AAPL still open"></label>
+   </div>
+   <p class="note" id="adjhint" hidden>Add start and end balances to count this in the day's result.</p>
+  </fieldset>
   <div class="opts" role="group" aria-label="Result">
    <label class="p"><input type="checkbox" name="r" value="p" id="rp">Profit</label>
    <label class="l"><input type="checkbox" name="r" value="l" id="rl">Loss</label>
@@ -174,8 +193,13 @@ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 const fmt=v=>v.toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const money=v=>(v<0?'-':v>0?'+':'')+'$'+fmt(Math.abs(v));
 const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
+// Money that left the balance without being a trading result: still in open positions or options, withdrawn, or moved elsewhere.
+const AR={o:'open positions',x:'options',w:'withdrawal',m:'moved elsewhere',t:'other'},ARR={'open positions':'o',options:'x',withdrawal:'w','moved elsewhere':'m',other:'t'};
+const AL={o:'open positions',m:'moved money',t:'other'};
+// With both balances, the day's result is end minus start, plus any money that left for one of those reasons (to the cent).
+const fromBal=e=>{if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start+(num(e.adj)?+e.adj:0))*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}return e};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
-let data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
+let adjPick='o',data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
 const timers={},pend=new Set(),say=s=>$('status').textContent=s;
 
 let vm=parse(sel).getMonth();
@@ -191,7 +215,7 @@ function render(){
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
- const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,ret=firstStart&&lastEnd!=null?(lastEnd-firstStart)/firstStart*100:null;
+ const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=ys.reduce((s,[,e])=>s+(num(e.adj)?+e.adj:0),0),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
  $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span><span class="sub ${ret==null?'':ret<0?'neg':'pos'}">${ret==null?'Add start and end balances':(ret>0?'+':'')+ret.toFixed(1)+'% since '+cash(firstStart)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} neutral</span></div>`;
  // Month view
  const first=new Date(year,vm,1),days=new Date(year,vm+1,0).getDate(),off=(first.getDay()+6)%7;
@@ -232,6 +256,12 @@ function editor(){
  const both=num(e.start)&&num(e.end),pk=num(e.start)?null:prevClose(sel);
  for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both}
  $('amtf').hidden=e.r==='n';$('amt').readOnly=both;$('balhint').hidden=!both;
+ const adjOn=num(e.adj)&&+e.adj>0;if(adjOn&&AR[e.adjr])adjPick=e.adjr==='x'||e.adjr==='o'?'o':e.adjr==='t'?'t':'m';const ar=adjPick;
+ for(const x of document.querySelectorAll('[name=adjr]'))x.checked=x.value===ar;
+ if(document.activeElement!==$('adj'))$('adj').value=adjOn?e.adj:'';
+ if(document.activeElement!==$('adjn'))$('adjn').value=adjOn?e.adjn||'':'';
+ $('adjhint').hidden=!adjOn||both;
+ $('balhint').textContent=adjOn&&both?`Profit or loss = end − start + ${cash(e.adj)} (${AL[ar]}${e.adjn?': '+e.adjn:''}).`:'Profit or loss is worked out from your balances.';
  $('carry').hidden=!pk;if(pk)$('carry').textContent='Start from last close: '+cash(data[pk].end);
  for(const[id,f]of[['sb','start'],['eb','end']])if(document.activeElement!==$(id))$(id).value=e[f]??'';
  // Profit and loss show the amount without a sign: the ticked result carries it.
@@ -239,32 +269,53 @@ function editor(){
  if(document.activeElement!==$('amt'))$('amt').value=a;
  if(document.activeElement!==$('note'))$('note').value=e.note??'';
  showMedia(e.media||[]);
+ const dirty=!!draft&&draft.k===sel&&same(data[sel])!==same(draft.orig);$('dirty').hidden=!dirty;$('done').classList.toggle('on',dirty);$('done').textContent=dirty?'Done (save)':'Done';
+}
+// The open day is a draft: edits show at once but are saved only by Done. Closing, Escape or picking
+// another day puts back the last saved version. draft = {k, orig, drops} while there are unsaved edits.
+let draft=null;
+const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+// A day's content in a fixed form, so typing a value and putting it back counts as no change.
+const same=e=>{const o={};if(e)for(const k of Object.keys(e).sort()){const v=e[k];if(v===''||v==null||Array.isArray(v)&&!v.length||(k==='adjr'||k==='adjn')&&!+e.adj)continue;o[k]=k==='media'?v.map(m=>m.id):v}return JSON.stringify(o)};
+function begin(){if(!draft)draft={k:sel,orig:clone(data[sel]),drops:[]}}
+// The data as last saved: the open day's draft swapped back to its saved version.
+function saved(){if(!draft)return data;const o={...data};if(draft.orig===undefined)delete o[draft.k];else o[draft.k]=draft.orig;return o}
+function commit(){
+ if(!draft)return;const d=draft;draft=null;
+ d.drops.forEach(dropBlob);persist(d.k);render();upMedia();say(remote?'Saving to your account…':'Saved in this browser.');
+}
+function discard(){
+ if(!draft)return;const d=draft;draft=null;
+ if(d.orig===undefined)delete data[d.k];else data[d.k]=d.orig;
+ render();
 }
 function persist(k){
  const e=data[k];
- try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
+ try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
  writeFile();
  if(!remote)return;
  pend.add(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
-  const r=data[k];
+  const r=draft?.k===k?draft.orig:data[k];
   (r?remote.put(k,r):remote.del(k)).then(()=>say('Saved to your account.')).catch(()=>say('Could not save online; kept in this browser.')).finally(()=>pend.delete(k));
  },500);
 }
 function set(patch){
+ begin();
  const e={...(data[sel]||{}),...patch};
- // With both balances, the day's result is end minus start (to the cent).
- if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start)*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}
- if(!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!e.media?.length)delete data[sel];else data[sel]=e;
+ fromBal(e);
+ if(!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length)delete data[sel];else data[sel]=e;
  if(e.r==null&&data[sel])data[sel].r='';
- persist(sel);render();
+ render();
 }
 // Profit is always positive, loss always negative, neutral has no amount.
 const signed=(r,v)=>v===''||v==null||r==='n'?'':r==='l'?-Math.abs(v):r==='p'?Math.abs(v):v;
 function pick(k){
- sel=k;const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();
+ if(k!==sel)discard();
+ sel=k;adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();
  if(mobile.matches){document.body.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
 }
-function close(){document.body.classList.remove('open');$('sheet').inert=mobile.matches}
+function hide(){document.body.classList.remove('open');$('sheet').inert=mobile.matches}
+function close(){discard();hide()}
 $('month').addEventListener('click',ev=>{const b=ev.target.closest('.d');if(b)pick(b.dataset.k)});
 $('heat').addEventListener('click',ev=>{const b=ev.target.closest('.h');if(b)pick(b.dataset.k)});
 for(const r of'pln')$('r'+r).addEventListener('change',ev=>{const n=ev.target.checked?r:'';set({r:n,amt:signed(n,data[sel]?.amt)})});
@@ -275,9 +326,13 @@ $('amt').addEventListener('input',ev=>{
 });
 $('note').addEventListener('input',ev=>set({note:ev.target.value}));
 for(const[id,f]of[['sb','start'],['eb','end']])$(id).addEventListener('input',ev=>{const v=ev.target.value;set({[f]:v===''?'':+v})});
+// Reason is remembered for the day even before an amount is typed.
+$('adjbox').addEventListener('change',ev=>{if(ev.target.name!=='adjr')return;adjPick=ev.target.value;if(num(data[sel]?.adj))set({adjr:adjPick});else render()});
+$('adj').addEventListener('input',ev=>{const v=ev.target.value;set(v===''||!+v?{adj:'',adjr:'',adjn:''}:{adj:Math.abs(+v),adjr:adjPick,adjn:$('adjn').value.trim()})});
+$('adjn').addEventListener('input',ev=>{if(num(data[sel]?.adj))set({adjn:ev.target.value})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
-$('clear').addEventListener('click',()=>{for(const m of data[sel]?.media||[])dropBlob(m.id);delete data[sel];persist(sel);render()});
-$('done').addEventListener('click',close);$('bd').addEventListener('click',close);
+$('clear').addEventListener('click',()=>{begin();for(const m of data[sel]?.media||[])draft.drops.push(m.id);delete data[sel];render()});
+$('done').addEventListener('click',()=>{commit();hide()});$('bd').addEventListener('click',close);
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
 mobile.addEventListener('change',()=>{close();render()});
 $('today').addEventListener('click',()=>{const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
@@ -289,8 +344,8 @@ close();
 // ---- CSV: live copy of every day, import, and an optional linked file ----
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const HEAD='date,result,amount,start_balance,end_balance,note';
-function toCSV(){return [HEAD,...Object.keys(data).sort().map(k=>{const e=data[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note)].join(',')})].join('\n')+'\n'}
+const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note';
+function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):''].join(',')})].join('\n')+'\n'}
 const fsay=s=>{$('filestat').textContent=s};
 function parseCSV(t){
  const rows=[];let row=[],f='',q=false;
@@ -304,6 +359,7 @@ function parseCSV(t){
 }
 // Imported rows are checked like typed ones: real dates, known results, numbers only, same sign rules.
 function importCSV(text){
+ discard();
  const rows=parseCSV(text.replace(/^﻿/,''));
  if(!rows.length)return fsay('Nothing to import: the CSV is empty.');
  const h=rows[0].map(x=>x.trim().toLowerCase()),col=n=>h.indexOf(n);
@@ -316,7 +372,8 @@ function importCSV(text){
   const rs=get(r,'result').toLowerCase(),res=RR[rs]||({p:'p',l:'l',n:'n'})[rs]||'';
   let note=get(r,'note').replace(/^'(?=[=+\-@])/,'').slice(0,2000);
   const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
-  if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start)*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}
+  const aj=nb(get(r,'adjustment'));if(num(aj)&&aj){e.adj=Math.abs(aj);e.adjr=ARR[get(r,'adjustment_reason').toLowerCase()]||'o';const an=get(r,'adjustment_note').replace(/^'(?=[=+\-@])/,'').slice(0,120);if(an)e.adjn=an}
+  if(num(e.start)&&num(e.end))fromBal(e);
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
   if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)){skipped++;continue}
   if(data[k]?.media)e.media=data[k].media;
@@ -328,7 +385,7 @@ function importCSV(text){
  return true;
 }
 let undoData=null;
-$('undo').addEventListener('click',()=>{if(!undoData)return;const ks=new Set([...Object.keys(data),...Object.keys(undoData)]);data=undoData;undoData=null;ks.forEach(persist);$('undorow').hidden=true;render();fsay('Import undone.')});
+$('undo').addEventListener('click',()=>{if(!undoData)return;discard();const ks=new Set([...Object.keys(data),...Object.keys(undoData)]);data=undoData;undoData=null;ks.forEach(persist);$('undorow').hidden=true;render();fsay('Import undone.')});
 // Import opens a small set of choices (paste or upload).
 const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
 const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false)};
@@ -351,13 +408,15 @@ const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});remot
 async function addBlob(kind,blob){
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),k=sel;
  try{await idb('readwrite',s=>s.put(blob,id),'media')}catch{return msay('Could not save that here: the browser storage may be full.')}
- const e=data[k]||{};data[k]={...e,r:e.r||'',media:[...(e.media||[]),{id,kind,at:Date.now()}]};persist(k);
- if(k===sel)render();msay(kind==='a'?'Voice note saved.':'Screenshot added.');
- upMedia();
+ if(k!==sel)return dropBlob(id);
+ // A recording or screenshot is saved at once, even if the day is closed without Done; other edits still wait for Done.
+ begin();const m={id,kind,at:Date.now()},add=e=>({...e,r:e?.r||'',media:[...(e?.media||[]),m]});
+ data[k]=add(data[k]);draft.orig=add(draft.orig);persist(k);upMedia();
+ render();msay(kind==='a'?'Voice note saved.':'Screenshot saved.');
 }
-let shown='';
+let shown='',showN=0;
 async function showMedia(list){
- const sig=sel+list.map(m=>m.id).join();if(sig===shown)return;shown=sig;
+ const sig=sel+list.map(m=>m.id).join();if(sig===shown)return;shown=sig;const n=++showN;
  const box=$('media');box.innerHTML='';
  for(const m of list){
   if(!urls.has(m.id)){
@@ -365,11 +424,11 @@ async function showMedia(list){
    if(!b&&remote?.download){b=await remote.download(m.id).catch(()=>null);if(b)idb('readwrite',s=>s.put(b,m.id),'media').catch(()=>{})}
    if(b)urls.set(m.id,URL.createObjectURL(b));
   }
-  if(shown!==sig)return;
+  if(n!==showN)return;
   const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med';
   d.innerHTML=!u?`<span class="note" style="flex:1">${m.kind==='a'?'Voice note':'Screenshot'} saved on another device</span>`:m.kind==='a'?`<audio controls preload="metadata" src="${u}" aria-label="Voice note ${t}"></audio>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Screenshot added ${t}"></a>`;
   const x=document.createElement('button');x.className='ghost';x.textContent='✕';x.setAttribute('aria-label',`Delete ${m.kind==='a'?'voice note':'screenshot'} from ${t}`);
-  x.onclick=()=>{dropBlob(m.id);const e=data[sel];e.media=e.media.filter(o=>o.id!==m.id);if(!e.media.length)delete e.media;set({});msay('Deleted.')};
+  x.onclick=()=>{begin();draft.drops.push(m.id);const e=data[sel]={...data[sel]};e.media=e.media.filter(o=>o.id!==m.id);if(!e.media.length)delete e.media;set({});msay('')};
   d.append(x);box.append(d);
  }
 }
@@ -424,6 +483,10 @@ if(canLink){
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
 const local=()=>say('Saved in this browser only.');
+// A day with an edit not yet saved to the account keeps this browser's copy, so an older synced copy
+// cannot bring back what you just changed (and then be saved over it).
+function keepPending(nd){for(const k of pend){if(data[k])nd[k]=data[k];else delete nd[k]}
+ if(draft){if(data[draft.k])nd[draft.k]=data[draft.k];else delete nd[draft.k]}return nd}
 // A synced day keeps its voice notes and screenshots: the synced copy's list if it has one and no save of this day is
 // still on its way, else this browser's.
 // With file sync (Supabase), items here that were never uploaded are kept too; uploaded ones missing there were deleted elsewhere.
@@ -436,7 +499,7 @@ function keepMedia(e,list,k,files){
 }
 // Upload any clip or image this browser has that the account does not, then mark it uploaded.
 async function upMedia(){
- for(const[k,e]of Object.entries(data))for(const m of e.media||[]){
+ for(const[k,e]of Object.entries(saved()))for(const m of e.media||[]){
   if(m.up||!remote?.upload)continue;
   const b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(!b)continue;
   try{await remote.upload(m.id,b);m.up=true;persist(k)}catch{say('Could not upload a voice note or screenshot; it is kept in this browser and will be tried again.');return}
@@ -452,20 +515,20 @@ async function claudeStore(){
  remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
-  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};keepMedia(nd[x.id],v.media,x.id)}
-  data=nd;say('Synced with your account (private to you).');render();writeFile()},
+  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}keepMedia(nd[x.id],v.media,x.id)}
+  data=keepPending(nd);say('Synced with your account (private to you).');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
 
-// Anywhere else (GitHub Pages): Supabase, signed in by emailed link. Same account = same data on web and iOS.
+// Anywhere else (GitHub Pages): Supabase, signed in by emailed link. Same account = same data on every device.
 async function supabaseStore(){
  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media');
+  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance},x.media,x.day,true)]));
-  try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
+  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{})},x.media,x.day,true)])));
+  try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
   say('Synced with your account (private to you).');render();writeFile();upMedia();
  };
  const show=session=>{
@@ -473,7 +536,7 @@ async function supabaseStore(){
   if(!session){remote=null;return say('Not signed in: saved in this browser only.')}
   $('whoami').textContent=session.user.email||'';
   remote={
-   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
    del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error}),
    // Voice notes and screenshots: private bucket "media", one folder per user.
    upload:(id,b)=>sb.storage.from('media').upload(session.user.id+'/'+id,b,{contentType:b.type||undefined,upsert:true}).then(r=>{if(r.error)throw r.error}),

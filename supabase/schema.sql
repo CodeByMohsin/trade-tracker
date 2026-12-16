@@ -15,6 +15,14 @@ create table if not exists public.trades (
 alter table public.trades add column if not exists start_balance numeric;
 alter table public.trades add column if not exists end_balance numeric;
 
+-- Money that left the balance without being a trading result; the page adds it back when working out profit or loss.
+alter table public.trades add column if not exists adjustment numeric check (adjustment >= 0);
+alter table public.trades add column if not exists adjustment_reason text;
+alter table public.trades drop constraint if exists trades_adjustment_reason_check;
+alter table public.trades add constraint trades_adjustment_reason_check
+  check (adjustment_reason in ('open positions', 'options', 'withdrawal', 'moved elsewhere', 'other'));
+alter table public.trades add column if not exists adjustment_note text not null default '' check (char_length(adjustment_note) <= 120);
+
 -- Longer notes (the day notepad allows 2,000 characters).
 alter table public.trades drop constraint if exists trades_note_check;
 alter table public.trades add constraint trades_note_check check (char_length(note) <= 2000);

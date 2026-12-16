@@ -4,12 +4,39 @@ A one-year trading journal. Each day is a square you mark **Profit**, **Loss** o
 
 **Live:** https://codebymohsin.github.io/trade-tracker/
 
-| | Where it runs | Where data is saved |
-|---|---|---|
-| `docs/` (web) | Any browser, hosted on GitHub Pages | Supabase, after you sign in by email; otherwise this browser only |
-| `TradeTracker/` (iOS) | iPhone and iPad, iOS 17+ (SwiftUI) | On the device only, for now |
+It runs in any browser (Mac, iPhone, anything) from `docs/`, hosted on GitHub Pages. Data is saved to Supabase after you sign in by email; otherwise in this browser only. Each day also has a notepad with voice notes and screenshots.
 
 The same `docs/index.html` also runs as a claude.ai artifact, where it saves to your claude.ai account instead.
+
+## Features
+
+![Year overview: stats, a heatmap of every month, the month calendar and the day editor](screenshots/overview.png)
+
+**Year at a glance.** Net result, balance, win rate and days logged at the top. Below, each month is a small calendar of squares, green for profit, red for loss and gray for neutral; the brighter the square, the bigger the day. Tap any square to open that day.
+
+<img src="screenshots/day-editor.png" alt="Day editor with balances, a withdrawal, notes, a screenshot and a voice note" width="320" align="right">
+
+**Log a day.** Enter the start and end balance and the result is worked out for you, or tick Profit, Loss or Neutral and type the amount. Profit is always positive and loss always negative.
+
+**Not every drop is a loss.** Under *Money not traded*, pick why the balance is lower, *Open positions*, *Moved money* or *Other*, then enter the amount and any details. That amount is added back, so a $2,500 → $2,000 day with $600 moved out counts as +$100.
+
+**Day notepad.** Write notes, record a voice note, add a screenshot, or paste one straight into the note with Cmd+V. With Supabase, voice notes and screenshots sync to your other devices too.
+
+<br clear="right">
+
+**The page follows your month.** The background turns green when the month on screen is up, red when it is down, and black when it is flat.
+
+![Background changing from green to red to black as you move between months](screenshots/month-color.gif)
+
+<img src="screenshots/phone.png" alt="The tracker on a phone" width="260" align="right">
+
+**On your phone.** The same page works on iPhone and Android. Open the live link in Safari and use Share → Add to Home Screen to open it like an app. Tapping a day opens the editor as a sheet from the bottom.
+
+**Your data as CSV.** *Save the CSV* picks a file and, in Chrome or Edge, keeps it updated: after every change, and checked again every 10 seconds. *Import* takes pasted CSV text or a file, and can be undone.
+
+<br clear="right">
+
+![CSV section with Save the CSV and Import](screenshots/csv.png)
 
 ## Supabase setup (once)
 
@@ -20,20 +47,8 @@ The same `docs/index.html` also runs as a claude.ai artifact, where it saves to 
 
 The anon key is meant to be public. Row Level Security is what keeps each user's data private.
 
-## iOS
-
-Requires Xcode 16 or later.
-
-1. Open `TradeTracker.xcodeproj`.
-2. Set your signing team and change the bundle ID from `com.example.TradeTracker`.
-3. Pick a simulator or your iPhone and press **Run**.
-
-Files in `TradeTracker/` are added to the build automatically.
-
 ## Roadmap
 
 - [x] CSV export (web)
 - [x] Sign-in and cloud sync (web)
-- [ ] iOS app on Supabase, so web and iOS share data
-- [ ] Mac app
 - [ ] More than one trade per day
