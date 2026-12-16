@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Trade tracker</title>
+<title>Trading journal</title>
 <meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or no trading with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and save every day as a CSV file that stays updated, or import one by pasting or uploading. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,15 @@ section{margin-bottom:28px}
 .scroll{overflow-x:auto;scrollbar-width:thin}
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hd h2{margin-inline-end:auto}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
+.hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
+#setb{width:44px;height:44px;min-height:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--mut)}#setb:hover,#setb[aria-expanded=true]{color:var(--ink);border-color:var(--mut)}#setb svg{transition:transform .3s}#setb[aria-expanded=true] svg{transform:rotate(60deg)}
+.setp{position:absolute;z-index:40;top:calc(100% + 8px);right:0;width:min(460px,calc(100vw - 32px));max-height:min(78vh,720px);overflow:auto;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 20px 50px rgb(0 0 0/.5);transform-origin:top right;animation:ddin .16s ease-out;display:grid;gap:18px}
+.setsec h3{margin:0 0 10px;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:16px}
+.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.setbtns button{padding:0 8px}
+.setp .choice{grid-template-columns:minmax(0,1fr)}
+@media(max-width:560px){.setp{position:fixed;top:72px;left:16px;right:16px;width:auto}}
+@media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
+
 .yr{display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:14px}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch;padding:0 16px;text-align:center}
 .yr button.ic{display:grid;place-items:center;width:40px;height:40px;min-height:0;border:0;border-radius:10px;color:var(--mut);transition:background .15s,color .15s}.yr button.ic:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 button{font:inherit;color:inherit;background:var(--cell);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
@@ -175,9 +184,9 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 .wide{grid-column:1/-1}
 @media(max-width:600px){.choice{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){textarea{font-size:16px}}
-footer{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-footer form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(260px,100%)}
+#syncbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#syncbox h3{flex-basis:100%}
+#syncbox form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#syncbox input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(260px,100%)}
 .note{color:var(--mut);font-size:14px;margin:0}
 @media(max-width:899px){
  .wrap{grid-template-columns:minmax(0,1fr)}
@@ -192,8 +201,35 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
 </style></head><body>
 <main>
 <header>
- <h1>Trade tracker</h1>
+ <h1>Trading journal</h1>
+<div class="hdr-r">
  <div class="yr"><button id="prev" class="ic ghost" aria-label="Previous year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong id="year"></strong><button id="next" class="ic ghost" aria-label="Next year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div class="setw"><button type="button" id="setb" class="ic ghost" aria-label="Settings" aria-expanded="false" aria-controls="setp" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+ <div id="setp" class="setp" role="dialog" aria-label="Settings" hidden>
+<div class="setsec" aria-labelledby="sdata">
+ <h3 id="sdata">Your data</h3><div class="setbtns"><button id="save" class="ghost">Save the CSV</button><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <p class="note" id="filestat">The CSV has your days. A backup is one .zip with the CSV plus every screenshot and voice note. Import takes either.</p>
+ <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
+ <div class="choice" id="impbox" hidden>
+  <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
+  <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
+  <button id="impzip" class="opt"><b>Restore a backup</b><span>Choose a trade-tracker-backup.zip: brings back your days plus every screenshot and voice note.</span></button>
+  <div class="wide" id="pastebox" hidden>
+   <textarea id="imptext" rows="5" spellcheck="false" placeholder="Paste CSV here. First row: date,result,amount,start_balance,end_balance,note" aria-label="CSV to import"></textarea>
+   <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
+  </div>
+ </div>
+ <input type="file" id="csvfile" accept=".csv,text/csv,.zip,application/zip" hidden>
+ <div class="row" id="undorow" hidden><button id="undo" class="ghost">Undo import</button></div>
+</div>
+<div class="setsec" id="syncbox" aria-labelledby="ssync">
+ <h3 id="ssync">Sync</h3>
+ <p class="note" id="status">Saving to your account…</p>
+ <form id="auth" hidden><input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-label="Email to sign in" required><button>Email me a sign-in link</button></form>
+ <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
+</div>
+ </div></div>
+</div>
 </header>
 <section class="stats" id="stats" aria-label="Year summary"></section>
 <section aria-label="Year at a glance">
@@ -271,27 +307,6 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  <div class="hd mt"><h2>By month</h2></div>
  <div class="mtw"><table class="mt" id="mtab"></table></div>
 </section>
-<section aria-label="Your data">
- <div class="hd"><h2>Your data</h2><button id="save" class="ghost">Save the CSV</button><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
- <p class="note" id="filestat">The CSV has your days. A backup is one .zip with the CSV plus every screenshot and voice note. Import takes either.</p>
- <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
- <div class="choice" id="impbox" hidden>
-  <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
-  <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
-  <button id="impzip" class="opt"><b>Restore a backup</b><span>Choose a trade-tracker-backup.zip: brings back your days plus every screenshot and voice note.</span></button>
-  <div class="wide" id="pastebox" hidden>
-   <textarea id="imptext" rows="5" spellcheck="false" placeholder="Paste CSV here. First row: date,result,amount,start_balance,end_balance,note" aria-label="CSV to import"></textarea>
-   <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
-  </div>
- </div>
- <input type="file" id="csvfile" accept=".csv,text/csv,.zip,application/zip" hidden>
- <div class="row" id="undorow" hidden><button id="undo" class="ghost">Undo import</button></div>
-</section>
-<footer>
- <p class="note" id="status">Saving to your account…</p>
- <form id="auth" hidden><input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-label="Email to sign in" required><button>Email me a sign-in link</button></form>
- <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
-</footer>
 </main>
 <script>
 // Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
@@ -711,6 +726,11 @@ $('undo').addEventListener('click',()=>{if(!undoData)return;discard();const ks=n
 // Import opens a small set of choices (paste or upload).
 const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
 const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false)};
+// Settings menu: the gear opens it; a click outside, Escape or the gear again closes it.
+{const B=$('setb'),P=$('setp'),open=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o)};
+ B.addEventListener('click',()=>open(P.hidden));
+ document.addEventListener('pointerdown',ev=>{if(!P.hidden&&!P.contains(ev.target)&&!B.contains(ev.target)&&!ev.target.closest?.('dialog'))open(false)});
+ P.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();open(false);B.focus()}})}
 $('imp').addEventListener('click',()=>openImp($('impbox').hidden));
 $('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('pastebox','imppaste',o);if(o)$('imptext').focus()});
 $('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
