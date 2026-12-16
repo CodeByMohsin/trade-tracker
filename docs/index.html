@@ -141,7 +141,12 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .opts .p{color:var(--p)}.opts .l{color:var(--l)}.opts .n{color:var(--n)}
 .f{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
 .f textarea{display:block;width:100%;margin-top:4px;font:15px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:96px}
-#media{display:grid;gap:8px;margin-top:8px}#media:empty{display:none}.med{display:flex;gap:8px;align-items:center}.med audio{flex:1;min-width:0;height:40px}.med a{flex:1;min-width:0}.med img{display:block;max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line)}.med button{flex:none;width:36px;min-height:36px;padding:0}.tools{margin-top:8px}#rec.on{color:var(--l);border-color:var(--l)}
+#media{display:grid;gap:8px;margin-top:8px}#media:empty{display:none}.med{display:flex;gap:8px;align-items:center}.med audio{flex:1;min-width:0;height:40px}.med a{flex:1;min-width:0}.med video{flex:1;min-width:0;width:100%;max-height:320px;border-radius:8px;background:#000}
+.lnk{font:inherit;color:var(--ink);background:none;border:0;padding:0 2px;min-height:0;text-decoration:underline;cursor:pointer}
+#sheet.drop{outline:3px dashed var(--ink);outline-offset:-8px}
+.med img{display:block;max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--line)}.med button{flex:none;width:36px;min-height:36px;padding:0}
+.med.ov{position:relative;width:fit-content;max-width:100%}.med.ov a,.med.ov video{flex:none}
+.med.ov button{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:0;border-radius:50%;border:0;background:rgb(0 0 0/.6);color:#fff;font-size:14px;display:grid;place-items:center;backdrop-filter:blur(4px)}.med.ov button:hover{background:rgb(0 0 0/.8)}.tools{margin-top:8px}#rec.on{color:var(--l);border-color:var(--l)}
 .f input,.f select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 .amt{position:relative}.amt input{padding-inline-start:26px}.amt span{position:absolute;left:12px;bottom:11px;color:var(--mut)}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
@@ -164,7 +169,7 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 @media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb{display:none}.mt th,.mt td{padding:9px 8px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
 textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);resize:vertical}
 #imptext{background:var(--bg)}
-.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;padding:12px 14px;min-height:68px;background:var(--bg)}.opt b{font-weight:600}.opt span{font-size:13px;color:var(--mut);line-height:1.4}.opt:disabled{opacity:.65;cursor:default}
 
 .wide{grid-column:1/-1}
@@ -243,7 +248,8 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
   <label class="f amt" id="amtf">Amount<span>$</span><input type="number" step="0.01" min="0" id="amt" inputmode="decimal" placeholder="0.00"></label>
   <div class="f">Stickers<div class="stk" id="stk" role="group" aria-label="Stickers"></div></div>
   <label class="f">Notes<textarea id="note" rows="4" placeholder="Setup, ticker, lesson… Paste a screenshot here too." maxlength="2000"></textarea></label>
-  <div class="row tools"><button type="button" id="rec" class="ghost">🎙 Record voice</button><button type="button" id="shot" class="ghost">🖼 Add screenshot</button><input type="file" id="shotfile" accept="image/*" multiple hidden></div>
+  <div class="row tools"><button type="button" id="rec" class="ghost">🎙 Record voice</button><button type="button" id="shot" class="ghost">🖼 Add files</button><input type="file" id="shotfile" accept="image/*,audio/*,video/*,.m4a,.mov" multiple hidden><button type="button" id="watch" class="ghost" hidden>📁 Watch a folder</button></div>
+  <p class="note" id="watchst" hidden><span id="watchtx"></span> <button type="button" id="watchgo" class="lnk" hidden>Reconnect</button> <button type="button" id="watchoff" class="lnk">Stop watching</button></p>
   <p class="note" id="medstat" role="status"></p>
   <div id="media"></div>
   <div class="row"><button id="clear" class="ghost">Clear day</button></div>
@@ -271,7 +277,8 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
  <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
-  <button id="impfile" class="opt"><b>Upload a CSV or backup</b><span>Choose a trades.csv, or a backup .zip to bring back screenshots and voice notes too.</span></button>
+  <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
+  <button id="impzip" class="opt"><b>Restore a backup</b><span>Choose a trade-tracker-backup.zip: brings back your days plus every screenshot and voice note.</span></button>
   <div class="wide" id="pastebox" hidden>
    <textarea id="imptext" rows="5" spellcheck="false" placeholder="Paste CSV here. First row: date,result,amount,start_balance,end_balance,note" aria-label="CSV to import"></textarea>
    <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
@@ -720,25 +727,44 @@ $('impfile').addEventListener('click',async()=>{
  if(!canLink||!('showOpenFilePicker' in window))return $('csvfile').click();
  let h;try{[h]=await showOpenFilePicker({types:[{description:'CSV or backup',accept:{'text/csv':['.csv'],'application/zip':['.zip']}}]})}catch{return}
  importFile(await h.getFile(),h)});
+$('impzip').addEventListener('click',async()=>{
+ if(!('showOpenFilePicker' in window)){$('csvfile').accept='.zip,application/zip';$('csvfile').click();$('csvfile').accept='.csv,text/csv,.zip,application/zip';return}
+ let h;try{[h]=await showOpenFilePicker({types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return}importFile(await h.getFile())});
 $('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importFile(f)});
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
 let fh=null,ft=null,lastCSV=null,bh=null;
 const canLink=!window.claude&&'showSaveFilePicker' in window;
-const idb=(mode,f,st='h')=>new Promise((ok,no)=>{const q=indexedDB.open('tt',2);q.onupgradeneeded=()=>{for(const n of['h','media'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n)};q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+// Opens the page's IndexedDB; if a store is missing (an old or damaged database) it upgrades once to add it.
+// Every path settles, so callers never wait forever.
+const idbOpen=v=>new Promise((ok,no)=>{const q=v?indexedDB.open('tt',v):indexedDB.open('tt');
+ q.onupgradeneeded=()=>{for(const n of['h','media'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n)};
+ q.onerror=()=>no(q.error);q.onblocked=()=>no(new Error('database blocked by another tab'));
+ q.onsuccess=()=>{const d=q.result;if(['h','media'].every(n=>d.objectStoreNames.contains(n)))return ok(d);const nv=d.version+1;d.close();idbOpen(Math.max(2,nv)).then(ok,no)}});
+const idb=(mode,f,st='h')=>idbOpen().then(d=>new Promise((ok,no)=>{try{const t=d.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}catch(e){d.close();no(e)}}));
 // Voice clips and screenshots: the files live in this browser (IndexedDB); the day keeps a list of them.
 // Signed in to Supabase, they are also uploaded to your account's private storage and downloaded on other devices.
 // shortcut: on claude.ai and in the CSV only the list syncs, not the files; upgrade if those need the files too.
 const urls=new Map(),msay=t=>{$('medstat').textContent=t};
+const MK={a:'Voice note',i:'Screenshot',v:'Screen recording'};
+// A file's kind from its type, or its extension when the type is missing (files read from a folder or dragged from some apps).
+const kindOf=f=>{const t=f.type||'',x=(f.name||'').toLowerCase().split('.').pop();
+ return t.startsWith('image/')||/^(png|jpe?g|gif|webp|heic|heif|tiff?)$/.test(x)?'i':t.startsWith('video/')||/^(mov|mp4|m4v|webm)$/.test(x)&&!t.startsWith('audio/')?'v':t.startsWith('audio/')||/^(m4a|mp3|wav|aiff?|caf|aac|ogg|opus)$/.test(x)?'a':''};
+const XT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',mov:'video/quicktime',mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/ogg'};
+const typed=f=>f.type?f:new Blob([f],{type:XT[(f.name||'').toLowerCase().split('.').pop()]||''});
+const MAXF=500*1024*1024;
+// Adds files of any supported kind to the open day; returns how many were added.
+async function addFiles(fs,from=''){let n=0,big=0,bad=0;for(const f of fs){const k=kindOf(f);if(!k){bad++;continue}if(f.size>MAXF){big++;continue}await addBlob(k,typed(f),from);n++}
+ if(big||bad)msay(`${n?`Added ${n}. `:''}${big?`${big} file${big===1?' is':'s are'} over 500 MB. `:''}${bad?`${bad} file${bad===1?' is':'s are'} not a recording, screenshot or video.`:''}`.trim());return n}
 const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});remote?.remove?.(id).catch(()=>{});if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}};
-async function addBlob(kind,blob){
+async function addBlob(kind,blob,from=''){
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),k=sel;
  try{await idb('readwrite',s=>s.put(blob,id),'media')}catch{return msay('Could not save that here: the browser storage may be full.')}
  if(k!==sel)return dropBlob(id);
  // A recording or screenshot is saved at once, even if the day is closed without Done; other edits still wait for Done.
  begin();const m={id,kind,at:Date.now()},add=e=>({...e,r:e?.r||'',media:[...(e?.media||[]),m]});
  data[k]=add(data[k]);draft.orig=add(draft.orig);persist(k);upMedia();
- render();msay(kind==='a'?'Voice note saved.':'Screenshot saved.');
+ render();msay(`${MK[kind]} saved${from?` from ${from}`:''}.`);
 }
 async function showMedia(list,box=$('media'),edit=true){
  const sig=sel+list.map(m=>m.id).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;const n=box.n=(box.n||0)+1;
@@ -750,9 +776,9 @@ async function showMedia(list,box=$('media'),edit=true){
    if(b)urls.set(m.id,URL.createObjectURL(b));
   }
   if(n!==box.n)return;
-  const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med';
-  d.innerHTML=!u?`<span class="note" style="flex:1">${m.kind==='a'?'Voice note':'Screenshot'} saved on another device</span>`:m.kind==='a'?`<audio controls preload="metadata" src="${u}" aria-label="Voice note ${t}"></audio>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Screenshot added ${t}"></a>`;
-  const x=document.createElement('button');x.className='ghost';x.textContent='✕';x.setAttribute('aria-label',`Delete ${m.kind==='a'?'voice note':'screenshot'} from ${t}`);
+  const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med'+(u&&m.kind!=='a'?' ov':'');
+  d.innerHTML=!u?`<span class="note" style="flex:1">${MK[m.kind]||'File'} saved on another device</span>`:m.kind==='a'?`<audio controls preload="metadata" src="${u}" aria-label="Voice note ${t}"></audio>`:m.kind==='v'?`<video controls playsinline preload="metadata" src="${u}" aria-label="Screen recording ${t}"></video>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Screenshot added ${t}"></a>`;
+  const x=document.createElement('button');x.className='ghost';x.textContent='✕';x.setAttribute('aria-label',`Delete ${(MK[m.kind]||'file').toLowerCase()} from ${t}`);
   x.onclick=()=>{begin();draft.drops.push(m.id);const e=data[sel]={...data[sel]};e.media=e.media.filter(o=>o.id!==m.id);if(!e.media.length)delete e.media;set({});msay('')};
   if(edit)d.append(x);box.append(d);
  }
@@ -769,7 +795,37 @@ $('rec').addEventListener('click',async()=>{
  const tick=()=>{const s=Math.round((Date.now()-t0)/1000);$('rec').textContent=`■ Stop ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};tick();recT=setInterval(tick,500);msay('Recording…');
 });
 $('shot').addEventListener('click',()=>$('shotfile').click());
-$('shotfile').addEventListener('change',ev=>{for(const f of ev.target.files)if(f.type.startsWith('image/'))addBlob('i',f);ev.target.value=''});
+$('shotfile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.target.value='';addFiles(fs)});
+// Drag files from Finder or Voice Memos onto the open day.
+{const sh=$('sheet'),has=ev=>[...(ev.dataTransfer?.types||[])].includes('Files');let n=0;
+ sh.addEventListener('dragenter',ev=>{if(!has(ev)||!document.body.classList.contains('open'))return;if(!n++)msay('Drop to add to this day.');sh.classList.add('drop')});
+ sh.addEventListener('dragover',ev=>{if(has(ev)&&document.body.classList.contains('open')){ev.preventDefault();ev.dataTransfer.dropEffect='copy'}});
+ sh.addEventListener('dragleave',()=>{if(--n<=0){n=0;sh.classList.remove('drop');msay('')}});
+ sh.addEventListener('drop',ev=>{n=0;sh.classList.remove('drop');if(!has(ev)||!document.body.classList.contains('open'))return;ev.preventDefault();msay('');addFiles([...ev.dataTransfer.files])});
+ // a file dropped outside the panel must not open in the tab and leave the page
+ addEventListener('dragover',ev=>{if(has(ev))ev.preventDefault()});addEventListener('drop',ev=>{if(has(ev)&&!sh.contains(ev.target))ev.preventDefault()})}
+// Watched folder (Chrome/Edge): new recordings and screenshots saved into it are added to the open day.
+// Files already there when you pick it are skipped; a file is taken once its size stops changing.
+let wdir=null,wT=null;const wpend=new Map(),wseen=new Map(Object.entries((()=>{try{return JSON.parse(localStorage.getItem('tt1seen'))||{}}catch{return{}}})()));
+const wsave=()=>{const e=[...wseen].slice(-3000);try{localStorage.setItem('tt1seen',JSON.stringify(Object.fromEntries(e)))}catch{}};
+function wshow(state){const on=!!wdir;$('watchst').hidden=!on;$('watch').textContent=on?'📁 Change folder':'📁 Watch a folder';if(!on)return;
+ $('watchgo').hidden=state!=='paused';$('watchtx').textContent=state==='paused'?`Paused: allow “${wdir.name}” again to keep watching.`:`Watching “${wdir.name}”: new recordings and screenshots saved there are added to the open day.`}
+async function wscan(prime){if(!wdir)return;if(await wdir.queryPermission({mode:'read'}).catch(()=>'')!=='granted')return wshow('paused');
+ const open=document.body.classList.contains('open');let ch=false;
+ try{for await(const[n,h]of wdir.entries()){if(h.kind!=='file'||n.startsWith('.')||!kindOf({name:n,type:''}))continue;
+  const f=await h.getFile(),sig=f.size+':'+f.lastModified;if(wseen.get(n)===sig)continue;
+  if(prime){wseen.set(n,sig);ch=true;continue}
+  if(!open||!f.size)continue;
+  if(wpend.get(n)!==sig){wpend.set(n,sig);continue}
+  wpend.delete(n);wseen.set(n,sig);ch=true;if(await addFiles([f],`“${wdir.name}”`)===0)continue}}
+ catch{wshow('paused')}if(ch)wsave()}
+function wstart(){clearInterval(wT);wT=setInterval(()=>wscan(false),2500);wshow('on')}
+if('showDirectoryPicker' in window){$('watch').hidden=false;
+ idb('readonly',s=>s.get('dir')).then(async h=>{if(!h)return;wdir=h;if(await h.queryPermission({mode:'read'}).catch(()=>'')==='granted')wstart();else wshow('paused')}).catch(()=>{})}
+$('watch').addEventListener('click',async()=>{let h;try{h=await showDirectoryPicker({id:'tt-media',mode:'read'})}catch{return}
+ wdir=h;idb('readwrite',s=>s.put(h,'dir')).catch(()=>{});await wscan(true);wstart();msay(`Watching “${h.name}”. Save a QuickTime recording or a screenshot there and it appears here.`)});
+$('watchgo').addEventListener('click',async()=>{if(wdir&&await wdir.requestPermission({mode:'read'}).catch(()=>'')==='granted')wstart()});
+$('watchoff').addEventListener('click',()=>{clearInterval(wT);wdir=null;idb('readwrite',s=>s.delete('dir')).catch(()=>{});wshow();msay('Stopped watching the folder.')});
 // Paste a screenshot (Cmd+Shift+Ctrl+4, then Cmd+V) straight into the note.
 $('note').addEventListener('paste',ev=>{const fs=[...ev.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(fs.length){ev.preventDefault();fs.forEach(f=>addBlob('i',f))}});
 function writeFile(){
@@ -802,7 +858,9 @@ async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=n
   if(m===0)out[name]=raw;else if(m===8&&'DecompressionStream'in window)out[name]=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   p+=46+nl+xl+cl}
  return out}
-const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav'};
+const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav','audio/x-m4a':'m4a','audio/aiff':'aif','audio/x-caf':'caf','audio/aac':'aac','video/quicktime':'mov','video/mp4':'mp4','video/webm':'webm'};
+// Each step gives up after a while, so a stuck file or prompt can't leave the button spinning.
+const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 $('bak').addEventListener('click',async()=>{const b=$('bak');
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
  let h=null;if(canLink){h=bh;
@@ -810,15 +868,21 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');
   if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
  b.disabled=true;b.classList.add('busy');fsay('Making the backup…');
  try{const S=saved(),te=new TextEncoder(),files=[{name:'trades.csv',data:te.encode(toCSV())}],list=[];let miss=0;
-  for(const k of Object.keys(S).sort())for(const[i,m]of(S[k].media||[]).entries()){
-   let bl=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(!bl&&remote?.download)bl=await remote.download(m.id).catch(()=>null);
-   if(!bl){miss++;continue}const t=(bl.type||'').split(';')[0],name=`media/${k}/${pad(i+1)}-${m.kind==='a'?'voice':'screenshot'}.${EXT[t]||(m.kind==='a'?'webm':'png')}`;
+  const all=Object.keys(S).sort().flatMap(k=>(S[k].media||[]).map((m,i)=>[k,m,i]));let at=0;
+  for(const[k,m,i]of all){fsay(`Making the backup… file ${++at} of ${all.length}`);
+   let bl=await within(idb('readonly',s=>s.get(m.id),'media').catch(()=>null),8000);if(!bl&&remote?.download)bl=await within(remote.download(m.id).catch(()=>null),30000);
+   if(!bl){miss++;continue}const t=(bl.type||'').split(';')[0],name=`media/${k}/${pad(i+1)}-${({a:'voice',i:'screenshot',v:'screen-recording'})[m.kind]||'file'}.${EXT[t]||({a:'webm',i:'png',v:'mov'})[m.kind]||'bin'}`;
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day:k,id:m.id,kind:m.kind,at:m.at||0,type:t,file:name})}
+  // Files in this browser that no day lists (a sync can drop a day's list): kept too, dated by when they were added.
+  const used=new Set(all.map(x=>x[1].id)),keys=await within(idb('readonly',s=>s.getAllKeys(),'media').catch(()=>[]),8000)||[];let lost=0;
+  for(const id of keys){if(typeof id!=='string'||used.has(id))continue;const bl=await within(idb('readonly',s=>s.get(id),'media').catch(()=>null),8000);if(!(bl instanceof Blob)||!bl.size)continue;
+   const t=(bl.type||'').split(';')[0],kd=t.startsWith('image/')?'i':t.startsWith('video/')?'v':'a',ms=parseInt(id.slice(0,-5),36),at=ms>1.5e12&&ms<4e12?ms:0,day=at?key(new Date(at)):'',name=`media/not-on-a-day/${day||'unknown'}-${pad(++lost)}-${({a:'voice',i:'screenshot',v:'screen-recording'})[kd]}.${EXT[t]||({a:'webm',i:'png',v:'mov'})[kd]}`;
+   files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day,id,kind:kd,at,type:t,file:name,lost:true})}
   files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
-  const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length,msg=`Saved ${name}: ${nd} day${nd===1?'':'s'}, ${n} file${n===1?'':'s'}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
-  if(window.claude){const dl=await window.claude.use('downloads').catch(()=>null);if(!dl)return fsay('Saving a backup needs the page open in a browser.');await dl.save({filename:name,data:new Uint8Array(await zip.arrayBuffer())});return fsay(msg)}
+  const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length,msg=`Saved ${name}: ${nd} day${nd===1?'':'s'}, ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}${lost?` (${lost} found in this browser but not on any day: they're in the not-on-a-day folder and go back on the day they were added when you restore)`:''}${!n&&!miss?'. No screenshots or voice notes are saved in this browser: they stay where you added them (this browser, or the claude.ai page), so make the backup there':''}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
+  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});return fsay(msg)}
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
-  if(h){const w=await h.createWritable();await w.write(zip);await w.close();return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
+  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
   const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);fsay(msg)
  }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':h?`Could not write ${h.name} (is it open in another app?).`:'Could not make the backup here; try opening the page in a browser.')}finally{b.disabled=false;b.classList.remove('busy')}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
@@ -827,8 +891,8 @@ async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}cat
  if(!importCSV(td.decode(z[csvName])))return;
  let man;try{man=JSON.parse(td.decode(z[Object.keys(z).find(n=>/(^|\/)backup\.json$/.test(n))]||new Uint8Array()))}catch{}
  let n=0;for(const m of Array.isArray(man?.media)?man.media:[]){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(m?.day)||typeof m.id!=='string'||!/^[a-z0-9]{1,40}$/.test(m.id)||(m.kind!=='a'&&m.kind!=='i')||!z[m.file])continue;
-  const t=/^(image|audio)\/[a-z0-9.+-]+$/.test(m.type)?m.type:'';try{await idb('readwrite',s=>s.put(new Blob([z[m.file]],{type:t}),m.id),'media')}catch{fsay('Days imported, but the browser storage is full: some screenshots and voice notes were not restored.');break}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(m?.day)||typeof m.id!=='string'||!/^[a-z0-9]{1,40}$/.test(m.id)||!(m.kind in MK)||!z[m.file])continue;
+  const t=/^(image|audio|video)\/[a-z0-9.+-]+$/.test(m.type)?m.type:'';try{await idb('readwrite',s=>s.put(new Blob([z[m.file]],{type:t}),m.id),'media')}catch{fsay('Days imported, but the browser storage is full: some screenshots and voice notes were not restored.');break}
   const e=data[m.day]||(data[m.day]={r:'',amt:'',note:'',start:'',end:''});if(!(e.media||[]).some(x=>x.id===m.id)){e.media=[...(e.media||[]),{id:m.id,kind:m.kind,at:+m.at||0}];persist(m.day)}n++}
  if(n){upMedia();render();fsay($('filestat').textContent.replace(/\.$/,'')+`, with ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}.`)}
  return true}
@@ -877,7 +941,7 @@ function keepPending(nd){for(const k of pend){if(data[k])nd[k]=data[k];else dele
 // still on its way, else this browser's.
 // With file sync (Supabase), items here that were never uploaded are kept too; uploaded ones missing there were deleted elsewhere.
 function keepMedia(e,list,k,files){
- const mine=data[k]?.media||[],ok=o=>o&&typeof o.id==='string'&&(o.kind==='a'||o.kind==='i');
+ const mine=data[k]?.media||[],ok=o=>o&&typeof o.id==='string'&&(o.kind==='a'||o.kind==='i'||o.kind==='v');
  let m=Array.isArray(list)&&!pend.has(k)?list.filter(ok):mine;
  if(files&&m!==mine)m=[...m,...mine.filter(o=>!o.up&&!m.some(x=>x.id===o.id))];
  m=m.filter(ok).map(o=>({id:o.id,kind:o.kind,at:+o.at||0,...(o.up?{up:true}:{})}));
