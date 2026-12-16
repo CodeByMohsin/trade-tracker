@@ -14,7 +14,7 @@ The same `docs/index.html` also runs as a claude.ai artifact, where it saves to 
 ## Supabase setup (once)
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. **SQL Editor** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. Safe to run again after updates; it only adds what's missing. This creates the `trades` table and the rule that each user only sees their own rows.
+2. **SQL Editor** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. Safe to run again after updates; it only adds what's missing. This creates the `trades` table, a private `media` storage bucket for voice notes and screenshots, and the rules that each user only sees their own rows and files.
 3. **Authentication → URL Configuration**: set **Site URL** to `https://codebymohsin.github.io/trade-tracker/`.
 4. **Project Settings → API**: copy the project URL and the `anon` public key into `SUPABASE_URL` and `SUPABASE_ANON_KEY` at the top of the script in `docs/index.html`.
 

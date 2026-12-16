@@ -15,6 +15,14 @@ create table if not exists public.trades (
 alter table public.trades add column if not exists start_balance numeric;
 alter table public.trades add column if not exists end_balance numeric;
 
+-- Longer notes (the day notepad allows 2,000 characters).
+alter table public.trades drop constraint if exists trades_note_check;
+alter table public.trades add constraint trades_note_check check (char_length(note) <= 2000);
+
+-- The day's voice notes and screenshots: a list of {id, kind: 'a' audio | 'i' image, at, up}.
+-- The files themselves are in the private "media" storage bucket below, at <user id>/<id>.
+alter table public.trades add column if not exists media jsonb not null default '[]';
+
 alter table public.trades enable row level security;
 
 drop policy if exists "own trades" on public.trades;
@@ -22,3 +30,22 @@ create policy "own trades" on public.trades
   for all to authenticated
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
+
+-- Private bucket for voice notes and screenshots, 10 MB per file.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', false, 10485760, array['image/*', 'audio/*'])
+on conflict (id) do nothing;
+
+-- Each user can only read, add and delete files in their own folder (named after their user id).
+drop policy if exists "own media read" on storage.objects;
+create policy "own media read" on storage.objects for select to authenticated
+  using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own media add" on storage.objects;
+create policy "own media add" on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own media replace" on storage.objects;
+create policy "own media replace" on storage.objects for update to authenticated
+  using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own media delete" on storage.objects;
+create policy "own media delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);

@@ -61,9 +61,9 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding:20px}
 aside .hd{margin-bottom:4px}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.opts label{display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
-.opts input{width:20px;height:20px;margin:0;accent-color:currentColor}
-.opts label:has(:checked){border-color:currentColor}
+.opts label{position:relative;display:flex;gap:8px;align-items:center;justify-content:center;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.opts input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.opts label:has(:checked){border-color:currentColor;background:color-mix(in srgb,currentColor 16%,var(--bg))}.opts label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 .opts .p{color:var(--p)}.opts .l{color:var(--l)}.opts .n{color:var(--n)}
 .f{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
 .f textarea{display:block;width:100%;margin-top:4px;font:15px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:96px}
@@ -344,21 +344,27 @@ let fh=null,ft=null,lastCSV=null;
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 const idb=(mode,f,st='h')=>new Promise((ok,no)=>{const q=indexedDB.open('tt',2);q.onupgradeneeded=()=>{for(const n of['h','media'])if(!q.result.objectStoreNames.contains(n))q.result.createObjectStore(n)};q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction(st,mode),r=f(t.objectStore(st));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
 // Voice clips and screenshots: the files live in this browser (IndexedDB); the day keeps a list of them.
-// shortcut: media is not synced to your account or the CSV, only kept on this device; upgrade with Supabase Storage.
+// Signed in to Supabase, they are also uploaded to your account's private storage and downloaded on other devices.
+// shortcut: on claude.ai and in the CSV only the list syncs, not the files; upgrade if those need the files too.
 const urls=new Map(),msay=t=>{$('medstat').textContent=t};
-const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}};
+const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});remote?.remove?.(id).catch(()=>{});if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}};
 async function addBlob(kind,blob){
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),k=sel;
  try{await idb('readwrite',s=>s.put(blob,id),'media')}catch{return msay('Could not save that here: the browser storage may be full.')}
  const e=data[k]||{};data[k]={...e,r:e.r||'',media:[...(e.media||[]),{id,kind,at:Date.now()}]};persist(k);
  if(k===sel)render();msay(kind==='a'?'Voice note saved.':'Screenshot added.');
+ upMedia();
 }
 let shown='';
 async function showMedia(list){
  const sig=sel+list.map(m=>m.id).join();if(sig===shown)return;shown=sig;
  const box=$('media');box.innerHTML='';
  for(const m of list){
-  if(!urls.has(m.id)){const b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(b)urls.set(m.id,URL.createObjectURL(b))}
+  if(!urls.has(m.id)){
+   let b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);
+   if(!b&&remote?.download){b=await remote.download(m.id).catch(()=>null);if(b)idb('readwrite',s=>s.put(b,m.id),'media').catch(()=>{})}
+   if(b)urls.set(m.id,URL.createObjectURL(b));
+  }
   if(shown!==sig)return;
   const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med';
   d.innerHTML=!u?`<span class="note" style="flex:1">${m.kind==='a'?'Voice note':'Screenshot'} saved on another device</span>`:m.kind==='a'?`<audio controls preload="metadata" src="${u}" aria-label="Voice note ${t}"></audio>`:`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="Screenshot added ${t}"></a>`;
@@ -420,9 +426,21 @@ render();
 const local=()=>say('Saved in this browser only.');
 // A synced day keeps its voice notes and screenshots: the synced copy's list if it has one and no save of this day is
 // still on its way, else this browser's.
-function keepMedia(e,list,k){
- const m=(Array.isArray(list)&&!pend.has(k)?list:data[k]?.media||[]).filter(o=>o&&typeof o.id==='string'&&(o.kind==='a'||o.kind==='i')).map(o=>({id:o.id,kind:o.kind,at:+o.at||0}));
+// With file sync (Supabase), items here that were never uploaded are kept too; uploaded ones missing there were deleted elsewhere.
+function keepMedia(e,list,k,files){
+ const mine=data[k]?.media||[],ok=o=>o&&typeof o.id==='string'&&(o.kind==='a'||o.kind==='i');
+ let m=Array.isArray(list)&&!pend.has(k)?list.filter(ok):mine;
+ if(files&&m!==mine)m=[...m,...mine.filter(o=>!o.up&&!m.some(x=>x.id===o.id))];
+ m=m.filter(ok).map(o=>({id:o.id,kind:o.kind,at:+o.at||0,...(o.up?{up:true}:{})}));
  if(m.length)e.media=m;return e;
+}
+// Upload any clip or image this browser has that the account does not, then mark it uploaded.
+async function upMedia(){
+ for(const[k,e]of Object.entries(data))for(const m of e.media||[]){
+  if(m.up||!remote?.upload)continue;
+  const b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(!b)continue;
+  try{await remote.upload(m.id,b);m.up=true;persist(k)}catch{say('Could not upload a voice note or screenshot; it is kept in this browser and will be tried again.');return}
+ }
 }
 
 // claude.ai artifact: per-user private docs in the artifact's database.
@@ -444,19 +462,23 @@ async function supabaseStore(){
  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note');
+  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance},null,x.day)]));
+  data=Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance},x.media,x.day,true)]));
   try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
-  say('Synced with your account (private to you).');render();writeFile();
+  say('Synced with your account (private to you).');render();writeFile();upMedia();
  };
  const show=session=>{
   $('auth').hidden=!!session;$('who').hidden=!session;
   if(!session){remote=null;return say('Not signed in: saved in this browser only.')}
   $('whoami').textContent=session.user.email||'';
   remote={
-   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
-   del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error})
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error}),
+   // Voice notes and screenshots: private bucket "media", one folder per user.
+   upload:(id,b)=>sb.storage.from('media').upload(session.user.id+'/'+id,b,{contentType:b.type||undefined,upsert:true}).then(r=>{if(r.error)throw r.error}),
+   download:id=>sb.storage.from('media').download(session.user.id+'/'+id).then(r=>{if(r.error)throw r.error;return r.data}),
+   remove:id=>sb.storage.from('media').remove([session.user.id+'/'+id]).then(r=>{if(r.error)throw r.error})
   };
   load();
  };
