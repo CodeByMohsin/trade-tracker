@@ -7,10 +7,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-/* Page tint follows the year's net result: green when up, red when down, black (white in light mode) when flat. */
-:root[data-mood=l]{--bg:light-dark(#fdf5f5,#150809);--line:light-dark(#f0dfdf,#33201f);--cell:light-dark(#f8ecec,#241314);--mist:light-dark(#fcebeb,#250e10)}
-:root[data-mood=n]{--bg:light-dark(#fff,#0a0a0a);--line:light-dark(#e3e6e9,#262626);--cell:light-dark(#f1f3f4,#171717);--mist:light-dark(#f4f4f5,#141414)}
-:root[data-mood=p]{--bg:light-dark(#f5fbf7,#07130d)}
+/* Page tint follows the shown month's net result: green when up, red when down, black (white in light mode) when flat. */
+:root[data-mood=l]{--bg:light-dark(#fde2e2,#3a0d11);--line:light-dark(#f3c4c4,#5a1d22);--cell:light-dark(#fbd3d3,#4a1419);--mist:light-dark(#fcd6d6,#4a1419)}
+:root[data-mood=n]{--bg:light-dark(#fff,#000);--line:light-dark(#e3e6e9,#262626);--cell:light-dark(#f1f3f4,#141414);--mist:light-dark(#f4f4f5,#141414)}
+:root[data-mood=p]{--bg:light-dark(#dcf5e5,#0b3320);--line:light-dark(#b9e6c9,#1b5236);--cell:light-dark(#c9eed6,#12432b);--mist:light-dark(#cdeed9,#12432b)}
 body{transition:background-color .4s}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
@@ -185,7 +185,6 @@ function render(){
  const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
- document.documentElement.dataset.mood=net>0?'p':net<0?'l':'n';
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
  const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,ret=firstStart&&lastEnd!=null?(lastEnd-firstStart)/firstStart*100:null;
  $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span><span class="sub ${ret==null?'':ret<0?'neg':'pos'}">${ret==null?'Add start and end balances':(ret>0?'+':'')+ret.toFixed(1)+'% since '+cash(firstStart)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} neutral</span></div>`;
@@ -200,6 +199,8 @@ function render(){
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
  const mon=MN.map((m,i)=>ys.filter(([k])=>k.slice(5,7)==pad(i+1)).reduce((s,[,e])=>s+(+e.amt||0),0));
+ // Page tint follows the month on screen in the calendar.
+ document.documentElement.dataset.mood=mon[vm]>0?'p':mon[vm]<0?'l':'n';
  const mx=Math.max(1,...mon.map(Math.abs));
  $('bars').innerHTML=mon.map((v,i)=>{const w=Math.abs(v)/mx*50;return `<div class="bar"><span>${MN[i]}</span><div class="track"><span style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v<0?'--l':'--p'})"></span></div><em class="${v<0?'neg':v>0?'pos':''}">${money(v)}</em></div>`}).join('');
  heat(ys);
