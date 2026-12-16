@@ -2,16 +2,23 @@
 
 A one-year trading journal. Each day is a square you mark **Profit**, **Loss** or **Neutral**, with an optional amount and note. The page adds up net result, win rate and day counts, and shows a bar for each month's net result.
 
-There are two versions:
+**Live:** https://codebymohsin.github.io/trade-tracker/
 
 | | Where it runs | Where data is saved |
 |---|---|---|
-| `web/` | Any browser (Mac, iPhone, anywhere) | Your claude.ai account, synced across devices |
-| `TradeTracker/` | iPhone and iPad, iOS 17+ (SwiftUI) | On the device only |
+| `docs/` (web) | Any browser, hosted on GitHub Pages | Supabase, after you sign in by email; otherwise this browser only |
+| `TradeTracker/` (iOS) | iPhone and iPad, iOS 17+ (SwiftUI) | On the device only, for now |
 
-## Web
+The same `docs/index.html` also runs as a claude.ai artifact, where it saves to your claude.ai account instead.
 
-A single `web/index.html` file with no build step. It's hosted as a claude.ai artifact and saves entries to your account. Opened anywhere else, it saves in that browser only.
+## Supabase setup (once)
+
+1. Create a free project at [supabase.com](https://supabase.com).
+2. **SQL Editor** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. This creates the `trades` table and the rule that each user only sees their own rows.
+3. **Authentication → URL Configuration**: set **Site URL** to `https://codebymohsin.github.io/trade-tracker/`.
+4. **Project Settings → API**: copy the project URL and the `anon` public key into `SUPABASE_URL` and `SUPABASE_ANON_KEY` at the top of the script in `docs/index.html`.
+
+The anon key is meant to be public. Row Level Security is what keeps each user's data private.
 
 ## iOS
 
@@ -25,7 +32,8 @@ Files in `TradeTracker/` are added to the build automatically.
 
 ## Roadmap
 
-- [ ] Sync the iOS app across devices (iCloud; needs a paid Apple Developer account)
+- [x] CSV export (web)
+- [x] Sign-in and cloud sync (web)
+- [ ] iOS app on Supabase, so web and iOS share data
 - [ ] Mac app
-- [ ] CSV export
 - [ ] More than one trade per day

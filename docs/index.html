@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal laid out as a calendar of day squares. Tick each trading day as profit, loss or neutral, add the amount and a note, and see win rate, net result and a month-by-month bar summary. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal laid out as a calendar of day squares. Tick each trading day as profit, loss or neutral, add the amount and a note, and see win rate, net result and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(32px,5vw,48px)}h2{font-size:20px;margin-bottom:12px}
@@ -49,7 +49,7 @@ aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding
 <main>
 <header>
  <div><h1>Trade tracker</h1><div class="key"><span style="--c:var(--p)">Profit</span><span style="--c:var(--l)">Loss</span><span style="--c:var(--n)">Neutral</span></div></div>
- <div class="yr"><button id="prev" aria-label="Previous year">‹</button><strong id="year" class="big"></strong><button id="next" aria-label="Next year">›</button></div>
+ <div class="yr"><button id="prev" aria-label="Previous year">‹</button><strong id="year" class="big"></strong><button id="next" aria-label="Next year">›</button><button id="csv">Export CSV</button></div>
 </header>
 <section class="stats" id="stats"></section>
 <div class="wrap">
@@ -66,11 +66,16 @@ aside{position:sticky;top:16px;background:var(--mist);border-radius:16px;padding
   <label class="f">Note<input type="text" id="note" placeholder="Setup, ticker, lesson…" maxlength="200"></label>
   <div class="row"><button id="clear">Clear day</button><button id="today">Today</button></div>
   <p class="note" id="status">Saving to your account…</p>
+  <form id="auth" hidden><label class="f">Sign in to sync across devices<input type="email" id="email" autocomplete="email" placeholder="you@example.com" required></label><div class="row"><button>Email me a sign-in link</button></div></form>
+  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out">Sign out</button></div>
  </aside>
 </div>
 <section class="bars"><h2>Net result by month</h2><div id="bars"></div></section>
 </main>
 <script>
+// Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
+// Row Level Security in supabase/schema.sql is what keeps each user's trades private.
+const SUPABASE_URL='', SUPABASE_ANON_KEY='';
 {
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0');
@@ -78,7 +83,10 @@ const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const money=v=>(v<0?'-':v>0?'+':'')+'$'+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2});
-let data={},year=new Date().getFullYear(),sel=key(new Date()),db=null,col=null,save=null;
+const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
+// remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
+let data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
+const timers={},say=s=>$('status').textContent=s;
 
 function render(){
  $('year').textContent=year;
@@ -109,10 +117,10 @@ function editor(){
 function persist(k){
  const e=data[k];
  try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
- if(!col)return;
- clearTimeout(save);save=setTimeout(()=>{
-  const d=db.doc(col+'/'+k);
-  (e?d.set(e):d.delete()).then(()=>$('status').textContent='Saved to your account.').catch(()=>$('status').textContent='Could not save online; kept in this browser.');
+ if(!remote)return;
+ clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
+  const r=data[k];
+  (r?remote.put(k,r):remote.del(k)).then(()=>say('Saved to your account.')).catch(()=>say('Could not save online; kept in this browser.'));
  },500);
 }
 function set(patch){
@@ -131,20 +139,70 @@ $('clear').addEventListener('click',()=>{delete data[sel];persist(sel);render()}
 $('today').addEventListener('click',()=>{sel=key(new Date());year=new Date().getFullYear();render()});
 $('prev').addEventListener('click',()=>{year--;render()});
 $('next').addEventListener('click',()=>{year++;render()});
+// Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas.
+const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const toCSV=y=>['date,result,amount,note',...Object.keys(data).filter(k=>k.startsWith(y+'-')).sort().map(k=>{const e=data[k];return [k,({p:'profit',l:'loss',n:'neutral'})[e.r]||'',e.amt===''||e.amt==null?'':e.amt,cell(e.note)].join(',')})].join('\n')+'\n';
+$('csv').addEventListener('click',async()=>{
+ const csv=toCSV(year),name=`trades-${year}.csv`;
+ try{
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);say(`Downloaded ${name}.`);return}
+  const dl=await window.claude.use('downloads');
+  if(dl){await dl.save({filename:name,data:csv});say(`Saved ${name}.`)}
+  else{await navigator.clipboard.writeText(csv);say(`Copied ${year} CSV to the clipboard.`)}
+ }catch(e){say(e?.code==='declined'?'Export cancelled.':'Could not export here; try opening the page in a browser.')}
+});
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
-const t=setTimeout(()=>$('status').textContent='Saved in this browser only.',10000);
-(async()=>{
- const c=window.claude;if(!c){clearTimeout(t);$('status').textContent='Saved in this browser only.';return}
- const[d,u]=await Promise.all([c.use('db'),c.use('user')]);
- if(!d||!u){clearTimeout(t);$('status').textContent='Saved in this browser only.';return}
- const id=await u.id();db=d;col='data/users/'+id;
- db.collection(col).onSnapshot(s=>{clearTimeout(t);
+const local=()=>say('Saved in this browser only.');
+
+// claude.ai artifact: per-user private docs in the artifact's database.
+async function claudeStore(){
+ const t=setTimeout(local,10000);
+ const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+ if(!d||!u){clearTimeout(t);return local()}
+ const col='data/users/'+await u.id();
+ remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
+ d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
   const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||'')}}
-  data=nd;$('status').textContent='Synced with your account (private to you).';render()},
-  ()=>{clearTimeout(t);$('status').textContent='Could not reach your account; saved in this browser.'});
-})();
+  data=nd;say('Synced with your account (private to you).');render()},
+  ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
+}
+
+// Anywhere else (GitHub Pages): Supabase, signed in by emailed link. Same account = same data on web and iOS.
+async function supabaseStore(){
+ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const load=async()=>{
+  const{data:rows,error}=await sb.from('trades').select('day,result,amount,note');
+  if(error)return say('Could not reach your account; saved in this browser.');
+  data=Object.fromEntries(rows.map(x=>[x.day,{r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||''}]));
+  try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
+  say('Synced with your account (private to you).');render();
+ };
+ const show=session=>{
+  $('auth').hidden=!!session;$('who').hidden=!session;
+  if(!session){remote=null;return say('Not signed in: saved in this browser only.')}
+  $('whoami').textContent=session.user.email||'';
+  remote={
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error})
+  };
+  load();
+ };
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev!=='TOKEN_REFRESHED')show(session)});
+ // Pick up changes made on another device when you come back to this tab.
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remote)load()});
+ $('auth').addEventListener('submit',async ev=>{ev.preventDefault();
+  const{error}=await sb.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
+  say(error?'Could not send the link: '+error.message:'Check your email for the sign-in link.');
+ });
+ $('out').addEventListener('click',()=>sb.auth.signOut());
+}
+
+if(window.claude)claudeStore();
+else if(SUPABASE_URL&&SUPABASE_ANON_KEY)supabaseStore().catch(()=>say('Could not load sign-in; saved in this browser only.'));
+else local();
 }
 </script>
 </body></html>
