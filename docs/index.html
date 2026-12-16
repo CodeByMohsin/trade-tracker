@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and save every day as a CSV (to Downloads or a chosen folder that stays updated) or import one by pasting or uploading. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
@@ -62,6 +62,15 @@ aside .hd{margin-bottom:4px}
 .track{height:16px;position:relative;background:var(--cell);border-radius:4px}
 .track span{position:absolute;top:0;bottom:0;border-radius:4px}
 .bar em{font-style:normal;text-align:end;font-variant-numeric:tabular-nums}
+textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);resize:vertical}
+#imptext{background:var(--bg)}
+.choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;padding:12px 14px;min-height:68px;background:var(--bg)}.opt b{font-weight:600}.opt span{font-size:13px;color:var(--mut);line-height:1.4}.opt:disabled{opacity:.65;cursor:default}
+.keep{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px;cursor:pointer}.keep input{width:20px;height:20px;margin:0;accent-color:var(--p)}
+
+.wide{grid-column:1/-1}
+@media(max-width:600px){.choice{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){textarea{font-size:16px}}
 footer{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 footer form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(260px,100%)}
@@ -113,11 +122,30 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  </aside>
 </div>
 <section><div class="hd"><h2>Net result by month</h2></div><div id="bars"></div></section>
+<section aria-label="Your data as CSV">
+ <div class="hd"><h2>Your data as CSV</h2><button id="save" class="ghost" aria-expanded="false" aria-controls="savebox">Save the CSV</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <p class="note" id="filestat">Save all your days as a CSV file, or import one to add days back.</p>
+ <div class="choice" id="savebox" hidden>
+  <button id="csv" class="opt"><b>Save to Downloads</b><span>A copy of trades.csv in your Downloads folder.</span></button>
+  <button id="pick" class="opt"><b>Choose a folder…</b><span id="pickhint">Pick any folder on this computer, including iCloud Drive.</span></button>
+  <label class="keep" id="keepl"><input type="checkbox" id="keep" checked>Keep that file updated after every change</label>
+ </div>
+ <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
+ <div class="choice" id="impbox" hidden>
+  <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
+  <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
+  <div class="wide" id="pastebox" hidden>
+   <textarea id="imptext" rows="5" spellcheck="false" placeholder="Paste CSV here. First row: date,result,amount,start_balance,end_balance,note" aria-label="CSV to import"></textarea>
+   <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
+  </div>
+ </div>
+ <input type="file" id="csvfile" accept=".csv,text/csv" hidden>
+ <div class="row" id="undorow" hidden><button id="undo" class="ghost">Undo import</button></div>
+</section>
 <footer>
  <p class="note" id="status">Saving to your account…</p>
  <form id="auth" hidden><input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-label="Email to sign in" required><button>Email me a sign-in link</button></form>
  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
- <button id="csv" class="ghost">Export CSV</button>
 </footer>
 </main>
 <script>
@@ -202,6 +230,7 @@ function editor(){
 function persist(k){
  const e=data[k];
  try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
+ writeFile();
  if(!remote)return;
  clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
   const r=data[k];
@@ -244,18 +273,95 @@ $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
 $('prev').addEventListener('click',()=>{year--;render()});
 $('next').addEventListener('click',()=>{year++;render()});
 close();
-// Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas.
+// ---- CSV: live copy of every day, import, and an optional linked file ----
+// Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const toCSV=y=>['date,result,amount,start_balance,end_balance,note',...Object.keys(data).filter(k=>k.startsWith(y+'-')).sort().map(k=>{const e=data[k];return [k,({p:'profit',l:'loss',n:'neutral'})[e.r]||'',e.amt===''||e.amt==null?'':e.amt,num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note)].join(',')})].join('\n')+'\n';
+const HEAD='date,result,amount,start_balance,end_balance,note';
+function toCSV(){return [HEAD,...Object.keys(data).sort().map(k=>{const e=data[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note)].join(',')})].join('\n')+'\n'}
+const fsay=s=>{$('filestat').textContent=s};
+function parseCSV(t){
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+  else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+  else f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ return rows.filter(r=>r.some(x=>x.trim()));
+}
+// Imported rows are checked like typed ones: real dates, known results, numbers only, same sign rules.
+function importCSV(text){
+ const rows=parseCSV(text.replace(/^﻿/,''));
+ if(!rows.length)return fsay('Nothing to import: the CSV is empty.');
+ const h=rows[0].map(x=>x.trim().toLowerCase()),col=n=>h.indexOf(n);
+ if(col('date')<0)return fsay('Import needs a header row with a "date" column, like: '+HEAD);
+ const get=(r,n)=>col(n)<0?'':(r[col(n)]??'').trim(),nb=v=>v===''||isNaN(v.replace(/[$,]/g,''))?'':+v.replace(/[$,]/g,'');
+ const before=JSON.parse(JSON.stringify(data));let added=0,replaced=0,skipped=0;
+ for(const r of rows.slice(1)){
+  const k=get(r,'date');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||key(parse(k))!==k){skipped++;continue}
+  const rs=get(r,'result').toLowerCase(),res=RR[rs]||({p:'p',l:'l',n:'n'})[rs]||'';
+  let note=get(r,'note').replace(/^'(?=[=+\-@])/,'').slice(0,200);
+  const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
+  if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start)*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}
+  else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
+  if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)){skipped++;continue}
+  k in data?replaced++:added++;data[k]=e;persist(k);
+ }
+ if(!added&&!replaced)return fsay(`No days imported${skipped?` (${skipped} row${skipped===1?'':'s'} skipped: check the dates are YYYY-MM-DD)`:''}.`);
+ undoData=before;$('undorow').hidden=false;$('imptext').value='';render();
+ fsay(`Imported ${added+replaced} day${added+replaced===1?'':'s'}: ${added} new, ${replaced} replaced${skipped?`, ${skipped} row${skipped===1?'':'s'} skipped`:''}.`);
+ return true;
+}
+let undoData=null;
+$('undo').addEventListener('click',()=>{if(!undoData)return;const ks=new Set([...Object.keys(data),...Object.keys(undoData)]);data=undoData;undoData=null;ks.forEach(persist);$('undorow').hidden=true;render();fsay('Import undone.')});
+// Save and Import each open a small set of choices; only one set is open at a time.
+const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
+const openSave=o=>{panel('savebox','save',o);if(o)openImp(false)};
+const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false);if(o)panel('savebox','save',false)};
+$('save').addEventListener('click',()=>openSave($('savebox').hidden));
+$('imp').addEventListener('click',()=>openImp($('impbox').hidden));
+$('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('pastebox','imppaste',o);if(o)$('imptext').focus()});
+$('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
+$('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openImp(false)});
+$('impfile').addEventListener('click',()=>$('csvfile').click());
+$('csvfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f&&importCSV(await f.text()))openImp(false)});
 $('csv').addEventListener('click',async()=>{
- const csv=toCSV(year),name=`trades-${year}.csv`;
+ openSave(false);
+ const csv=toCSV(),name='trades.csv';
  try{
-  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);say(`Downloaded ${name}.`);return}
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);fsay(`Downloaded ${name}.`);return}
   const dl=await window.claude.use('downloads');
-  if(dl){await dl.save({filename:name,data:csv});say(`Saved ${name}.`)}
-  else{await navigator.clipboard.writeText(csv);say(`Copied ${year} CSV to the clipboard.`)}
- }catch(e){say(e?.code==='declined'?'Export cancelled.':'Could not export here; try opening the page in a browser.')}
+  if(dl){await dl.save({filename:name,data:csv});fsay(`Saved ${name}.`)}
+  else{await navigator.clipboard.writeText(csv);fsay('Copied the CSV to the clipboard.')}
+ }catch(e){fsay(e?.code==='declined'?'Download cancelled.':'Could not download here; use Copy instead.')}
 });
+// Linked file (Chrome/Edge on a computer): rewritten after every change. The handle is kept in IndexedDB so it can be reconnected next visit.
+let fh=null,ft=null;
+const canLink=!window.claude&&'showSaveFilePicker' in window;
+const idb=(mode,f)=>new Promise((ok,no)=>{const q=indexedDB.open('tt',1);q.onupgradeneeded=()=>q.result.createObjectStore('h');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('h',mode),r=f(t.objectStore('h'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)}});
+function writeFile(){
+ if(!fh)return;clearTimeout(ft);
+ ft=setTimeout(async()=>{try{const w=await fh.createWritable();await w.write(toCSV());await w.close();fsay(`${fh.name} updated ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}.`)}catch{fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`);showLink(true)}},400);
+}
+function showLink(reconnect){
+ $('filerow').hidden=!fh;$('link').hidden=!reconnect;
+ if(fh)$('linkname').textContent=reconnect?`${fh.name} is linked but paused.`:`Keeping ${fh.name} updated.`;
+}
+// "Choose a folder" needs the browser's save dialog (Chrome or Edge on a computer).
+if(!canLink){$('pick').disabled=true;$('keepl').hidden=true;$('pickhint').textContent=window.claude?'Open the GitHub Pages version in Chrome or Edge to pick a folder.':'Needs Chrome or Edge on a computer. In Safari, set the folder in Settings → General → File download location.'}
+else{
+ idb('readonly',s=>s.get('file')).then(h=>{if(h){fh=h;showLink(true)}}).catch(()=>{});
+ $('pick').addEventListener('click',async()=>{
+  let h;try{h=await showSaveFilePicker({suggestedName:'trades.csv',types:[{description:'CSV file',accept:{'text/csv':['.csv']}}]})}catch{return}
+  openSave(false);
+  try{const w=await h.createWritable();await w.write(toCSV());await w.close()}catch{return fsay(`Could not write ${h.name}.`)}
+  if($('keep').checked){fh=h;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});showLink(false);fsay(`Saved ${h.name}. It will update after every change.`)}
+  else fsay(`Saved ${h.name}.`);
+ });
+ $('link').addEventListener('click',async()=>{try{if(await fh.requestPermission({mode:'readwrite'})==='granted'){showLink(false);writeFile()}}catch{}});
+ $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked. Save the CSV still gives you the latest copy.')});
+}
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
 const local=()=>say('Saved in this browser only.');
@@ -270,7 +376,7 @@ async function claudeStore(){
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
   const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''}}
-  data=nd;say('Synced with your account (private to you).');render()},
+  data=nd;say('Synced with your account (private to you).');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
 
@@ -283,7 +389,7 @@ async function supabaseStore(){
   if(error)return say('Could not reach your account; saved in this browser.');
   data=Object.fromEntries(rows.map(x=>[x.day,{r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance}]));
   try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
-  say('Synced with your account (private to you).');render();
+  say('Synced with your account (private to you).');render();writeFile();
  };
  const show=session=>{
   $('auth').hidden=!!session;$('who').hidden=!session;
