@@ -19,7 +19,7 @@ h1{font-size:clamp(26px,5vw,44px)}h2{font-size:18px}
 main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 section{margin-bottom:28px}
 .scroll{overflow-x:auto;scrollbar-width:thin}
-.hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hd h2{margin-inline-end:auto}
+.hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mnav{display:flex;gap:8px}.hd h2{margin-inline-end:auto}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
 .hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
 #setb{width:44px;height:44px;min-height:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--mut)}#setb:hover,#setb[aria-expanded=true]{color:var(--ink);border-color:var(--mut)}#setb svg{transition:transform .3s}#setb[aria-expanded=true] svg{transform:rotate(60deg)}
@@ -56,8 +56,9 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .h{cursor:pointer;padding:0;display:grid;place-items:center;font-size:calc(var(--c)*.72);line-height:1}.h:hover{box-shadow:inset 0 0 0 1px var(--mut)}
 .h.sel{outline:2px solid var(--ink);outline-offset:1px}
 .h.today,.h.today:hover{box-shadow:inset 0 0 0 1px #fde68a}
-.hk{display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.hk i{display:inline-block;--c:10px}.hk b{font-weight:400;margin-inline:4px}
+.hk{display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.hk i{display:inline-block;--c:10px}.hk .rkw{margin-inline:2px}
 @media(max-width:600px){.hk{justify-content:center}}
+.rk,.rkw{min-height:0;min-width:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:opacity .12s,background .12s}.rk{padding:2px;border-radius:4px;display:inline-grid}.rk:hover i{box-shadow:inset 0 0 0 1px var(--mut)}.rk[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--ink)}.rkw{padding:3px 5px;border-radius:6px}.rkw:hover{color:var(--ink)}.rkw[aria-pressed=true]{color:var(--ink)}.hk.on .rk[aria-pressed=false]{opacity:.35}
 .p1{background:var(--g1)!important}.p2{background:var(--g2)!important}.p3{background:var(--g3)!important}.p4{background:var(--g4)!important}
 .l1{background:var(--r1)!important}.l2{background:var(--r2)!important}.l3{background:var(--r3)!important}.l4{background:var(--r4)!important}
 .hn{background:var(--n)!important}
@@ -103,7 +104,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 #stfm .ck{flex:none;width:18px;height:18px;padding:2px;box-sizing:border-box;border:1.5px solid var(--mut);border-radius:5px;color:transparent;transition:background .12s,border-color .12s}#stfm li[aria-selected=true] .ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 #stfm li:first-child .ck{border:0;padding:0;background:none;visibility:hidden}#stfm li:first-child[aria-selected=true] .ck{visibility:visible;color:var(--ink)}
 .d.off,.h.off{opacity:.2}
-@media(max-width:560px){#mlabel{flex-basis:100%;margin-inline-end:0}#stf{order:1;flex-basis:100%;min-width:0}.hd #today{margin-inline-start:auto}#stfbox{max-width:none}#stfm{transform-origin:top left}}
+@media(max-width:560px){.mnav{margin-inline-start:auto}#mlabel{flex:1 0 auto;margin-inline-end:0;white-space:nowrap;font-size:clamp(17px,5.4vw,22px)}#stf{order:1;flex-basis:100%;min-width:0}#stfbox{max-width:none}#stfm{transform-origin:top left}}
 .d.we{opacity:.6}.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
@@ -175,9 +176,11 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 .mt td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.mt tbody tr:last-child td{border-bottom:0}
 .mt th:first-child,.mt td:first-child{text-align:left}.mt tfoot td{border-top:1px solid var(--line);border-bottom:0;font-weight:700}
 .mt td button{font:600 14px Inter,sans-serif;color:var(--ink);background:none;border:0;padding:0;min-height:0;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}.mt td button:hover{text-decoration-color:currentColor}
+.mt td button[data-k],.mt td button[data-k]:hover{color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-decoration:none}.mt td button[data-k]{transition:color .12s}.mt td button.pos:hover,.mt .pos button[data-k]:hover{color:color-mix(in srgb,var(--p) 45%,#fff)}.mt td button.neg:hover,.mt .neg button[data-k]:hover{color:color-mix(in srgb,var(--l) 45%,#fff)}
 .mt tbody tr.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .mt .pos{color:var(--p)}.mt .neg{color:var(--l)}.mt .mu{color:var(--mut)}
-@media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb{display:none}.mt th,.mt td{padding:9px 8px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
+.mt .bw{display:none}.mt td button.pos{color:var(--p)}.mt td button.neg{color:var(--l)}.mt td.bw button,.mt td.bw span{display:block;margin-left:auto}
+@media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb{display:none}.mt .bw{display:table-cell}.mt th,.mt td{padding:9px 6px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
 textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);resize:vertical}
 #imptext{background:var(--bg)}
 .choice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -237,11 +240,11 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <section aria-label="Year at a glance">
  <div class="hd"><h2>Year at a glance</h2></div>
  <div id="heat"></div>
- <div class="hk" aria-hidden="true"><b>Loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Profit</b><i class="hn"></i><b>No trading</b></div>
+ <div class="hk" id="hk" role="group" aria-label="Show only these days"><button type="button" class="rkw" data-g="l4 l3 l2 l1" aria-pressed="false">Loss</button><button type="button" class="rk" data-v="l4" aria-pressed="false" title="Biggest losses" aria-label="Biggest losses"><i class="l4"></i></button><button type="button" class="rk" data-v="l3" aria-pressed="false" title="Large losses" aria-label="Large losses"><i class="l3"></i></button><button type="button" class="rk" data-v="l2" aria-pressed="false" title="Medium losses" aria-label="Medium losses"><i class="l2"></i></button><button type="button" class="rk" data-v="l1" aria-pressed="false" title="Small losses" aria-label="Small losses"><i class="l1"></i></button><button type="button" class="rk" data-v="p1" aria-pressed="false" title="Small profits" aria-label="Small profits"><i class="p1"></i></button><button type="button" class="rk" data-v="p2" aria-pressed="false" title="Medium profits" aria-label="Medium profits"><i class="p2"></i></button><button type="button" class="rk" data-v="p3" aria-pressed="false" title="Large profits" aria-label="Large profits"><i class="p3"></i></button><button type="button" class="rk" data-v="p4" aria-pressed="false" title="Biggest profits" aria-label="Biggest profits"><i class="p4"></i></button><button type="button" class="rkw" data-g="p1 p2 p3 p4" aria-pressed="false">Profit</button><button type="button" class="rk" data-v="hn" aria-pressed="false" title="No trading" aria-label="No trading"><i class="hn"></i></button><button type="button" class="rkw" data-g="hn" aria-pressed="false">No trading</button></div>
 </section>
 <div class="wrap">
  <section aria-label="Month">
-  <div class="hd"><h2 id="mlabel"></h2><div class="dd" id="stf"><div class="ddbox" id="stfbox"><div class="chips" id="stfc"></div><button type="button" id="stfx" hidden>Clear</button><button type="button" id="stfb" aria-haspopup="listbox" aria-expanded="false" aria-controls="stfm" aria-label="Show days with sticker: All days"><span id="stfl">All days</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><ul id="stfm" role="listbox" aria-multiselectable="true" aria-label="Show days with stickers" tabindex="-1" hidden></ul></div><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div>
+  <div class="hd"><h2 id="mlabel"></h2><div class="dd" id="stf"><div class="ddbox" id="stfbox"><div class="chips" id="stfc"></div><button type="button" id="stfx" hidden>Clear</button><button type="button" id="stfb" aria-haspopup="listbox" aria-expanded="false" aria-controls="stfm" aria-label="Show days with sticker: All days"><span id="stfl">All days</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><ul id="stfm" role="listbox" aria-multiselectable="true" aria-label="Show days with stickers" tabindex="-1" hidden></ul></div><div class="mnav"><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div></div>
   <div class="g" id="month"></div>
   <p class="hint" id="hint"></p>
  </section>
@@ -313,6 +316,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <script>
 // Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
 // Row Level Security in supabase/schema.sql is what keeps each user's trades private.
+let MX=0;
 const SUPABASE_URL='', SUPABASE_ANON_KEY='';
 {
 const $=i=>document.getElementById(i);
@@ -334,7 +338,7 @@ const AL={o:'open positions',m:'moved money',t:'other'};
 const okSt=v=>typeof v==='string'&&!!v&&v.length<=16&&!/[\s<>&"'`\\,]/.test(v);
 // A day's stickers are one string, space-separated, so CSV and the Supabase text column keep working.
 const stL=v=>typeof v==='string'?v.split(' ').filter(Boolean):[],okSts=v=>typeof v==='string'&&v.length<=200&&stL(v).length>0&&stL(v).every(okSt);
-const stHit=e=>stL(e?.st).some(x=>stf.has(x)),stCell=l=>l.length>2?l.slice(0,2).join('')+`<em>+${l.length-2}</em>`:l.join('');
+const stHit=e=>stL(e?.st).some(x=>stf.has(x)),rf=new Set(),lvl=e=>{const a=Math.abs(+e?.amt||0);return !e?.r?'e':e.r==='n'?'hn':e.r+(a&&MX?Math.max(1,Math.ceil(a/MX*4)):2)},hit=e=>(!stf.size||stHit(e))&&(!rf.size||rf.has(lvl(e))),stCell=l=>l.length>2?l.slice(0,2).join('')+`<em>+${l.length-2}</em>`:l.join('');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isArray(l))return l.filter(x=>okSt(x?.e)).map(x=>({e:x.e,n:String(x.n||'').slice(0,24)}))}catch{}return[{e:'⭐',n:'Star'},{e:'📌',n:'Pin'},{e:'💡',n:'Idea'},{e:'⚠️',n:'Warning'}]})();
 const stName=v=>stk.find(x=>x.e===v)?.n||'sticker',saveStk=()=>{try{localStorage.setItem('tt1st',JSON.stringify(stk))}catch{}};
@@ -379,7 +383,7 @@ const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1000?(a/10
 function render(){
  syncStk();
  $('year').textContent=year;
- const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));
+ const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));MX=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
@@ -391,7 +395,7 @@ function render(){
  let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
  for(let d=1;d<=days;d++){
   const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],wd=new Date(year,vm,d).getDay(),has=e&&e.amt!==''&&e.amt!=null;
-  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf.size&&!stHit(e)?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small${has&&Math.abs(+e.amt)>=1000?' class="lg"':''}>${has?(+e.amt>0?'+':+e.amt<0?'-':'')+Math.abs(+e.amt).toFixed(2):''}</small></button>`;
+  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${hit(e)?'':' off'}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small${has&&Math.abs(+e.amt)>=1000?' class="lg"':''}>${has?(+e.amt>0?'+':+e.amt<0?'-':'')+Math.abs(+e.amt).toFixed(2):''}</small></button>`;
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
@@ -404,7 +408,7 @@ function render(){
 }
 // Year heatmap: one column per week (Mon at top). Shade = amount vs the year's biggest move.
 function heat(ys){
- const mx=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));const td=key(new Date());
+ const mx=MX;const td=key(new Date());
  $('heat').innerHTML=MN.map((m,mi)=>{
   const off=(new Date(year,mi,1).getDay()+6)%7,days=new Date(year,mi+1,0).getDate();
   let c='';
@@ -412,7 +416,7 @@ function heat(ys){
    const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],j=d-1+off,a=Math.abs(+e?.amt||0);
    const cls=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
    const lbl=`${m} ${d}`+(e?.r?`: ${RL[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'')+(e?.st?' '+e.st:'');
-   c+=`<button class="h ${cls}${stf.size&&!stHit(e)?' off':''}${k===td?' today':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
+   c+=`<button class="h ${cls}${hit(e)?'':' off'}${k===td?' today':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
   }
   return `<div class="hm"><span>${m}</span><div class="hg">${c}</div></div>`;
  }).join('');
@@ -477,19 +481,20 @@ ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l
   C._map={X,W,t0,t1};
  }
  // Month table: only months with logged days
- const rows=MN.map((m,i)=>{const es=ys.filter(([k])=>+k.slice(5,7)===i+1).map(([,e])=>e);if(!es.length)return null;
-  const pl=es.filter(e=>(e.r==='p'||e.r==='l')&&num(e.amt)),w=pl.filter(e=>e.r==='p').length,l=pl.length-w,amts=pl.map(e=>+e.amt);
-  return{i,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
+ const rows=MN.map((m,i)=>{const mk=ys.filter(([k])=>+k.slice(5,7)===i+1),es=mk.map(([,e])=>e);if(!es.length)return null;
+  const pk=mk.filter(([,e])=>(e.r==='p'||e.r==='l')&&num(e.amt)),pl=pk.map(([,e])=>e),w=pl.filter(e=>e.r==='p').length,l=pl.length-w,amts=pl.map(e=>+e.amt);
+  const bk=pk.length?pk.reduce((a,b)=>+b[1].amt>+a[1].amt?b:a)[0]:null,wk=pk.length?pk.reduce((a,b)=>+b[1].amt<+a[1].amt?b:a)[0]:null;
+  return{i,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,bk,wk,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
  const T=$('mtab');
  if(!rows.length){T.innerHTML='<tbody><tr><td class="mu" style="text-align:center;padding:18px">Months you trade show up here.</td></tr></tbody>';return}
  const c=v=>v<0?'neg':v>0?'pos':'mu',wr=x=>x.w+x.l?Math.round(x.w/(x.w+x.l)*100)+'%':'—';
- const sum=rows.reduce((a,x)=>({net:r2(a.net+x.net),days:a.days+x.days,w:a.w+x.w,l:a.l+x.l,com:r2(a.com+x.com),best:x.best==null?a.best:a.best==null?x.best:Math.max(a.best,x.best),worst:x.worst==null?a.worst:a.worst==null?x.worst:Math.min(a.worst,x.worst)}),{net:0,days:0,w:0,l:0,com:0,best:null,worst:null});
- const cells=x=>`<td>${x.days} <span class="mu wl">(${x.w}W ${x.l}L)</span></td><td>${wr(x)}</td><td class="hb ${x.best==null?'mu':c(x.best)}">${x.best==null?'—':money(x.best)}</td><td class="hb ${x.worst==null?'mu':c(x.worst)}">${x.worst==null?'—':money(x.worst)}</td><td class="${x.com?'':'mu'}">${x.com?cash(x.com):'—'}</td>`;
- T.innerHTML=`<thead><tr><th scope="col">Month</th><th scope="col">Net</th><th scope="col">Days</th><th scope="col">Win rate</th><th scope="col" class="hb">Best day</th><th scope="col" class="hb">Worst day</th><th scope="col">Fees</th></tr></thead>
+ const sum=rows.reduce((a,x)=>({net:r2(a.net+x.net),days:a.days+x.days,w:a.w+x.w,l:a.l+x.l,com:r2(a.com+x.com),...(x.best!=null&&(a.best==null||x.best>a.best)?{best:x.best,bk:x.bk}:{best:a.best,bk:a.bk}),...(x.worst!=null&&(a.worst==null||x.worst<a.worst)?{worst:x.worst,wk:x.wk}:{worst:a.worst,wk:a.wk})}),{net:0,days:0,w:0,l:0,com:0,best:null,worst:null,bk:null,wk:null});
+ const bw=(v,k,n)=>v==null?'<span class="mu">—</span>':`<button type="button" class="${c(v)}" data-k="${k}" aria-label="Open ${n} day, ${dayLbl(k)}">${money(v)}</button>`,cells=x=>`<td>${x.days} <span class="mu wl">(${x.w}W ${x.l}L)</span></td><td>${wr(x)}</td><td class="bw">${bw(x.best,x.bk,'best')}${bw(x.worst,x.wk,'worst')}</td><td class="hb ${x.best==null?'mu':c(x.best)}">${x.best==null?'—':`<button type="button" data-k="${x.bk}" aria-label="Open best day, ${dayLbl(x.bk)}">${money(x.best)}</button>`}</td><td class="hb ${x.worst==null?'mu':c(x.worst)}">${x.worst==null?'—':`<button type="button" data-k="${x.wk}" aria-label="Open worst day, ${dayLbl(x.wk)}">${money(x.worst)}</button>`}</td><td class="${x.com?'':'mu'}">${x.com?cash(x.com):'—'}</td>`;
+ T.innerHTML=`<thead><tr><th scope="col">Month</th><th scope="col">Net</th><th scope="col">Days</th><th scope="col">Win<span class="hb"> rate</span></th><th scope="col" class="bw">Best/worst</th><th scope="col" class="hb">Best day</th><th scope="col" class="hb">Worst day</th><th scope="col">Fees</th></tr></thead>
 <tbody>${rows.map(x=>`<tr${x.i===vm?' class="cur"':''}><td><button type="button" data-m="${x.i}" aria-label="Show ${MN[x.i]} in the calendar">${MN[x.i]}</button></td><td><span class="${c(x.net)}">${money(x.net)}</span></td>${cells(x)}</tr>`).join('')}</tbody>
 ${rows.length>1?`<tfoot><tr><td>Total</td><td class="${c(sum.net)}">${money(sum.net)}</td>${cells(sum)}</tr></tfoot>`:''}`;
 }
-$('mtab').addEventListener('click',ev=>{const b=ev.target.closest('[data-m]');if(!b)return;vm=+b.dataset.m;render();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('mtab').addEventListener('click',ev=>{const d=ev.target.closest('[data-k]');if(d)return pick(d.dataset.k);const b=ev.target.closest('[data-m]');if(!b)return;vm=+b.dataset.m;render();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})});
 // Hover or drag on the line shows the total on that day.
 $('curve').addEventListener('pointermove',ev=>{const C=$('curve'),m=C._map,svg=C.querySelector('svg');if(!m||!svg||!curvePts.length)return;
  const b=svg.getBoundingClientRect(),f=Math.min(1,Math.max(0,(ev.clientX-b.left)/b.width)),t=m.t0+f*(m.t1-m.t0);
@@ -672,6 +677,8 @@ $('stkf').addEventListener('submit',ev=>{ev.preventDefault();
  retag(m);stk=keep.map(({e,n})=>({e,n}));saveStk();
  for(const v of[...stf]){if(v in m){stf.delete(v);if(m[v])stf.add(m[v])}else if(!stk.some(x=>x.e===v))stf.delete(v)}stfLabel();
  $('stkd').close();render()});
+$('hk').addEventListener('click',ev=>{const b=ev.target.closest('.rk,.rkw');if(!b)return;const vs=b.dataset.v?[b.dataset.v]:b.dataset.g.split(' '),on=!vs.every(v=>rf.has(v));vs.forEach(v=>on?rf.add(v):rf.delete(v));
+ $('hk').querySelectorAll('.rk').forEach(x=>x.setAttribute('aria-pressed',rf.has(x.dataset.v)));$('hk').querySelectorAll('.rkw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g.split(' ').every(v=>rf.has(v))));$('hk').classList.toggle('on',rf.size>0);render()});
 $('today').addEventListener('click',()=>{close();const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
 $('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
 $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
