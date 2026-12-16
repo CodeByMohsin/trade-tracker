@@ -56,14 +56,18 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .g i{font-style:normal;font-size:13px;color:var(--mut);text-align:center;padding-bottom:2px}
 .d{height:clamp(52px,9vw,78px);border-radius:10px;background:var(--cell);border:2px solid transparent;padding:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:start;color:var(--mut);min-height:0}
 .d b{font-weight:600;font-size:14px;line-height:1}.d small{font-size:12px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;max-width:100%}
-.d{position:relative}.d i{position:absolute;top:5px;right:6px;font-style:normal;font-size:clamp(12px,2.2vw,20px);line-height:1}
+.d{position:relative}.d i{position:absolute;top:5px;right:6px;font-style:normal;font-size:clamp(12px,2.2vw,20px);line-height:1;white-space:nowrap}.d i em{font-style:normal;font-size:.6em;font-weight:700;color:var(--mut);margin-inline-start:1px;vertical-align:top}
 .stk{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.stk .stke{display:grid;place-items:center;color:var(--mut);border-style:dashed}.stk .stke:hover{color:var(--ink);border-color:var(--mut)}
 #stkd{width:min(440px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 48px));padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgb(0 0 0/.5)}#stkd::backdrop{background:rgb(0 0 0/.55)}
 #stkd[open]{animation:ddin .16s ease-out}#stkd .row.end{justify-content:flex-end;margin-top:16px}
 #stkl{list-style:none;margin:14px 0 10px;padding:0;display:grid;gap:8px}
 #stkl li{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:8px;align-items:center}
 #stkl input{font:16px Inter,sans-serif;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);min-width:0}
-#stkl .se{text-align:center;font-size:22px;padding:0}#stkl li.gone input{opacity:.35;text-decoration:line-through}
+#stkl .se{height:44px;width:100%;padding:0;font-size:22px;border-radius:10px;border:1px solid var(--line);background:var(--cell);display:grid;place-items:center;cursor:pointer}#stkl .se[aria-expanded=true]{border-color:var(--ink)}#stkl .se:empty::before{content:'+';font-size:20px;color:var(--mut)}#stkl li.gone .se{opacity:.35}
+#stkl .pk{grid-column:1/-1;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--cell);animation:ddin .14s ease-out}
+#stkl .pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+#stkl .pkg button{height:40px;min-height:0;padding:0;font-size:22px;border:0;border-radius:8px;background:transparent}#stkl .pkg button:hover,#stkl .pkg button:focus-visible{background:color-mix(in srgb,var(--ink) 12%,transparent)}#stkl .pkg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 18%,transparent);outline:1px solid var(--ink)}#stkl .pkg button:disabled{opacity:.25;cursor:default}
+#stkl .pko{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}#stkl .pko input{flex:1;height:38px;font-size:18px}#stkl li.gone input{opacity:.35;text-decoration:line-through}
 #stkl .gn{grid-column:1/-1;margin:-2px 0 4px;font-size:13px;color:var(--mut)}#stkl .gn button{font:inherit;color:var(--ink);background:none;border:0;padding:0 4px;min-height:0;text-decoration:underline;cursor:pointer}
 .bad{color:var(--l)}.stk button{width:46px;height:46px;padding:0;font-size:22px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.stk button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
 .dd{position:relative}
@@ -73,10 +77,11 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .chip{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font:600 14px Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:background .12s}
 .chip span{max-width:12ch;overflow:hidden;text-overflow:ellipsis}
 .chip:hover{background:color-mix(in srgb,var(--ink) 20%,transparent)}.chip:hover span{text-decoration:line-through}
+#stfx{height:32px;min-height:0;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;margin-inline-start:auto}#stfx:not([hidden])+#stfb{position:absolute;width:1px;min-width:0!important;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}#stfbox:has(#stfx:not([hidden])){cursor:pointer}#stfbox:has(#stfx:not([hidden]) + #stfb:focus-visible){outline:2px solid var(--ink);outline-offset:2px}#stfx:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
 #stfb{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;height:34px;min-height:0;min-width:120px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .ddbox.on #stfb{min-width:34px;justify-content:flex-end}#stfb:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 #stfb svg{flex:none;color:var(--mut);transition:transform .18s}#stfb:hover svg{color:var(--ink)}#stfb[aria-expanded=true] svg{transform:rotate(180deg)}
-#stfm{position:absolute;z-index:30;top:calc(100% + 6px);right:0;min-width:230px;margin:0;padding:6px;list-style:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);box-shadow:0 14px 36px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.25);outline:none;transform-origin:top right;animation:ddin .14s ease-out}
+#stfm{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;min-width:230px;margin:0;padding:6px;list-style:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);box-shadow:0 14px 36px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.25);outline:none;transform-origin:top right;animation:ddin .14s ease-out}
 @keyframes ddin{from{opacity:0;transform:translateY(-4px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){#stfm{animation:none}#stfb svg{transition:none}}
 #stfm li{position:relative;white-space:nowrap;display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;font-weight:500;user-select:none}
@@ -87,7 +92,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 #stfm .ck{flex:none;width:18px;height:18px;padding:2px;box-sizing:border-box;border:1.5px solid var(--mut);border-radius:5px;color:transparent;transition:background .12s,border-color .12s}#stfm li[aria-selected=true] .ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 #stfm li:first-child .ck{border:0;padding:0;background:none;visibility:hidden}#stfm li:first-child[aria-selected=true] .ck{visibility:visible;color:var(--ink)}
 .d.off,.h.off{opacity:.2}
-@media(max-width:560px){#mlabel{flex-basis:100%;margin-inline-end:0}#stf{order:1;flex-basis:100%;min-width:0}.hd #today{margin-inline-start:auto}#stfbox{max-width:none}#stfm{left:0;right:auto;min-width:250px;transform-origin:top left}}
+@media(max-width:560px){#mlabel{flex-basis:100%;margin-inline-end:0}#stf{order:1;flex-basis:100%;min-width:0}.hd #today{margin-inline-start:auto}#stfbox{max-width:none}#stfm{transform-origin:top left}}
 .d.we{opacity:.6}.d.today{border-color:var(--ink)}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
@@ -96,6 +101,7 @@ aside{--ap:24px;position:fixed;top:0;right:0;bottom:0;z-index:20;width:min(460px
 body.open aside{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 aside .hd{position:sticky;top:0;z-index:2;margin:0 calc(-1*var(--ap)) 4px;padding:20px var(--ap) 12px;background:var(--mist)}
 .foot{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;justify-content:flex-end;margin:auto calc(-1*var(--ap)) 0;padding:14px var(--ap) calc(18px + env(safe-area-inset-bottom));background:var(--mist);border-top:1px solid var(--line)}
+.foot>button{flex:1 1 0;justify-content:center;min-height:48px}.foot>button[hidden]{display:none}
 #form{padding-bottom:16px}aside:focus{outline:none}
 aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .pri{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -105,13 +111,25 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .vres small{display:block;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .vres b{display:block;font:700 30px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
 .vres b.pos{color:var(--p)}.vres b.neg{color:var(--l)}
-.vst{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
+.vsts{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.vst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
 .vsec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .vbal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
 .vbal div{padding:12px 14px;border-radius:12px;background:var(--card)}.vbal small{display:block;color:var(--mut);font-size:13px}.vbal strong{font-size:18px;font-variant-numeric:tabular-nums}
 .vbal>span{color:var(--mut)}
 .vtxt{margin:0;padding:14px;border-radius:12px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 #vmedia{display:grid;gap:8px}
+.trh,.trr{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px minmax(0,1.35fr) 36px;gap:6px;align-items:center}
+.trh{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 6px}.trh:has(+#trl:empty){display:none}
+#trl{display:grid;gap:6px}
+.trr input{width:100%;min-width:0;height:42px;font:16px Inter,sans-serif;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.trr .ts{text-transform:uppercase;font-weight:600}.trr .tb,.trr .tn{padding:0 4px;text-align:center}.trr .amt span{top:50%;bottom:auto;transform:translateY(-50%);left:10px;line-height:1}.trr .amt input{padding-inline-start:22px}
+.trr .tx{width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;color:var(--mut)}.trr .tx:hover{color:var(--ink)}
+.trbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}.trbar .trfee{width:150px;margin:0;font-size:13px}
+#trsum{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);display:grid;gap:4px;font-size:14px}
+.tline{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.tline span{color:var(--mut)}.tline.net{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;font-weight:700}.tline.net span{color:var(--ink)}
+.tline .pos{color:var(--p)}.tline .neg{color:var(--l)}.tcom{margin:6px 0 0;color:var(--mut);font-size:13px}
+.vtr{display:grid;gap:6px}.vtr div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 14px;border-radius:12px;background:var(--card)}.vtr b{font-weight:700}.vtr small{color:var(--mut);font-size:13px}.vtr em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.vtr .pos{color:var(--p)}.vtr .neg{color:var(--l)}
+.vsec #trsumv{padding:12px 14px;border-radius:12px;background:var(--card);display:grid;gap:4px;font-size:14px;margin-top:6px}
 .adj{margin:12px 0 0;padding:12px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:12px;min-width:0}.adj legend{padding:0 6px;font-size:14px;font-weight:700}.adj>.note{margin:0 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chips label{position:relative;display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid color-mix(in srgb,var(--mut) 45%,transparent);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px;font-weight:600}
@@ -170,7 +188,7 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
 </section>
 <div class="wrap">
  <section aria-label="Month">
-  <div class="hd"><h2 id="mlabel"></h2><div class="dd" id="stf"><div class="ddbox" id="stfbox"><div class="chips" id="stfc"></div><button type="button" id="stfb" aria-haspopup="listbox" aria-expanded="false" aria-controls="stfm" aria-label="Show days with sticker: All days"><span id="stfl">All days</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><ul id="stfm" role="listbox" aria-multiselectable="true" aria-label="Show days with stickers" tabindex="-1" hidden></ul></div><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div>
+  <div class="hd"><h2 id="mlabel"></h2><div class="dd" id="stf"><div class="ddbox" id="stfbox"><div class="chips" id="stfc"></div><button type="button" id="stfx" hidden>Clear</button><button type="button" id="stfb" aria-haspopup="listbox" aria-expanded="false" aria-controls="stfm" aria-label="Show days with sticker: All days"><span id="stfl">All days</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><ul id="stfm" role="listbox" aria-multiselectable="true" aria-label="Show days with stickers" tabindex="-1" hidden></ul></div><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div>
   <div class="g" id="month"></div>
   <p class="hint" id="hint"></p>
  </section>
@@ -199,20 +217,28 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
    </div>
    <p class="note" id="adjhint" hidden>Add start and end balances to count this in the day's result.</p>
   </fieldset>
+  <fieldset class="adj" id="trbox">
+   <legend>Trades</legend>
+   <p class="note">Add each trade's profit or loss before commissions. The total minus commissions becomes the day's result.</p>
+   <div class="trh" aria-hidden="true"><span>Symbol</span><span>Buys</span><span>Sells</span><span>Profit / loss</span><span></span></div>
+   <div id="trl"></div>
+   <div class="trbar"><button type="button" id="tradd" class="ghost">+ Add trade</button><label class="f amt trfee">Commission per order<span>$</span><input type="number" id="fee" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label></div>
+   <div id="trsum" hidden></div>
+  </fieldset>
   <div class="opts" role="group" aria-label="Result">
    <label class="p"><input type="checkbox" name="r" value="p" id="rp">Profit</label>
    <label class="l"><input type="checkbox" name="r" value="l" id="rl">Loss</label>
    <label class="n"><input type="checkbox" name="r" value="n" id="rn">No trading</label>
   </div>
   <label class="f amt" id="amtf">Amount<span>$</span><input type="number" step="0.01" min="0" id="amt" inputmode="decimal" placeholder="0.00"></label>
-  <div class="f">Sticker<div class="stk" id="stk" role="group" aria-label="Sticker"></div></div>
+  <div class="f">Stickers<div class="stk" id="stk" role="group" aria-label="Stickers"></div></div>
   <label class="f">Notes<textarea id="note" rows="4" placeholder="Setup, ticker, lesson… Paste a screenshot here too." maxlength="2000"></textarea></label>
   <div class="row tools"><button type="button" id="rec" class="ghost">🎙 Record voice</button><button type="button" id="shot" class="ghost">🖼 Add screenshot</button><input type="file" id="shotfile" accept="image/*" multiple hidden></div>
   <p class="note" id="medstat" role="status"></p>
   <div id="media"></div>
   <div class="row"><button id="clear" class="ghost">Clear day</button></div>
   </div>
-  <div class="foot"><button type="button" id="edit" class="pri"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit day</button><button type="button" id="cancel" class="ghost">Cancel</button><button id="done">Done</button></div>
+  <div class="foot"><button type="button" id="edit" class="pri">Edit</button><button type="button" id="cancel" class="ghost">Cancel</button><button id="done">Done</button></div>
  </aside>
 </div>
 <dialog id="stkd" aria-labelledby="stkdh"><form id="stkf">
@@ -266,12 +292,33 @@ const AL={o:'open positions',m:'moved money',t:'other'};
 // With both balances, the day's result is end minus start, plus any money that left for one of those reasons (to the cent).
 // Your stickers, an emoji and a name each, kept in this browser. A sticker found on a synced day joins the list.
 // shortcut: only the emoji syncs with a day, so names stay in this browser; move the list into the account if names must sync.
-const okSt=v=>typeof v==='string'&&!!v.trim()&&v.length<=16&&!/[<>&"'`\\]/.test(v);
+const okSt=v=>typeof v==='string'&&!!v&&v.length<=16&&!/[\s<>&"'`\\,]/.test(v);
+// A day's stickers are one string, space-separated, so CSV and the Supabase text column keep working.
+const stL=v=>typeof v==='string'?v.split(' ').filter(Boolean):[],okSts=v=>typeof v==='string'&&v.length<=200&&stL(v).length>0&&stL(v).every(okSt);
+const stHit=e=>stL(e?.st).some(x=>stf.has(x)),stCell=l=>l.length>2?l.slice(0,2).join('')+`<em>+${l.length-2}</em>`:l.join('');
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isArray(l))return l.filter(x=>okSt(x?.e)).map(x=>({e:x.e,n:String(x.n||'').slice(0,24)}))}catch{}return[{e:'⭐',n:'Star'},{e:'📌',n:'Pin'},{e:'💡',n:'Idea'},{e:'⚠️',n:'Warning'}]})();
 const stName=v=>stk.find(x=>x.e===v)?.n||'sticker',saveStk=()=>{try{localStorage.setItem('tt1st',JSON.stringify(stk))}catch{}};
-function syncStk(){let add=false;for(const e of Object.values(saved()))if(okSt(e.st)&&!stk.some(x=>x.e===e.st)){stk.push({e:e.st,n:''});add=true}if(add)saveStk()}
-const isEmpty=e=>!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st;
+function syncStk(){let add=false;for(const e of Object.values(saved()))for(const v of stL(e.st))if(okSt(v)&&!stk.some(x=>x.e===v)){stk.push({e:v,n:''});add=true}if(add)saveStk()}
+const isEmpty=e=>!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st&&!e.tr?.length;
+// Trades: each has a symbol, how many buy and sell orders it took, and its profit or loss before commissions.
+// Commissions = every buy and sell order times the day's commission per order.
+const r2=v=>Math.round(v*100)/100;
+function cleanTr(v){if(!Array.isArray(v)||v.length>50)return;const o=[];for(const x of v){if(!x||typeof x!=='object')return;
+ const s=String(x.s??'').toUpperCase().slice(0,12),b=Math.round(+x.b),n=Math.round(+x.n),pl=x.pl===''||x.pl==null?'':+x.pl;
+ if(!/^[A-Z0-9.\-\/ ]*$/.test(s)||!(b>=0&&b<=99)||!(n>=0&&n<=99)||(pl!==''&&!(Math.abs(pl)<1e9)))return;o.push({s,b,n,pl:pl===''?'':r2(pl)})}return o.length?o:undefined}
+const trTot=e=>{let g=0,o=0,k=0;for(const x of e.tr||[]){if(num(x.pl)){g+=+x.pl;k++}o+=(+x.b||0)+(+x.n||0)}const f=num(e.fee)?+e.fee:0,c=r2(o*f);g=r2(g);return{g,o,f,c,net:r2(g-c),k}};
+// With trades and no start/end balances, the trades' net is the day's result.
+const fromTr=e=>{if(e.tr?.some(x=>num(x.pl))&&!(num(e.start)&&num(e.end))){const{net}=trTot(e);e.r=net<0?'l':'p';e.amt=net}return e};
+const defFee=()=>{const v=localStorage.getItem('tt1fee');return num(v)?+v:''};
+const pct=v=>(v*100).toFixed(v<.1?1:0)+'%';
+function trSum(e){const T=trTot(e);if(!T.k&&!T.c)return'';
+ const L=(a,b,c='')=>`<div class="tline ${c}"><span>${a}</span><b class="${c==='net'?'':''}">${b}</b></div>`,cl=v=>v>0?'pos':v<0?'neg':'';
+ let h=`<div class="tline"><span>Trades (${T.k})</span><b class="${cl(T.g)}">${money(T.g)}</b></div>`+L(`Commissions · ${T.o} ${T.o===1?'order':'orders'} × ${cash(T.f)}`,T.c?'-'+cash(T.c):'$0')+`<div class="tline net"><span>Net result</span><b class="${cl(T.net)}">${money(T.net)}</b></div>`;
+ const m=!T.c?'No commissions on these trades.':T.g>0&&T.net<0?`Commissions of ${cash(T.c)} turned a ${cash(T.g)} profit into a loss.`:T.g>0?`Commissions took ${cash(T.c)}, ${pct(T.c/T.g)} of your profit.`:T.g<0?`Commissions added ${cash(T.c)} to your loss, ${pct(T.c/-T.g)} on top of it.`:`You paid ${cash(T.c)} in commissions.`;
+ h+=`<p class="tcom">${m}</p>`;
+ if(num(e.start)&&num(e.end)&&T.k){const d=r2(+e.amt-T.net);h+=`<p class="tcom">Your balances decide the day: ${money(+e.amt||0)}${d?`, ${cash(Math.abs(d))} ${d>0?'more':'less'} than your trades`:', the same as your trades'}.</p>`}
+ return h}
 const fromBal=e=>{if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start+(num(e.adj)?+e.adj:0))*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}return e};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
 let adjPick='o',data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
@@ -299,7 +346,7 @@ function render(){
  let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
  for(let d=1;d<=days;d++){
   const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],wd=new Date(year,vm,d).getDay(),has=e&&e.amt!==''&&e.amt!=null;
-  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf.size&&!stf.has(e?.st)?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stName(e.st)):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${e.st}</i>`:''}<small>${has?short(+e.amt):''}</small></button>`;
+  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf.size&&!stHit(e)?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small>${has?short(+e.amt):''}</small></button>`;
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
@@ -321,7 +368,7 @@ function heat(ys){
    const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],j=d-1+off,a=Math.abs(+e?.amt||0);
    const cls=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
    const lbl=`${m} ${d}`+(e?.r?`: ${RL[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'')+(e?.st?' '+e.st:'');
-   c+=`<button class="h ${cls}${stf.size&&!stf.has(e?.st)?' off':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size&&stf.has(e?.st)?e.st:''}</button>`;
+   c+=`<button class="h ${cls}${stf.size&&!stHit(e)?' off':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
   }
   return `<div class="hm"><span>${m}</span><div class="hg">${c}</div></div>`;
  }).join('');
@@ -331,10 +378,12 @@ function editor(){
  $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
  const vw=mode==='view';$('view').hidden=!vw;$('form').hidden=vw;$('edit').hidden=!vw;$('cancel').hidden=vw;$('done').hidden=vw;if(vw)renderView(e);
  const both=num(e.start)&&num(e.end),pk=num(e.start)?null:prevClose(sel);
- for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both}
+ const trOn=!both&&!!e.tr?.some(x=>num(x.pl));
+ for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both||trOn}
+ renderTr(e);
  const sg=JSON.stringify(stk),pb=$('stk');if(pb.dataset.sig!==sg){pb.dataset.sig=sg;pb.innerHTML=stk.map(x=>`<button type="button" data-s="${x.e}" aria-label="${esc(x.n||'Sticker '+x.e)}" title="${esc(x.n)}">${x.e}</button>`).join('')+`<button type="button" class="stke" aria-label="Edit stickers" title="Edit stickers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
- for(const b of pb.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===e.st);
- $('amtf').hidden=e.r==='n';$('amt').readOnly=both;$('balhint').hidden=!both;
+ for(const b of pb.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',stL(e.st).includes(b.dataset.s));
+ $('amtf').hidden=e.r==='n';$('amt').readOnly=both||trOn;$('balhint').hidden=!both;
  const adjOn=num(e.adj)&&+e.adj>0;if(adjOn&&AR[e.adjr])adjPick=e.adjr==='x'||e.adjr==='o'?'o':e.adjr==='t'?'t':'m';const ar=adjPick;
  for(const x of document.querySelectorAll('[name=adjr]'))x.checked=x.value===ar;
  if(document.activeElement!==$('adj'))$('adj').value=adjOn?e.adj:'';
@@ -350,14 +399,20 @@ function editor(){
  showMedia(e.media||[]);
  const dirty=!!draft&&draft.k===sel&&same(data[sel])!==same(draft.orig);$('done').classList.toggle('on',dirty);$('done').textContent=dirty?'Save':'Done';
 }
-// A filled day opens as this read-only summary; Edit day switches to the form.
+function renderTr(e){const t=e.tr||[],box=$('trl'),sg=sel+'|'+t.length;
+ if(box.dataset.sig!==sg){box.dataset.sig=sg;box.innerHTML=t.map((x,i)=>`<div class="trr" data-i="${i}"><input class="ts" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="AAPL" aria-label="Trade ${i+1} symbol"><input class="tb" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Trade ${i+1} buy orders"><input class="tn" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Trade ${i+1} sell orders"><label class="amt"><span>$</span><input class="tp" type="number" step="0.01" placeholder="120 or -45" aria-label="Trade ${i+1} profit or loss"></label><button type="button" class="ghost tx" aria-label="Remove trade ${i+1}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`).join('')}
+ [...box.children].forEach((row,i)=>{const x=t[i];for(const[c,v]of[['ts',x.s],['tb',x.b],['tn',x.n],['tp',x.pl]]){const el=row.querySelector('.'+c);if(document.activeElement!==el)el.value=v??''}});
+ if(document.activeElement!==$('fee'))$('fee').value=t.length?e.fee??'':defFee();
+ const h=trSum(e);$('trsum').hidden=!h;$('trsum').innerHTML=h}
+// A filled day opens as this read-only summary; Edit switches to the form.
 function renderView(e){
  const v=$('view'),sg=JSON.stringify([sel,e,stk]);if(v.dataset.sig===sg)return;v.dataset.sig=sg;
  const[lab,cl]=e.r==='p'?['Profit','pos']:e.r==='l'?['Loss','neg']:e.r==='n'?['No trading','']:['No result yet',''];
- const sn=e.st?stk.find(x=>x.e===e.st)?.n||'':'',cap=t=>t[0].toUpperCase()+t.slice(1);
- let h=`<div class="vres"><div><small>${lab}</small><b class="${cl}">${e.r!=='n'&&num(e.amt)?money(+e.amt):'—'}</b></div>${e.st?`<span class="vst">${e.st}${sn?' '+esc(sn):''}</span>`:''}</div>`;
+ const cap=t=>t[0].toUpperCase()+t.slice(1);
+ let h=`<div class="vres"><div><small>${lab}</small><b class="${cl}">${e.r!=='n'&&num(e.amt)?money(+e.amt):'—'}</b></div>${e.st?`<span class="vsts">${stL(e.st).map(v=>{const n=stk.find(x=>x.e===v)?.n;return`<span class="vst">${v}${n?' '+esc(n):''}</span>`}).join('')}</span>`:''}</div>`;
  if(num(e.start)||num(e.end))h+=`<div class="vsec"><h3>Balance</h3><div class="vbal"><div><small>Start</small><strong>${num(e.start)?cash(e.start):'—'}</strong></div><span aria-label="to">→</span><div><small>End</small><strong>${num(e.end)?cash(e.end):'—'}</strong></div></div></div>`;
  if(num(e.adj)&&+e.adj){const ar=AL[e.adjr]?e.adjr:{x:'o',w:'m'}[e.adjr]||'o';h+=`<div class="vsec"><h3>Money not traded</h3><p class="vtxt">${cash(e.adj)} · ${cap(AL[ar])}${e.adjn?' · '+esc(e.adjn):''}</p></div>`}
+ if(e.tr?.length){const ts=trSum(e);h+=`<div class="vsec"><h3>Trades</h3><div class="vtr">${e.tr.map(x=>`<div><b>${esc(x.s||'Trade')}</b><small>${x.b} ${x.b===1?'buy':'buys'} · ${x.n} ${x.n===1?'sell':'sells'}</small><em class="${+x.pl>0?'pos':+x.pl<0?'neg':''}">${num(x.pl)?money(+x.pl):'—'}</em></div>`).join('')}</div>${ts?`<div id="trsumv">${ts}</div>`:''}</div>`}
  if(e.note)h+=`<div class="vsec"><h3>Notes</h3><p class="vtxt">${esc(e.note)}</p></div>`;
  if(e.media?.length)h+=`<div class="vsec"><h3>Voice notes and screenshots</h3><div id="vmedia"></div></div>`;
  v.innerHTML=h;if(e.media?.length)showMedia(e.media,$('vmedia'),false);
@@ -373,6 +428,7 @@ function begin(){if(!draft)draft={k:sel,orig:clone(data[sel]),drops:[]}}
 function saved(){if(!draft)return data;const o={...data};if(draft.orig===undefined)delete o[draft.k];else o[draft.k]=draft.orig;return o}
 function commit(){
  if(!draft)return;const d=draft;draft=null;
+ const e=data[d.k];if(e?.tr){const o={...e},t=e.tr.filter(x=>x.s||num(x.pl));if(t.length)o.tr=t;else{delete o.tr;delete o.fee}fromTr(o);fromBal(o);if(isEmpty(o))delete data[d.k];else data[d.k]=o}
  d.drops.forEach(dropBlob);persist(d.k);render();upMedia();say(remote?'Saving to your account…':'Saved in this browser.');
 }
 function discard(){
@@ -393,7 +449,7 @@ function persist(k){
 function set(patch){
  begin();
  const e={...(data[sel]||{}),...patch};
- fromBal(e);
+ fromTr(e);fromBal(e);
  if(isEmpty(e))delete data[sel];else data[sel]=e;
  if(e.r==null&&data[sel])data[sel].r='';
  render();
@@ -423,8 +479,14 @@ for(const[id,f]of[['sb','start'],['eb','end']])$(id).addEventListener('input',ev
 // Reason is remembered for the day even before an amount is typed.
 $('adjbox').addEventListener('change',ev=>{if(ev.target.name!=='adjr')return;adjPick=ev.target.value;if(num(data[sel]?.adj))set({adjr:adjPick});else render()});
 $('adj').addEventListener('input',ev=>{const v=ev.target.value;set(v===''||!+v?{adj:'',adjr:'',adjn:''}:{adj:Math.abs(+v),adjr:adjPick,adjn:$('adjn').value.trim()})});
-$('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('stke'))return openStk();set({st:data[sel]?.st===b.dataset.s?'':b.dataset.s})});
+$('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('stke'))return openStk();{const h=new Set(stL(data[sel]?.st));h.has(b.dataset.s)?h.delete(b.dataset.s):h.add(b.dataset.s);set({st:stk.map(x=>x.e).filter(v=>h.has(v)).concat([...h].filter(v=>!stk.some(x=>x.e===v))).join(' ')})}});
 $('adjn').addEventListener('input',ev=>{if(num(data[sel]?.adj))set({adjn:ev.target.value})});
+$('trl').addEventListener('input',()=>{const int=x=>x===''?0:Math.max(0,Math.min(99,Math.round(+x)||0));
+ const tr=[...$('trl').children].map(row=>{const v=c=>row.querySelector('.'+c).value,p=v('tp');return{s:v('ts').trim().toUpperCase().replace(/[^A-Z0-9.\-\/ ]/g,'').slice(0,12),b:int(v('tb')),n:int(v('tn')),pl:p===''||isNaN(p)?'':r2(+p)}});set({tr})});
+$('trl').addEventListener('click',ev=>{const x=ev.target.closest('.tx');if(!x)return;const i=+x.closest('.trr').dataset.i,t=[...(data[sel]?.tr||[])];t.splice(i,1);
+ set(t.length?{tr:t}:{tr:[],fee:'',amt:'',r:''});($('trl').children[Math.min(i,t.length-1)]?.querySelector('.ts')||$('tradd')).focus()});
+$('tradd').addEventListener('click',()=>{const e=data[sel]||{};set({tr:[...(e.tr||[]),{s:'',b:1,n:1,pl:''}],fee:num(e.fee)?e.fee:defFee()});$('trl').lastElementChild?.querySelector('.ts').focus()});
+$('fee').addEventListener('input',ev=>{const v=ev.target.value,f=v===''||isNaN(v)?'':Math.max(0,r2(+v));try{localStorage.setItem('tt1fee',f)}catch{}if(data[sel]?.tr?.length)set({fee:f})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
 $('clear').addEventListener('click',()=>{begin();for(const m of data[sel]?.media||[])draft.drops.push(m.id);delete data[sel];render()});
 $('done').addEventListener('click',()=>{commit();toView()});
@@ -440,21 +502,23 @@ const stOpts=()=>[['','All days'],...stk.map(x=>[x.e,x.n||'No name'])],dB=$('stf
 const ICO={grid:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',ck:'<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10 11 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function ddMark(){[...dM.children].forEach((li,i)=>li.classList.toggle('act',i===ddI));dM.setAttribute('aria-activedescendant','stfo'+ddI);dM.children[ddI]?.scrollIntoView({block:'nearest'})}
 function ddOpen(){
- const n={};for(const[k,e]of Object.entries(saved()))if(e.st&&k.startsWith(year+'-'))n[e.st]=(n[e.st]||0)+1;
+ const n={};for(const[k,e]of Object.entries(saved()))if(k.startsWith(year+'-'))for(const v of stL(e.st))n[v]=(n[v]||0)+1;
  STO=stOpts();dM.innerHTML=STO.map(([v,t],i)=>`<li role="option" id="stfo${i}" data-i="${i}" aria-selected="${v?stf.has(v):!stf.size}"><span class="e">${v||ICO.grid}</span><span>${esc(t)}</span><small>${v?(n[v]||0)+(n[v]===1?' day':' days'):''}</small>${ICO.ck}</li>`).join('');
  ddI=Math.max(0,STO.findIndex(o=>stf.has(o[0])));dM.hidden=false;dB.setAttribute('aria-expanded','true');ddMark();dM.focus();
 }
 function ddClose(focus=true){if(dM.hidden)return;dM.hidden=true;dB.setAttribute('aria-expanded','false');if(focus)dB.focus()}
-function stfLabel(){const a=[...stf];
+function stfLabel(){const a=[...stf];$('stfx').hidden=!a.length;$('stfx').setAttribute('aria-label',`Clear all ${a.length} stickers from the filter`);
  $('stfc').innerHTML=a.map(v=>{const n=stk.find(x=>x.e===v)?.n||'';return `<button type="button" class="chip" data-v="${v}" aria-label="Remove ${esc(n||v)} from the filter" title="Click to remove">${v}${n?`<span>${esc(n)}</span>`:''}</button>`}).join('');
  $('stfl').textContent=a.length?'':'All days';$('stfbox').classList.toggle('on',!!a.length);
  dB.setAttribute('aria-label','Show days with stickers: '+(a.length?a.map(v=>stk.find(x=>x.e===v)?.n||v).join(', ')+'. Add more':'All days'))}
 // Picking a sticker ticks or unticks it and keeps the menu open; All days clears every pick and closes it.
 function ddPick(i){const v=STO[i][0];if(!v){stf.clear();ddClose()}else{stf.has(v)?stf.delete(v):stf.add(v);[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stf.has(STO[j][0]):!stf.size))}stfLabel();render()}
 // Clicking a pill takes just that sticker out of the filter.
+$('stfx').addEventListener('click',()=>{stf.clear();if(!dM.hidden)ddClose();stfLabel();render();dB.focus()});
 $('stfc').addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c)return;const nx=c.nextElementSibling?.dataset.v;stf.delete(c.dataset.v);stfLabel();render();
  if(!dM.hidden)[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stf.has(STO[j][0]):!stf.size));(nx&&$('stfc').querySelector(`[data-v="${nx}"]`)||dB).focus()});
 dB.addEventListener('click',()=>dM.hidden?ddOpen():ddClose());
+$('stfbox').addEventListener('click',ev=>{if(ev.target.closest('button'))return;dM.hidden?ddOpen():ddClose()});
 dB.addEventListener('keydown',ev=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(ev.key)){ev.preventDefault();ddOpen()}});
 dM.addEventListener('keydown',ev=>{const L=STO.length,k=ev.key;
  if(k==='ArrowDown')ddI=(ddI+1)%L;else if(k==='ArrowUp')ddI=(ddI+L-1)%L;else if(k==='Home')ddI=0;else if(k==='End')ddI=L-1;
@@ -466,27 +530,43 @@ dM.addEventListener('pointermove',ev=>{const li=ev.target.closest('li');if(li&&+
 dM.addEventListener('click',ev=>{const li=ev.target.closest('li');if(li){ddI=+li.dataset.i;ddMark();ddPick(ddI)}});
 document.addEventListener('pointerdown',ev=>{if(!dM.hidden&&!$('stf').contains(ev.target))ddClose(false)});
 // Sticker manager: add, rename or remove stickers. Nothing changes until Save; a removed sticker comes off its days then.
-const useCount=v=>Object.values(saved()).filter(e=>e.st===v).length,stErr=t=>{$('stkerr').textContent=t};
-function stRow(x){const li=document.createElement('li');li.dataset.o=x?.e||'';li.innerHTML=`<input class="se" aria-label="Emoji" maxlength="16" placeholder="🙂" value="${esc(x?.e||'')}"><input class="sn" aria-label="Name" maxlength="24" placeholder="Name" value="${esc(x?.n||'')}"><button type="button" class="ghost ic sx" aria-label="Remove ${esc(x?.n||'sticker')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`;return li}
+const useCount=v=>Object.values(saved()).filter(e=>stL(e.st).includes(v)).length,stErr=t=>{$('stkerr').textContent=t};
+function stRow(x){const li=document.createElement('li');li.dataset.o=x?.e||'';li.innerHTML=`<button type="button" class="se" aria-label="Emoji: ${esc(x?.e||'none')}. Choose an emoji" aria-expanded="false" value="${esc(x?.e||'')}">${esc(x?.e||'')}</button><input class="sn" aria-label="Name" maxlength="24" placeholder="Name" value="${esc(x?.n||'')}"><button type="button" class="ghost ic sx" aria-label="Remove ${esc(x?.n||'sticker')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`;return li}
 function openStk(){$('stkl').replaceChildren(...stk.map(stRow));stErr('');$('stkd').showModal()}
-$('stka').addEventListener('click',()=>{const li=stRow();$('stkl').append(li);li.querySelector('.se').focus()});
+$('stka').addEventListener('click',()=>{const li=stRow();$('stkl').append(li);pkOpen(li)});
 $('stkc').addEventListener('click',()=>$('stkd').close());
 $('stkd').addEventListener('keydown',ev=>{if(ev.key==='Escape')ev.stopPropagation()});
+// Emoji picker: opens under a row when its emoji box is clicked. "Other" takes any emoji typed or pasted.
+const EMJ=[['⭐','Star'],['📌','Pin'],['💡','Idea'],['⚠️','Warning'],['🔥','Hot'],['🚀','Rocket'],['🎯','Target'],['✅','Done'],['❌','Mistake'],['🛑','Stop'],['💰','Money'],['💵','Cash'],['💎','Diamond'],['🏆','Win'],['📈','Up'],['📉','Down'],['📊','Chart'],['🐂','Bull'],['🐻','Bear'],['📰','News'],['🔔','Alert'],['⏰','Timing'],['📅','Event'],['🧠','Lesson'],['👀','Watch'],['🤔','Unsure'],['😤','Tilt'],['😎','Confident'],['😴','Slow day'],['🙏','Lucky'],['💪','Discipline'],['🧘','Calm'],['🎲','Gamble'],['🐢','Patience'],['⚡','Fast'],['🌊','Volatile'],['🧊','Frozen'],['🍀','Luck'],['❤️','Love'],['❓','Question']];
+const pkClose=()=>{const p=$('stkl').querySelector('.pk');if(!p)return;const b=p.parentNode.querySelector('.se');p.remove();b.setAttribute('aria-expanded','false');return b};
+function pkSet(li,v){const b=li.querySelector('.se'),n=li.querySelector('.sn');b.value=v;b.textContent=v;b.setAttribute('aria-label',`Emoji: ${v||'none'}. Choose an emoji`);
+ const nm=EMJ.find(x=>x[0]===v)?.[1];if(nm&&!n.value.trim())n.value=nm;pkClose();b.focus()}
+function pkOpen(li){if(pkClose()===li.querySelector('.se'))return;const b=li.querySelector('.se'),cur=b.value,
+  used=new Set([...$('stkl').children].filter(x=>x!==li&&!x.classList.contains('gone')).map(x=>x.querySelector('.se').value));
+ const p=document.createElement('div');p.className='pk';p.setAttribute('role','group');p.setAttribute('aria-label','Choose an emoji');
+ p.innerHTML=`<div class="pkg">${EMJ.map(([e,n])=>`<button type="button" data-e="${e}" aria-label="${n}${used.has(e)?' (in use)':''}" title="${n}" aria-pressed="${e===cur}"${used.has(e)?' disabled':''}>${e}</button>`).join('')}</div><label class="pko"><input aria-label="Other emoji" maxlength="16" placeholder="Type or paste an emoji, then Enter" value="${EMJ.some(x=>x[0]===cur)?'':esc(cur)}"></label>`;
+ li.append(p);b.setAttribute('aria-expanded','true');(p.querySelector('[aria-pressed=true]')||p.querySelector('.pkg button:not(:disabled)')).focus()}
+$('stkl').addEventListener('keydown',ev=>{const p=ev.target.closest('.pk');if(!p)return;
+ if(ev.key==='Escape'){ev.preventDefault();pkClose().focus()}
+ else if(ev.key==='Enter'&&ev.target.matches('.pko input')){ev.preventDefault();const v=ev.target.value.trim();if(v)pkSet(p.parentNode,v)}});
 $('stkl').addEventListener('click',ev=>{const li=ev.target.closest('li');if(!li)return;
- if(ev.target.closest('.sx')){const n=li.dataset.o?useCount(li.dataset.o):0;if(!n)return li.remove();
-  li.classList.add('gone');li.querySelectorAll('input,.sx').forEach(x=>x.disabled=true);
+ if(ev.target.closest('.se'))return pkOpen(li);
+ const pe=ev.target.closest('.pkg button');if(pe)return pkSet(li,pe.dataset.e);
+ if(ev.target.closest('.sx')){pkClose();const n=li.dataset.o?useCount(li.dataset.o):0;if(!n)return li.remove();
+  li.classList.add('gone');li.querySelectorAll('input,.se,.sx').forEach(x=>x.disabled=true);
   const g=document.createElement('p');g.className='gn';g.innerHTML=`Comes off ${n} ${n===1?'day':'days'} when you save.<button type="button">Undo</button>`;li.append(g);g.querySelector('button').focus()}
- else if(ev.target.closest('.gn button')){li.classList.remove('gone');li.querySelectorAll('input,.sx').forEach(x=>x.disabled=false);li.querySelector('.gn').remove();li.querySelector('.se').focus()}});
+ else if(ev.target.closest('.gn button')){li.classList.remove('gone');li.querySelectorAll('input,.se,.sx').forEach(x=>x.disabled=false);li.querySelector('.gn').remove();li.querySelector('.se').focus()}});
 // Changes or removes a sticker on every day that has it; m maps old emoji to new ('' = remove).
 function retag(m){
- const fix=e=>{if(!e?.st||!(e.st in m))return e;const o={...e};if(m[e.st])o.st=m[e.st];else delete o.st;return isEmpty(o)?undefined:o};
+ const fix=e=>{const l=stL(e?.st);if(!l.some(v=>v in m))return e;const o={...e},n=[...new Set(l.map(v=>v in m?m[v]:v).filter(Boolean))].join(' ');if(n)o.st=n;else delete o.st;return isEmpty(o)?undefined:o};
  if(draft){const o=fix(draft.orig),d=fix(data[draft.k]);if(d===undefined)delete data[draft.k];else data[draft.k]=d;if(o!==draft.orig){draft.orig=o;persist(draft.k)}}
  for(const k of Object.keys(data)){if(draft?.k===k)continue;const b=fix(data[k]);if(b===data[k])continue;if(b===undefined)delete data[k];else data[k]=b;persist(k)}
 }
 $('stkf').addEventListener('submit',ev=>{ev.preventDefault();
+ {const o=$('stkl').querySelector('.pko input');if(o?.value.trim())pkSet(o.closest('li'),o.value.trim());else pkClose()}
  const rows=[...$('stkl').children].map(li=>({o:li.dataset.o,gone:li.classList.contains('gone'),e:li.querySelector('.se').value.trim(),n:li.querySelector('.sn').value.trim().slice(0,24)}));
  const keep=rows.filter(x=>!x.gone&&(x.e||x.n||x.o)),bad=keep.find(x=>!okSt(x.e));
- if(bad)return stErr(bad.e?`“${bad.e}” can't be a sticker: use an emoji or a short symbol, without < > & or quotes.`:'Each sticker needs an emoji.');
+ if(bad)return stErr(bad.e?`“${bad.e}” can't be a sticker: use one emoji or a short symbol, without spaces, commas, < > & or quotes.`:'Each sticker needs an emoji.');
  const seen=new Set();for(const x of keep){if(seen.has(x.e))return stErr(`${x.e} is in the list twice.`);seen.add(x.e)}
  const m={};for(const x of rows)if(x.o&&(x.gone||x.o!==x.e))m[x.o]=x.gone?'':x.e;
  retag(m);stk=keep.map(({e,n})=>({e,n}));saveStk();
@@ -501,8 +581,8 @@ close();
 // ---- CSV: live copy of every day, import, and an optional linked file ----
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker';
-function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||''].join(',')})].join('\n')+'\n'}
+const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commission_per_order,trades';
+function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||'',e.tr?.length&&num(e.fee)?e.fee:'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.b,x.n,x.pl].join(':')).join(';')):''].join(',')})].join('\n')+'\n'}
 const fsay=s=>{$('filestat').textContent=s};
 function parseCSV(t){
  const rows=[];let row=[],f='',q=false;
@@ -530,10 +610,11 @@ function importCSV(text){
   let note=get(r,'note').replace(/^'(?=[=+\-@])/,'').slice(0,2000);
   const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
   const aj=nb(get(r,'adjustment'));if(num(aj)&&aj){e.adj=Math.abs(aj);e.adjr=ARR[get(r,'adjustment_reason').toLowerCase()]||'o';const an=get(r,'adjustment_note').replace(/^'(?=[=+\-@])/,'').slice(0,120);if(an)e.adjn=an}
-  if(okSt(get(r,'sticker')))e.st=get(r,'sticker');
+  if(okSts(get(r,'sticker')))e.st=get(r,'sticker');
+  const tv=get(r,'trades').replace(/^'(?=[=+\-@])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const[s,b,n,pl]=q.split(':');return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const f=nb(get(r,'commission_per_order'));if(num(f)&&f>=0)e.fee=f}}
   if(num(e.start)&&num(e.end))fromBal(e);
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
-  if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)&&!e.st){skipped++;continue}
+  if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)&&!e.st&&!e.tr){skipped++;continue}
   if(data[k]?.media)e.media=data[k].media;
   k in data?replaced++:added++;data[k]=e;persist(k);
  }
@@ -672,7 +753,7 @@ async function claudeStore(){
  remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
-  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSt(v.st))nd[x.id].st=v.st;keepMedia(nd[x.id],v.media,x.id)}
+  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSts(v.st))nd[x.id].st=v.st;{const tr=cleanTr(v.tr);if(tr){nd[x.id].tr=tr;if(num(v.fee)&&+v.fee>=0)nd[x.id].fee=+v.fee}}keepMedia(nd[x.id],v.media,x.id)}
   data=keepPending(nd);say('Synced with your account (private to you).');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
@@ -682,9 +763,9 @@ async function supabaseStore(){
  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker');
+  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,trades,commission_per_order');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSt(x.sticker)?{st:x.sticker}:{})},x.media,x.day,true)])));
+  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:{})},x.media,x.day,true)])));
   try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
   say('Synced with your account (private to you).');render();writeFile();upMedia();
  };
@@ -693,7 +774,7 @@ async function supabaseStore(){
   if(!session){remote=null;return say('Not signed in: saved in this browser only.')}
   $('whoami').textContent=session.user.email||'';
   remote={
-   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,trades:e.tr||[],commission_per_order:e.tr?.length&&num(e.fee)?e.fee:null,media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
    del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error}),
    // Voice notes and screenshots: private bucket "media", one folder per user.
    upload:(id,b)=>sb.storage.from('media').upload(session.user.id+'/'+id,b,{contentType:b.type||undefined,upsert:true}).then(r=>{if(r.error)throw r.error}),

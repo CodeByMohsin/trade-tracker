@@ -26,6 +26,9 @@ alter table public.trades add column if not exists sticker text;
 -- Stickers are your own emoji, so only their length is checked (replaces the earlier fixed list).
 alter table public.trades drop constraint if exists trades_sticker_check;
 alter table public.trades add constraint trades_sticker_check check (char_length(sticker) <= 16);
+-- Trades within a day: [{s: symbol, b: buy orders, n: sell orders, pl: profit or loss before commissions}].
+alter table public.trades add column if not exists trades jsonb not null default '[]'::jsonb;
+alter table public.trades add column if not exists commission_per_order numeric check (commission_per_order >= 0);
 
 -- Longer notes (the day notepad allows 2,000 characters).
 alter table public.trades drop constraint if exists trades_note_check;
