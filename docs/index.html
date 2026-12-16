@@ -265,19 +265,19 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  <div class="hd mt"><h2>By month</h2></div>
  <div class="mtw"><table class="mt" id="mtab"></table></div>
 </section>
-<section aria-label="Your data as CSV">
- <div class="hd"><h2>Your data as CSV</h2><button id="save" class="ghost">Save the CSV</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
- <p class="note" id="filestat">Save all your days as a CSV file, or import one to add days back.</p>
+<section aria-label="Your data">
+ <div class="hd"><h2>Your data</h2><button id="save" class="ghost">Save the CSV</button><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <p class="note" id="filestat">The CSV has your days. A backup is one .zip with the CSV plus every screenshot and voice note. Import takes either.</p>
  <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
  <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
-  <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
+  <button id="impfile" class="opt"><b>Upload a CSV or backup</b><span>Choose a trades.csv, or a backup .zip to bring back screenshots and voice notes too.</span></button>
   <div class="wide" id="pastebox" hidden>
    <textarea id="imptext" rows="5" spellcheck="false" placeholder="Paste CSV here. First row: date,result,amount,start_balance,end_balance,note" aria-label="CSV to import"></textarea>
    <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
   </div>
  </div>
- <input type="file" id="csvfile" accept=".csv,text/csv" hidden>
+ <input type="file" id="csvfile" accept=".csv,text/csv,.zip,application/zip" hidden>
  <div class="row" id="undorow" hidden><button id="undo" class="ghost">Undo import</button></div>
 </section>
 <footer>
@@ -658,7 +658,7 @@ close();
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commissions,trades';
-function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||'',e.tr?.length&&!trTot(e).auto?trTot(e).c:'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.pl].join(':')).join(';')):''].join(',')})].join('\n')+'\n'}
+function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||'',e.tr?.length?trTot(e).c:'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.pl].join(':')).join(';')):''].join(',')})].join('\n')+'\n'}
 const fsay=s=>{$('filestat').textContent=s};
 function parseCSV(t){
  const rows=[];let row=[],f='',q=false;
@@ -687,7 +687,7 @@ function importCSV(text){
   const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
   const aj=nb(get(r,'adjustment'));if(num(aj)&&aj){e.adj=Math.abs(aj);e.adjr=ARR[get(r,'adjustment_reason').toLowerCase()]||'o';const an=get(r,'adjustment_note').replace(/^'(?=[=+\-@])/,'').slice(0,120);if(an)e.adjn=an}
   if(okSts(get(r,'sticker')))e.st=get(r,'sticker');
-  const tv=get(r,'trades').replace(/^'(?=[=+\-@])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const a=q.split(':'),[s,b,n,pl]=a.length>=4?a:[a[0],,,a[1]];return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const c=nb(get(r,'commissions')),f=nb(get(r,'commission_per_order'));if(okCom(c))e.com=c;else if(num(f)&&f>=0)e.fee=f}}
+  const tv=get(r,'trades').replace(/^'(?=[=+\-@])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const a=q.split(':'),[s,b,n,pl]=a.length>=4?a:[a[0],,,a[1]];return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const c=nb(get(r,'commissions')),f=nb(get(r,'commission_per_order'));if(okCom(c)){e.com=c;const a=trTot({...e,com:undefined});if(a.auto&&a.c===r2(+c))delete e.com}else if(num(f)&&f>=0)e.fee=f}}
   if(num(e.start)&&num(e.end))fromBal(e);
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
   if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)&&!e.st&&!e.tr){skipped++;continue}
@@ -709,7 +709,8 @@ $('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('
 $('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
 $('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openImp(false)});
 $('impfile').addEventListener('click',()=>$('csvfile').click());
-$('csvfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(f&&importCSV(await f.text()))openImp(false)});
+$('csvfile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
+ const z=new Uint8Array(await f.slice(0,4).arrayBuffer());if(z[0]===0x50&&z[1]===0x4b){if(await importZip(f))openImp(false)}else if(importCSV(await f.text()))openImp(false)});
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
 let fh=null,ft=null,lastCSV=null;
@@ -769,6 +770,51 @@ function showLink(reconnect){
  $('filerow').hidden=!fh;$('link').hidden=!reconnect;
  if(fh)$('linkname').textContent=reconnect?`${fh.name} is linked but paused.`:`Keeping ${fh.name} updated.`;
 }
+// Backup: one .zip (stored, no compression) with trades.csv, media/<day>/<file> and backup.json, which lists each file's day.
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return~c>>>0}})();
+function makeZip(files){// files: [{name, data:Uint8Array}]
+ const te=new TextEncoder(),parts=[],cen=[],d=new Date(),dt=((d.getFullYear()-1980)<<25|(d.getMonth()+1)<<21|d.getDate()<<16|d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1)>>>0;let off=0;
+ for(const f of files){const n=te.encode(f.name),c=CRC(f.data),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(10,dt,true);h.setUint32(14,c,true);h.setUint32(18,f.data.length,true);h.setUint32(22,f.data.length,true);h.setUint16(26,n.length,true);
+  parts.push(h,n,f.data);const e=new DataView(new ArrayBuffer(46));
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint32(12,dt,true);e.setUint32(16,c,true);e.setUint32(20,f.data.length,true);e.setUint32(24,f.data.length,true);e.setUint16(28,n.length,true);e.setUint32(42,off,true);
+  cen.push(e,n);off+=30+n.length+f.data.length}
+ const cs=cen.reduce((a,x)=>a+x.byteLength,0),z=new DataView(new ArrayBuffer(22));
+ z.setUint32(0,0x06054b50,true);z.setUint16(8,files.length,true);z.setUint16(10,files.length,true);z.setUint32(12,cs,true);z.setUint32(16,off,true);
+ return new Blob([...parts,...cen,z],{type:'application/zip'})}
+// Reads stored or deflated entries (a zip re-made by another tool), from the central directory.
+async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=-1;
+ for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65558);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('not a zip');const out={},n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);
+ for(let k=0;k<n;k++){if(v.getUint32(p,true)!==0x02014b50)throw new Error('bad zip');
+  const m=v.getUint16(p+10,true),cz=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+  const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),raw=u.subarray(ds,ds+cz);
+  if(m===0)out[name]=raw;else if(m===8&&'DecompressionStream'in window)out[name]=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  p+=46+nl+xl+cl}
+ return out}
+const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav'};
+$('bak').addEventListener('click',async()=>{const b=$('bak');b.disabled=true;fsay('Making the backup…');
+ try{const S=saved(),te=new TextEncoder(),files=[{name:'trades.csv',data:te.encode(toCSV())}],list=[];let miss=0;
+  for(const k of Object.keys(S).sort())for(const[i,m]of(S[k].media||[]).entries()){
+   let bl=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(!bl&&remote?.download)bl=await remote.download(m.id).catch(()=>null);
+   if(!bl){miss++;continue}const t=(bl.type||'').split(';')[0],name=`media/${k}/${pad(i+1)}-${m.kind==='a'?'voice':'screenshot'}.${EXT[t]||(m.kind==='a'?'webm':'png')}`;
+   files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day:k,id:m.id,kind:m.kind,at:m.at||0,type:t,file:name})}
+  files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
+  const zip=makeZip(files),name=`trade-tracker-backup-${key(new Date())}.zip`,n=list.length,msg=`Saved ${name}: ${Object.keys(S).length} days, ${n} file${n===1?'':'s'}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
+  if(window.claude){const dl=await window.claude.use('downloads').catch(()=>null);if(!dl)return fsay('Saving a backup needs the page open in a browser.');await dl.save({filename:name,data:new Uint8Array(await zip.arrayBuffer())});return fsay(msg)}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);fsay(msg)
+ }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':'Could not make the backup here; try opening the page in a browser.')}finally{b.disabled=false}});
+async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
+ const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
+ if(!csvName)return fsay('That .zip has no CSV in it. Choose a backup saved from this page.');
+ if(!importCSV(td.decode(z[csvName])))return;
+ let man;try{man=JSON.parse(td.decode(z[Object.keys(z).find(n=>/(^|\/)backup\.json$/.test(n))]||new Uint8Array()))}catch{}
+ let n=0;for(const m of Array.isArray(man?.media)?man.media:[]){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(m?.day)||typeof m.id!=='string'||!/^[a-z0-9]{1,40}$/.test(m.id)||(m.kind!=='a'&&m.kind!=='i')||!z[m.file])continue;
+  const t=/^(image|audio)\/[a-z0-9.+-]+$/.test(m.type)?m.type:'';try{await idb('readwrite',s=>s.put(new Blob([z[m.file]],{type:t}),m.id),'media')}catch{fsay('Days imported, but the browser storage is full: some screenshots and voice notes were not restored.');break}
+  const e=data[m.day]||(data[m.day]={r:'',amt:'',note:'',start:'',end:''});if(!(e.media||[]).some(x=>x.id===m.id)){e.media=[...(e.media||[]),{id:m.id,kind:m.kind,at:+m.at||0}];persist(m.day)}n++}
+ if(n){upMedia();render();fsay($('filestat').textContent.replace(/\.$/,'')+`, with ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}.`)}
+ return true}
 // Save the CSV: the save dialog where the browser has one (pick any folder), otherwise a normal download.
 $('save').addEventListener('click',async()=>{
  const csv=toCSV(),name='trades.csv';
