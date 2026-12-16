@@ -118,13 +118,13 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .vbal>span{color:var(--mut)}
 .vtxt{margin:0;padding:14px;border-radius:12px;background:var(--card);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 #vmedia{display:grid;gap:8px}
-.trh,.trr{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px minmax(0,1.35fr) 36px;gap:6px;align-items:center}
+.trh,.trr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:center}
 .trh{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:4px 0 6px}.trh:has(+#trl:empty){display:none}
 #trl{display:grid;gap:6px}
 .trr input{width:100%;min-width:0;height:42px;font:16px Inter,sans-serif;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-.trr .ts{text-transform:uppercase;font-weight:600}.trr .tb,.trr .tn{padding:0 4px;text-align:center}.trr .amt span{top:50%;bottom:auto;transform:translateY(-50%);left:10px;line-height:1}.trr .amt input{padding-inline-start:22px}
+.trr .ts{text-transform:uppercase;font-weight:600}.trr .amt span{top:50%;bottom:auto;transform:translateY(-50%);left:10px;line-height:1}.trr .amt input{padding-inline-start:22px}
 .trr .tx{width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;color:var(--mut)}.trr .tx:hover{color:var(--ink)}
-.trbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}.trbar .trfee{width:150px;margin:0;font-size:13px}
+.trbar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px}.trbar .trfee{width:170px;margin:0;font-size:13px}
 #trsum{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,transparent);display:grid;gap:4px;font-size:14px}
 .tline{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}.tline span{color:var(--mut)}.tline.net{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;font-weight:700}.tline.net span{color:var(--ink)}
 .tline .pos{color:var(--p)}.tline .neg{color:var(--l)}.tcom{margin:6px 0 0;color:var(--mut);font-size:13px}
@@ -230,10 +230,10 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
   </fieldset>
   <fieldset class="adj" id="trbox">
    <legend>Trades</legend>
-   <p class="note">Add each trade's profit or loss before commissions. The total minus commissions becomes the day's result.</p>
-   <div class="trh" aria-hidden="true"><span>Symbol</span><span>Buys</span><span>Sells</span><span>Profit / loss</span><span></span></div>
+   <p class="note">Add each trade's profit or loss before commissions. Type the day's commissions, or leave them blank and add start and end balances to work them out.</p>
+   <div class="trh" aria-hidden="true"><span>Symbol</span><span>Profit / loss</span><span></span></div>
    <div id="trl"></div>
-   <div class="trbar"><button type="button" id="tradd" class="ghost">+ Add trade</button><label class="f amt trfee">Commission per order<span>$</span><input type="number" id="fee" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label></div>
+   <div class="trbar"><button type="button" id="tradd" class="ghost">+ Add trade</button><label class="f amt trfee">Commissions<span>$</span><input type="number" id="fee" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label></div>
    <div id="trsum" hidden></div>
   </fieldset>
   <div class="opts" role="group" aria-label="Result">
@@ -321,19 +321,25 @@ const isEmpty=e=>!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&
 // Commissions = every buy and sell order times the day's commission per order.
 const r2=v=>Math.round(v*100)/100;
 function cleanTr(v){if(!Array.isArray(v)||v.length>50)return;const o=[];for(const x of v){if(!x||typeof x!=='object')return;
- const s=String(x.s??'').toUpperCase().slice(0,12),b=Math.round(+x.b),n=Math.round(+x.n),pl=x.pl===''||x.pl==null?'':+x.pl;
- if(!/^[A-Z0-9.\-\/ ]*$/.test(s)||!(b>=0&&b<=99)||!(n>=0&&n<=99)||(pl!==''&&!(Math.abs(pl)<1e9)))return;o.push({s,b,n,pl:pl===''?'':r2(pl)})}return o.length?o:undefined}
-const trTot=e=>{let g=0,o=0,k=0;for(const x of e.tr||[]){if(num(x.pl)){g+=+x.pl;k++}o+=(+x.b||0)+(+x.n||0)}const f=num(e.fee)?+e.fee:0,c=r2(o*f);g=r2(g);return{g,o,f,c,net:r2(g-c),k}};
+ const s=String(x.s??'').toUpperCase().slice(0,12),pl=x.pl===''||x.pl==null?'':+x.pl;
+ if(!/^[A-Z0-9.\-\/ ]*$/.test(s)||(pl!==''&&!(Math.abs(pl)<1e9)))return;const t={s,pl:pl===''?'':r2(pl)};
+ const b=Math.round(+x.b),n=Math.round(+x.n);if(b>=0&&b<=99&&n>=0&&n<=99){t.b=b;t.n=n}o.push(t)}return o.length?o:undefined}
+const okCom=v=>num(v)&&+v>=0&&+v<1e9;
+// Commissions: the amount you typed (com); blank with both balances = trades minus the balance change;
+// older days kept orders x a per-order fee.
+const trTot=e=>{let g=0,o=0,k=0;for(const x of e.tr||[]){if(num(x.pl)){g+=+x.pl;k++}o+=(+x.b||0)+(+x.n||0)}g=r2(g);
+ const bal=num(e.start)&&num(e.end),bd=bal?r2(e.end-e.start+(num(e.adj)?+e.adj:0)):0;let c=0,auto=false,gap=0;
+ if(okCom(e.com))c=r2(+e.com);else if(e.com===undefined&&num(e.fee)&&o)c=r2(o*e.fee);else if(bal&&k){auto=true;c=Math.max(0,r2(g-bd));gap=r2(bd-g)}
+ return{g,c,auto,gap,net:r2(g-c),k}};
 // With trades and no start/end balances, the trades' net is the day's result.
 const fromTr=e=>{if(e.tr?.some(x=>num(x.pl))&&!(num(e.start)&&num(e.end))){const{net}=trTot(e);e.r=net<0?'l':'p';e.amt=net}return e};
-const defFee=()=>{const v=localStorage.getItem('tt1fee');return num(v)?+v:''};
 const pct=v=>(v*100).toFixed(v<.1?1:0)+'%';
 function trSum(e){const T=trTot(e);if(!T.k&&!T.c)return'';
  const L=(a,b,c='')=>`<div class="tline ${c}"><span>${a}</span><b class="${c==='net'?'':''}">${b}</b></div>`,cl=v=>v>0?'pos':v<0?'neg':'';
- let h=`<div class="tline"><span>Trades (${T.k})</span><b class="${cl(T.g)}">${money(T.g)}</b></div>`+L(`Commissions · ${T.o} ${T.o===1?'order':'orders'} × ${cash(T.f)}`,T.c?'-'+cash(T.c):'$0')+`<div class="tline net"><span>Net result</span><b class="${cl(T.net)}">${money(T.net)}</b></div>`;
- const m=!T.c?'No commissions on these trades.':T.g>0&&T.net<0?`Commissions of ${cash(T.c)} turned a ${cash(T.g)} profit into a loss.`:T.g>0?`Commissions took ${cash(T.c)}, ${pct(T.c/T.g)} of your profit.`:T.g<0?`Commissions added ${cash(T.c)} to your loss, ${pct(T.c/-T.g)} on top of it.`:`You paid ${cash(T.c)} in commissions.`;
+ let h=`<div class="tline"><span>Trades (${T.k})</span><b class="${cl(T.g)}">${money(T.g)}</b></div>`+L(T.auto?'Commissions · from your balances':'Commissions',T.c?'-'+cash(T.c):'$0')+`<div class="tline net"><span>Net result</span><b class="${cl(T.net)}">${money(T.net)}</b></div>`;
+ const m=T.auto&&T.gap>0?`Your balance grew ${cash(T.gap)} more than your trades, so no commissions show. Is a trade missing?`:!T.c?(T.auto?'Your balances match your trades: no commissions.':'No commissions on these trades. Type them in Commissions, or add start and end balances.'):T.g>0&&T.net<0?`Commissions of ${cash(T.c)} turned a ${cash(T.g)} profit into a loss.`:T.g>0?`Commissions took ${cash(T.c)}, ${pct(T.c/T.g)} of your profit.`:T.g<0?`Commissions added ${cash(T.c)} to your loss, ${pct(T.c/-T.g)} on top of it.`:`You paid ${cash(T.c)} in commissions.`;
  h+=`<p class="tcom">${m}</p>`;
- if(num(e.start)&&num(e.end)&&T.k){const d=r2(+e.amt-T.net);h+=`<p class="tcom">Your balances decide the day: ${money(+e.amt||0)}${d?`, ${cash(Math.abs(d))} ${d>0?'more':'less'} than your trades`:', the same as your trades'}.</p>`}
+ if(num(e.start)&&num(e.end)&&T.k&&!T.auto){const d=r2(+e.amt-T.net);h+=`<p class="tcom">Your balances decide the day: ${money(+e.amt||0)}${d?`, ${cash(Math.abs(d))} ${d>0?'more':'less'} than your trades`:', the same as your trades'}.</p>`}
  return h}
 const fromBal=e=>{if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start+(num(e.adj)?+e.adj:0))*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}return e};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
@@ -470,9 +476,9 @@ $('curve').addEventListener('pointermove',ev=>{const C=$('curve'),m=C._map,svg=C
  const cb=C.getBoundingClientRect(),hw=tip.offsetWidth/2,px=b.left-cb.left+x/m.W*b.width;tip.style.left=Math.min(Math.max(px,hw+6),C.clientWidth-hw-6)+'px'});
 $('curve').addEventListener('pointerleave',()=>{const C=$('curve');C.querySelector('#cx')?.setAttribute('visibility','hidden');const t=C.querySelector('.tip');if(t)t.hidden=true});
 function renderTr(e){const t=e.tr||[],box=$('trl'),sg=sel+'|'+t.length;
- if(box.dataset.sig!==sg){box.dataset.sig=sg;box.innerHTML=t.map((x,i)=>`<div class="trr" data-i="${i}"><input class="ts" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="AAPL" aria-label="Trade ${i+1} symbol"><input class="tb" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Trade ${i+1} buy orders"><input class="tn" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Trade ${i+1} sell orders"><label class="amt"><span>$</span><input class="tp" type="number" step="0.01" placeholder="120 or -45" aria-label="Trade ${i+1} profit or loss"></label><button type="button" class="ghost tx" aria-label="Remove trade ${i+1}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`).join('')}
- [...box.children].forEach((row,i)=>{const x=t[i];for(const[c,v]of[['ts',x.s],['tb',x.b],['tn',x.n],['tp',x.pl]]){const el=row.querySelector('.'+c);if(document.activeElement!==el)el.value=v??''}});
- if(document.activeElement!==$('fee'))$('fee').value=t.length?e.fee??'':defFee();
+ if(box.dataset.sig!==sg){box.dataset.sig=sg;box.innerHTML=t.map((x,i)=>`<div class="trr" data-i="${i}"><input class="ts" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="AAPL" aria-label="Trade ${i+1} symbol"><label class="amt"><span>$</span><input class="tp" type="number" step="0.01" placeholder="120 or -45" aria-label="Trade ${i+1} profit or loss"></label><button type="button" class="ghost tx" aria-label="Remove trade ${i+1}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`).join('')}
+ [...box.children].forEach((row,i)=>{const x=t[i];for(const[c,v]of[['ts',x.s],['tp',x.pl]]){const el=row.querySelector('.'+c);if(document.activeElement!==el)el.value=v??''}});
+ {const T=trTot(e),f=$('fee');if(document.activeElement!==f)f.value=okCom(e.com)?e.com:t.length&&(T.c||T.auto)?T.c:'';f.title=T.auto?'Worked out from your balances. Type to change it.':''}
  const h=trSum(e);$('trsum').hidden=!h;$('trsum').innerHTML=h}
 // A filled day opens as this read-only summary; Edit switches to the form.
 function renderView(e){
@@ -482,7 +488,7 @@ function renderView(e){
  let h=`<div class="vres"><div><small>${lab}</small><b class="${cl}">${e.r!=='n'&&num(e.amt)?money(+e.amt):'—'}</b></div>${e.st?`<span class="vsts">${stL(e.st).map(v=>{const n=stk.find(x=>x.e===v)?.n;return`<span class="vst">${v}${n?' '+esc(n):''}</span>`}).join('')}</span>`:''}</div>`;
  if(num(e.start)||num(e.end))h+=`<div class="vsec"><h3>Balance</h3><div class="vbal"><div><small>Start</small><strong>${num(e.start)?cash(e.start):'—'}</strong></div><span aria-label="to">→</span><div><small>End</small><strong>${num(e.end)?cash(e.end):'—'}</strong></div></div></div>`;
  if(num(e.adj)&&+e.adj){const ar=AL[e.adjr]?e.adjr:{x:'o',w:'m'}[e.adjr]||'o';h+=`<div class="vsec"><h3>Money not traded</h3><p class="vtxt">${cash(e.adj)} · ${cap(AL[ar])}${e.adjn?' · '+esc(e.adjn):''}</p></div>`}
- if(e.tr?.length){const ts=trSum(e);h+=`<div class="vsec"><h3>Trades</h3><div class="vtr">${e.tr.map(x=>`<div><b>${esc(x.s||'Trade')}</b><small>${x.b} ${x.b===1?'buy':'buys'} · ${x.n} ${x.n===1?'sell':'sells'}</small><em class="${+x.pl>0?'pos':+x.pl<0?'neg':''}">${num(x.pl)?money(+x.pl):'—'}</em></div>`).join('')}</div>${ts?`<div id="trsumv">${ts}</div>`:''}</div>`}
+ if(e.tr?.length){const ts=trSum(e);h+=`<div class="vsec"><h3>Trades</h3><div class="vtr">${e.tr.map(x=>`<div><b>${esc(x.s||'Trade')}</b><em class="${+x.pl>0?'pos':+x.pl<0?'neg':''}">${num(x.pl)?money(+x.pl):'—'}</em></div>`).join('')}</div>${ts?`<div id="trsumv">${ts}</div>`:''}</div>`}
  if(e.note)h+=`<div class="vsec"><h3>Notes</h3><p class="vtxt">${esc(e.note)}</p></div>`;
  if(e.media?.length)h+=`<div class="vsec"><h3>Voice notes and screenshots</h3><div id="vmedia"></div></div>`;
  v.innerHTML=h;if(e.media?.length)showMedia(e.media,$('vmedia'),false);
@@ -498,7 +504,7 @@ function begin(){if(!draft)draft={k:sel,orig:clone(data[sel]),drops:[]}}
 function saved(){if(!draft)return data;const o={...data};if(draft.orig===undefined)delete o[draft.k];else o[draft.k]=draft.orig;return o}
 function commit(){
  if(!draft)return;const d=draft;draft=null;
- const e=data[d.k];if(e?.tr){const o={...e},t=e.tr.filter(x=>x.s||num(x.pl));if(t.length)o.tr=t;else{delete o.tr;delete o.fee}fromTr(o);fromBal(o);if(isEmpty(o))delete data[d.k];else data[d.k]=o}
+ const e=data[d.k];if(e?.tr){const o={...e},t=e.tr.filter(x=>x.s||num(x.pl));if(t.length)o.tr=t;else{delete o.tr;delete o.fee;delete o.com}fromTr(o);fromBal(o);if(isEmpty(o))delete data[d.k];else data[d.k]=o}
  d.drops.forEach(dropBlob);persist(d.k);render();upMedia();say(remote?'Saving to your account…':'Saved in this browser.');
 }
 function discard(){
@@ -552,11 +558,12 @@ $('adj').addEventListener('input',ev=>{const v=ev.target.value;set(v===''||!+v?{
 $('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('stke'))return openStk();{const h=new Set(stL(data[sel]?.st));h.has(b.dataset.s)?h.delete(b.dataset.s):h.add(b.dataset.s);set({st:stk.map(x=>x.e).filter(v=>h.has(v)).concat([...h].filter(v=>!stk.some(x=>x.e===v))).join(' ')})}});
 $('adjn').addEventListener('input',ev=>{if(num(data[sel]?.adj))set({adjn:ev.target.value})});
 $('trl').addEventListener('input',()=>{const int=x=>x===''?0:Math.max(0,Math.min(99,Math.round(+x)||0));
- const tr=[...$('trl').children].map(row=>{const v=c=>row.querySelector('.'+c).value,p=v('tp');return{s:v('ts').trim().toUpperCase().replace(/[^A-Z0-9.\-\/ ]/g,'').slice(0,12),b:int(v('tb')),n:int(v('tn')),pl:p===''||isNaN(p)?'':r2(+p)}});set({tr})});
+ const tr=[...$('trl').children].map(row=>{const v=c=>row.querySelector('.'+c).value,p=v('tp');return{s:v('ts').trim().toUpperCase().replace(/[^A-Z0-9.\-\/ ]/g,'').slice(0,12),pl:p===''||isNaN(p)?'':r2(+p)}});set({tr})});
 $('trl').addEventListener('click',ev=>{const x=ev.target.closest('.tx');if(!x)return;const i=+x.closest('.trr').dataset.i,t=[...(data[sel]?.tr||[])];t.splice(i,1);
- set(t.length?{tr:t}:{tr:[],fee:'',amt:'',r:''});($('trl').children[Math.min(i,t.length-1)]?.querySelector('.ts')||$('tradd')).focus()});
-$('tradd').addEventListener('click',()=>{const e=data[sel]||{};set({tr:[...(e.tr||[]),{s:'',b:1,n:1,pl:''}],fee:num(e.fee)?e.fee:defFee()});$('trl').lastElementChild?.querySelector('.ts').focus()});
-$('fee').addEventListener('input',ev=>{const v=ev.target.value,f=v===''||isNaN(v)?'':Math.max(0,r2(+v));try{localStorage.setItem('tt1fee',f)}catch{}if(data[sel]?.tr?.length)set({fee:f})});
+ set(t.length?{tr:t}:{tr:[],com:'',fee:'',amt:'',r:''});($('trl').children[Math.min(i,t.length-1)]?.querySelector('.ts')||$('tradd')).focus()});
+$('tradd').addEventListener('click',()=>{const e=data[sel]||{};set({tr:[...(e.tr||[]),{s:'',pl:''}]});$('trl').lastElementChild?.querySelector('.ts').focus()});
+$('fee').addEventListener('blur',()=>renderTr(data[sel]||{}));
+$('fee').addEventListener('input',ev=>{const v=ev.target.value;if(!data[sel]?.tr?.length)return;set({com:v===''||isNaN(v)?'':Math.max(0,r2(+v)),fee:''})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
 $('clear').addEventListener('click',()=>{begin();for(const m of data[sel]?.media||[])draft.drops.push(m.id);delete data[sel];render()});
 $('done').addEventListener('click',()=>{commit();toView()});
@@ -651,8 +658,8 @@ close();
 // ---- CSV: live copy of every day, import, and an optional linked file ----
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commission_per_order,trades';
-function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||'',e.tr?.length&&num(e.fee)?e.fee:'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.b,x.n,x.pl].join(':')).join(';')):''].join(',')})].join('\n')+'\n'}
+const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commissions,trades';
+function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||'',e.tr?.length&&!trTot(e).auto?trTot(e).c:'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.pl].join(':')).join(';')):''].join(',')})].join('\n')+'\n'}
 const fsay=s=>{$('filestat').textContent=s};
 function parseCSV(t){
  const rows=[];let row=[],f='',q=false;
@@ -681,7 +688,7 @@ function importCSV(text){
   const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
   const aj=nb(get(r,'adjustment'));if(num(aj)&&aj){e.adj=Math.abs(aj);e.adjr=ARR[get(r,'adjustment_reason').toLowerCase()]||'o';const an=get(r,'adjustment_note').replace(/^'(?=[=+\-@])/,'').slice(0,120);if(an)e.adjn=an}
   if(okSts(get(r,'sticker')))e.st=get(r,'sticker');
-  const tv=get(r,'trades').replace(/^'(?=[=+\-@])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const[s,b,n,pl]=q.split(':');return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const f=nb(get(r,'commission_per_order'));if(num(f)&&f>=0)e.fee=f}}
+  const tv=get(r,'trades').replace(/^'(?=[=+\-@])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const a=q.split(':'),[s,b,n,pl]=a.length>=4?a:[a[0],,,a[1]];return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const c=nb(get(r,'commissions')),f=nb(get(r,'commission_per_order'));if(okCom(c))e.com=c;else if(num(f)&&f>=0)e.fee=f}}
   if(num(e.start)&&num(e.end))fromBal(e);
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
   if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)&&!e.st&&!e.tr){skipped++;continue}
@@ -823,7 +830,7 @@ async function claudeStore(){
  remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
-  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSts(v.st))nd[x.id].st=v.st;{const tr=cleanTr(v.tr);if(tr){nd[x.id].tr=tr;if(num(v.fee)&&+v.fee>=0)nd[x.id].fee=+v.fee}}keepMedia(nd[x.id],v.media,x.id)}
+  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSts(v.st))nd[x.id].st=v.st;{const tr=cleanTr(v.tr);if(tr){nd[x.id].tr=tr;if(okCom(v.com))nd[x.id].com=+v.com;else if(num(v.fee)&&+v.fee>=0)nd[x.id].fee=+v.fee}}keepMedia(nd[x.id],v.media,x.id)}
   data=keepPending(nd);say('Synced with your account (private to you).');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
@@ -833,9 +840,9 @@ async function supabaseStore(){
  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,trades,commission_per_order');
+  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,trades,commission_per_order,commissions');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:{})},x.media,x.day,true)])));
+  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commissions!=null?{com:+x.commissions}:x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:{})},x.media,x.day,true)])));
   try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
   say('Synced with your account (private to you).');render();writeFile();upMedia();
  };
@@ -844,7 +851,7 @@ async function supabaseStore(){
   if(!session){remote=null;return say('Not signed in: saved in this browser only.')}
   $('whoami').textContent=session.user.email||'';
   remote={
-   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,trades:e.tr||[],commission_per_order:e.tr?.length&&num(e.fee)?e.fee:null,media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,trades:e.tr||[],commission_per_order:e.tr?.length&&num(e.fee)&&!okCom(e.com)?e.fee:null,commissions:e.tr?.length&&okCom(e.com)?+e.com:null,media:e.media||[],updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
    del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error}),
    // Voice notes and screenshots: private bucket "media", one folder per user.
    upload:(id,b)=>sb.storage.from('media').upload(session.user.id+'/'+id,b,{contentType:b.type||undefined,upsert:true}).then(r=>{if(r.error)throw r.error}),
