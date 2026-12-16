@@ -22,7 +22,10 @@ alter table public.trades drop constraint if exists trades_adjustment_reason_che
 alter table public.trades add constraint trades_adjustment_reason_check
   check (adjustment_reason in ('open positions', 'options', 'withdrawal', 'moved elsewhere', 'other'));
 alter table public.trades add column if not exists adjustment_note text not null default '' check (char_length(adjustment_note) <= 120);
-alter table public.trades add column if not exists sticker text check (sticker in ('⭐', '📌', '💡', '⚠️'));
+alter table public.trades add column if not exists sticker text;
+-- Stickers are your own emoji, so only their length is checked (replaces the earlier fixed list).
+alter table public.trades drop constraint if exists trades_sticker_check;
+alter table public.trades add constraint trades_sticker_check check (char_length(sticker) <= 16);
 
 -- Longer notes (the day notepad allows 2,000 characters).
 alter table public.trades drop constraint if exists trades_note_check;

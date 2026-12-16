@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and save every day as a CSV file that stays updated, or import one by pasting or uploading. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or no trading with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and save every day as a CSV file that stays updated, or import one by pasting or uploading. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
@@ -57,11 +57,25 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .d{height:clamp(52px,9vw,78px);border-radius:10px;background:var(--cell);border:2px solid transparent;padding:6px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:start;color:var(--mut);min-height:0}
 .d b{font-weight:600;font-size:14px;line-height:1}.d small{font-size:12px;font-weight:600;line-height:1;white-space:nowrap;overflow:hidden;max-width:100%}
 .d{position:relative}.d i{position:absolute;top:5px;right:6px;font-style:normal;font-size:clamp(12px,2.2vw,20px);line-height:1}
-.stk{display:flex;gap:8px;margin-top:6px}.stk button{width:46px;height:46px;padding:0;font-size:22px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.stk button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
+.stk{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.stk .stke{display:grid;place-items:center;color:var(--mut);border-style:dashed}.stk .stke:hover{color:var(--ink);border-color:var(--mut)}
+#stkd{width:min(440px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 48px));padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgb(0 0 0/.5)}#stkd::backdrop{background:rgb(0 0 0/.55)}
+#stkd[open]{animation:ddin .16s ease-out}#stkd .row.end{justify-content:flex-end;margin-top:16px}
+#stkl{list-style:none;margin:14px 0 10px;padding:0;display:grid;gap:8px}
+#stkl li{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:8px;align-items:center}
+#stkl input{font:16px Inter,sans-serif;height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--cell);color:var(--ink);min-width:0}
+#stkl .se{text-align:center;font-size:22px;padding:0}#stkl li.gone input{opacity:.35;text-decoration:line-through}
+#stkl .gn{grid-column:1/-1;margin:-2px 0 4px;font-size:13px;color:var(--mut)}#stkl .gn button{font:inherit;color:var(--ink);background:none;border:0;padding:0 4px;min-height:0;text-decoration:underline;cursor:pointer}
+.bad{color:var(--l)}.stk button{width:46px;height:46px;padding:0;font-size:22px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.stk button[aria-pressed=true]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,var(--bg))}
 .dd{position:relative}
-#stfb{display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;min-width:150px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;transition:border-color .15s}
-#stfb:hover{border-color:var(--mut)}#stfb.on{border-color:var(--ink)}
-#stfb svg{flex:none;color:var(--mut);transition:transform .18s}#stfb[aria-expanded=true] svg{transform:rotate(180deg)}
+.ddbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;max-width:min(520px,100%);padding:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);transition:border-color .15s}
+.ddbox:hover{border-color:var(--mut)}.ddbox.on{border-color:var(--ink)}
+.chips{display:contents}
+.chip{display:inline-flex;align-items:center;gap:6px;height:32px;min-height:0;padding:0 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink);font:600 14px Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:background .12s}
+.chip span{max-width:12ch;overflow:hidden;text-overflow:ellipsis}
+.chip:hover{background:color-mix(in srgb,var(--ink) 20%,transparent)}.chip:hover span{text-decoration:line-through}
+#stfb{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;height:34px;min-height:0;min-width:120px;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.ddbox.on #stfb{min-width:34px;justify-content:flex-end}#stfb:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#stfb svg{flex:none;color:var(--mut);transition:transform .18s}#stfb:hover svg{color:var(--ink)}#stfb[aria-expanded=true] svg{transform:rotate(180deg)}
 #stfm{position:absolute;z-index:30;top:calc(100% + 6px);right:0;min-width:230px;margin:0;padding:6px;list-style:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);box-shadow:0 14px 36px rgb(0 0 0/.45),0 2px 6px rgb(0 0 0/.25);outline:none;transform-origin:top right;animation:ddin .14s ease-out}
 @keyframes ddin{from{opacity:0;transform:translateY(-4px) scale(.97)}}
 @media(prefers-reduced-motion:reduce){#stfm{animation:none}#stfb svg{transition:none}}
@@ -70,9 +84,10 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 #stfm li.act{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 #stfm .e{width:22px;display:grid;place-items:center;font-size:17px;color:var(--mut)}
 #stfm small{margin-inline-start:auto;color:var(--mut);font-variant-numeric:tabular-nums}
-#stfm .ck{flex:none;width:14px;height:14px;color:var(--ink);visibility:hidden}#stfm li[aria-selected=true] .ck{visibility:visible}
+#stfm .ck{flex:none;width:18px;height:18px;padding:2px;box-sizing:border-box;border:1.5px solid var(--mut);border-radius:5px;color:transparent;transition:background .12s,border-color .12s}#stfm li[aria-selected=true] .ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#stfm li:first-child .ck{border:0;padding:0;background:none;visibility:hidden}#stfm li:first-child[aria-selected=true] .ck{visibility:visible;color:var(--ink)}
 .d.off,.h.off{opacity:.2}
-@media(max-width:560px){#mlabel{flex-basis:100%}#stf{flex:1;min-width:0}#stfb{width:100%}#stfm{left:0;right:auto;min-width:250px;transform-origin:top left}}
+@media(max-width:560px){#mlabel{flex-basis:100%;margin-inline-end:0}#stf{order:1;flex-basis:100%;min-width:0}.hd #today{margin-inline-start:auto}#stfbox{max-width:none}#stfm{left:0;right:auto;min-width:250px;transform-origin:top left}}
 .d.we{opacity:.6}.d.today{border-color:var(--ink)}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
@@ -94,7 +109,7 @@ aside .hd{margin-bottom:4px}
 .amt{position:relative}.amt input{padding-inline-start:26px}.amt span{position:absolute;left:12px;bottom:11px;color:var(--mut)}
 .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
 .only-sheet,.backdrop{display:none}
-#dirty{margin:0;font-size:13px}#done.on{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
+#dirty{margin:0;font-size:13px}#done.on,#stkd [type=submit]{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
 .bar{display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:14px;margin:4px 0}
 .track{height:16px;position:relative;background:var(--cell);border-radius:4px}
 .track span{position:absolute;top:0;bottom:0;border-radius:4px}
@@ -131,11 +146,11 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
 <section aria-label="Year at a glance">
  <div class="hd"><h2>Year at a glance</h2></div>
  <div id="heat"></div>
- <div class="hk" aria-hidden="true"><b>Loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Profit</b><i class="hn"></i><b>Neutral</b></div>
+ <div class="hk" aria-hidden="true"><b>Loss</b><i class="l4"></i><i class="l3"></i><i class="l2"></i><i class="l1"></i><i></i><i class="p1"></i><i class="p2"></i><i class="p3"></i><i class="p4"></i><b>Profit</b><i class="hn"></i><b>No trading</b></div>
 </section>
 <div class="wrap">
  <section aria-label="Month">
-  <div class="hd"><h2 id="mlabel"></h2><div class="dd" id="stf"><button type="button" id="stfb" aria-haspopup="listbox" aria-expanded="false" aria-controls="stfm" aria-label="Show days with sticker: All days"><span id="stfl">All days</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><ul id="stfm" role="listbox" aria-label="Show days with sticker" tabindex="-1" hidden></ul></div><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div>
+  <div class="hd"><h2 id="mlabel"></h2><div class="dd" id="stf"><div class="ddbox" id="stfbox"><div class="chips" id="stfc"></div><button type="button" id="stfb" aria-haspopup="listbox" aria-expanded="false" aria-controls="stfm" aria-label="Show days with sticker: All days"><span id="stfl">All days</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><ul id="stfm" role="listbox" aria-multiselectable="true" aria-label="Show days with stickers" tabindex="-1" hidden></ul></div><button id="mprev" class="ic ghost" aria-label="Previous month">‹</button><button id="mnext" class="ic ghost" aria-label="Next month">›</button><button id="today" class="ghost">Today</button></div>
   <div class="g" id="month"></div>
   <p class="hint" id="hint"></p>
  </section>
@@ -165,10 +180,10 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
   <div class="opts" role="group" aria-label="Result">
    <label class="p"><input type="checkbox" name="r" value="p" id="rp">Profit</label>
    <label class="l"><input type="checkbox" name="r" value="l" id="rl">Loss</label>
-   <label class="n"><input type="checkbox" name="r" value="n" id="rn">Neutral</label>
+   <label class="n"><input type="checkbox" name="r" value="n" id="rn">No trading</label>
   </div>
   <label class="f amt" id="amtf">Amount<span>$</span><input type="number" step="0.01" min="0" id="amt" inputmode="decimal" placeholder="0.00"></label>
-  <div class="f">Sticker<div class="stk" id="stk" role="group" aria-label="Sticker"><button type="button" data-s="⭐" aria-label="Star">⭐</button><button type="button" data-s="📌" aria-label="Pin">📌</button><button type="button" data-s="💡" aria-label="Idea">💡</button><button type="button" data-s="⚠️" aria-label="Warning">⚠️</button></div></div>
+  <div class="f">Sticker<div class="stk" id="stk" role="group" aria-label="Sticker"></div></div>
   <label class="f">Notes<textarea id="note" rows="4" placeholder="Setup, ticker, lesson… Paste a screenshot here too." maxlength="2000"></textarea></label>
   <div class="row tools"><button type="button" id="rec" class="ghost">🎙 Record voice</button><button type="button" id="shot" class="ghost">🖼 Add screenshot</button><input type="file" id="shotfile" accept="image/*" multiple hidden></div>
   <p class="note" id="medstat" role="status"></p>
@@ -176,6 +191,14 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
   <div class="row"><button id="clear" class="ghost">Clear day</button></div>
  </aside>
 </div>
+<dialog id="stkd" aria-labelledby="stkdh"><form id="stkf">
+ <div class="hd"><h2 id="stkdh">Stickers</h2></div>
+ <p class="note">Pick an emoji and a name. Changing an emoji also changes it on every day that uses it.</p>
+ <ul id="stkl"></ul>
+ <button type="button" id="stka" class="ghost">+ Add sticker</button>
+ <p class="note bad" id="stkerr" role="alert"></p>
+ <div class="row end"><button type="button" id="stkc" class="ghost">Cancel</button><button type="submit">Save</button></div>
+</form></dialog>
 <section><div class="hd"><h2>Net result by month</h2></div><div id="bars"></div></section>
 <section aria-label="Your data as CSV">
  <div class="hd"><h2>Your data as CSV</h2><button id="save" class="ghost">Save the CSV</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
@@ -211,11 +234,20 @@ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec
 // Whole dollars stay whole; anything with cents shows two digits ($2,480.50).
 const fmt=v=>v.toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
 const money=v=>(v<0?'-':v>0?'+':'')+'$'+fmt(Math.abs(v));
-const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
+// R is what the CSV and database store; RL is what the page shows.
+const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n','no trading':'n'},RL={p:'profit',l:'loss',n:'no trading'};
 // Money that left the balance without being a trading result: still in open positions or options, withdrawn, or moved elsewhere.
 const AR={o:'open positions',x:'options',w:'withdrawal',m:'moved elsewhere',t:'other'},ARR={'open positions':'o',options:'x',withdrawal:'w','moved elsewhere':'m',other:'t'};
 const AL={o:'open positions',m:'moved money',t:'other'};
 // With both balances, the day's result is end minus start, plus any money that left for one of those reasons (to the cent).
+// Your stickers, an emoji and a name each, kept in this browser. A sticker found on a synced day joins the list.
+// shortcut: only the emoji syncs with a day, so names stay in this browser; move the list into the account if names must sync.
+const okSt=v=>typeof v==='string'&&!!v.trim()&&v.length<=16&&!/[<>&"'`\\]/.test(v);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isArray(l))return l.filter(x=>okSt(x?.e)).map(x=>({e:x.e,n:String(x.n||'').slice(0,24)}))}catch{}return[{e:'⭐',n:'Star'},{e:'📌',n:'Pin'},{e:'💡',n:'Idea'},{e:'⚠️',n:'Warning'}]})();
+const stName=v=>stk.find(x=>x.e===v)?.n||'sticker',saveStk=()=>{try{localStorage.setItem('tt1st',JSON.stringify(stk))}catch{}};
+function syncStk(){let add=false;for(const e of Object.values(saved()))if(okSt(e.st)&&!stk.some(x=>x.e===e.st)){stk.push({e:e.st,n:''});add=true}if(add)saveStk()}
+const isEmpty=e=>!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st;
 const fromBal=e=>{if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start+(num(e.adj)?+e.adj:0))*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}return e};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
 let adjPick='o',data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
@@ -229,20 +261,21 @@ const prevClose=k=>Object.keys(data).filter(x=>x<k&&num(data[x].end)).sort().pop
 const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'k':String(Math.round(a)))};
 
 function render(){
+ syncStk();
  $('year').textContent=year;
  const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
  const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=ys.reduce((s,[,e])=>s+(num(e.adj)?+e.adj:0),0),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
- $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span><span class="sub ${ret==null?'':ret<0?'neg':'pos'}">${ret==null?'Add start and end balances':(ret>0?'+':'')+ret.toFixed(1)+'% since '+cash(firstStart)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} neutral</span></div>`;
+ $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span><span class="sub ${ret==null?'':ret<0?'neg':'pos'}">${ret==null?'Add start and end balances':(ret>0?'+':'')+ret.toFixed(1)+'% since '+cash(firstStart)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} no trading</span></div>`;
  // Month view
  const first=new Date(year,vm,1),days=new Date(year,vm+1,0).getDate(),off=(first.getDay()+6)%7;
  $('mlabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
  let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
  for(let d=1;d<=days;d++){
   const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],wd=new Date(year,vm,d).getDay(),has=e&&e.amt!==''&&e.amt!=null;
-  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf&&e?.st!==stf?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+R[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+STN[e.st]:''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${e.st}</i>`:''}<small>${has?short(+e.amt):''}</small></button>`;
+  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${stf.size&&!stf.has(e?.st)?' off':''}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stName(e.st)):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${e.st}</i>`:''}<small>${has?short(+e.amt):''}</small></button>`;
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
@@ -263,8 +296,8 @@ function heat(ys){
   for(let d=1;d<=days;d++){
    const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],j=d-1+off,a=Math.abs(+e?.amt||0);
    const cls=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
-   const lbl=`${m} ${d}`+(e?.r?`: ${R[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'')+(e?.st?' '+e.st:'');
-   c+=`<button class="h ${cls}${stf&&e?.st!==stf?' off':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf&&e?.st===stf?e.st:''}</button>`;
+   const lbl=`${m} ${d}`+(e?.r?`: ${RL[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'')+(e?.st?' '+e.st:'');
+   c+=`<button class="h ${cls}${stf.size&&!stf.has(e?.st)?' off':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size&&stf.has(e?.st)?e.st:''}</button>`;
   }
   return `<div class="hm"><span>${m}</span><div class="hg">${c}</div></div>`;
  }).join('');
@@ -274,7 +307,8 @@ function editor(){
  $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
  const both=num(e.start)&&num(e.end),pk=num(e.start)?null:prevClose(sel);
  for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both}
- for(const b of $('stk').children)b.setAttribute('aria-pressed',b.dataset.s===e.st);
+ const sg=JSON.stringify(stk),pb=$('stk');if(pb.dataset.sig!==sg){pb.dataset.sig=sg;pb.innerHTML=stk.map(x=>`<button type="button" data-s="${x.e}" aria-label="${esc(x.n||'Sticker '+x.e)}" title="${esc(x.n)}">${x.e}</button>`).join('')+`<button type="button" class="stke" aria-label="Edit stickers" title="Edit stickers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
+ for(const b of pb.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===e.st);
  $('amtf').hidden=e.r==='n';$('amt').readOnly=both;$('balhint').hidden=!both;
  const adjOn=num(e.adj)&&+e.adj>0;if(adjOn&&AR[e.adjr])adjPick=e.adjr==='x'||e.adjr==='o'?'o':e.adjr==='t'?'t':'m';const ar=adjPick;
  for(const x of document.querySelectorAll('[name=adjr]'))x.checked=x.value===ar;
@@ -323,11 +357,11 @@ function set(patch){
  begin();
  const e={...(data[sel]||{}),...patch};
  fromBal(e);
- if(!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st)delete data[sel];else data[sel]=e;
+ if(isEmpty(e))delete data[sel];else data[sel]=e;
  if(e.r==null&&data[sel])data[sel].r='';
  render();
 }
-// Profit is always positive, loss always negative, neutral has no amount.
+// Profit is always positive, loss always negative, no-trading days have no amount.
 const signed=(r,v)=>v===''||v==null||r==='n'?'':r==='l'?-Math.abs(v):r==='p'?Math.abs(v):v;
 function pick(k){
  if(k!==sel)discard();
@@ -349,7 +383,7 @@ for(const[id,f]of[['sb','start'],['eb','end']])$(id).addEventListener('input',ev
 // Reason is remembered for the day even before an amount is typed.
 $('adjbox').addEventListener('change',ev=>{if(ev.target.name!=='adjr')return;adjPick=ev.target.value;if(num(data[sel]?.adj))set({adjr:adjPick});else render()});
 $('adj').addEventListener('input',ev=>{const v=ev.target.value;set(v===''||!+v?{adj:'',adjr:'',adjn:''}:{adj:Math.abs(+v),adjr:adjPick,adjn:$('adjn').value.trim()})});
-$('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)set({st:data[sel]?.st===b.dataset.s?'':b.dataset.s})});
+$('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('stke'))return openStk();set({st:data[sel]?.st===b.dataset.s?'':b.dataset.s})});
 $('adjn').addEventListener('input',ev=>{if(num(data[sel]?.adj))set({adjn:ev.target.value})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
 $('clear').addEventListener('click',()=>{begin();for(const m of data[sel]?.media||[])draft.drops.push(m.id);delete data[sel];render()});
@@ -357,17 +391,26 @@ $('done').addEventListener('click',()=>{commit();hide()});$('bd').addEventListen
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
 mobile.addEventListener('change',()=>{close();render()});
 // Sticker filter: dims every day without the chosen sticker, in the month and the year view.
-let stf='',ddI=0;
-const STO=[['','All days'],['⭐','Star'],['📌','Pin'],['💡','Idea'],['⚠️','Warning']],dB=$('stfb'),dM=$('stfm');
+// The filter holds any number of stickers; a day shows when it has one of them.
+const stf=new Set();let ddI=0;
+const stOpts=()=>[['','All days'],...stk.map(x=>[x.e,x.n||'No name'])],dB=$('stfb'),dM=$('stfm');let STO=stOpts();
 const ICO={grid:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',ck:'<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10 11 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function ddMark(){[...dM.children].forEach((li,i)=>li.classList.toggle('act',i===ddI));dM.setAttribute('aria-activedescendant','stfo'+ddI);dM.children[ddI]?.scrollIntoView({block:'nearest'})}
 function ddOpen(){
  const n={};for(const[k,e]of Object.entries(saved()))if(e.st&&k.startsWith(year+'-'))n[e.st]=(n[e.st]||0)+1;
- dM.innerHTML=STO.map(([v,t],i)=>`<li role="option" id="stfo${i}" data-i="${i}" aria-selected="${v===stf}"><span class="e">${v||ICO.grid}</span><span>${t}</span><small>${v?(n[v]||0)+(n[v]===1?' day':' days'):''}</small>${ICO.ck}</li>`).join('');
- ddI=Math.max(0,STO.findIndex(o=>o[0]===stf));dM.hidden=false;dB.setAttribute('aria-expanded','true');ddMark();dM.focus();
+ STO=stOpts();dM.innerHTML=STO.map(([v,t],i)=>`<li role="option" id="stfo${i}" data-i="${i}" aria-selected="${v?stf.has(v):!stf.size}"><span class="e">${v||ICO.grid}</span><span>${esc(t)}</span><small>${v?(n[v]||0)+(n[v]===1?' day':' days'):''}</small>${ICO.ck}</li>`).join('');
+ ddI=Math.max(0,STO.findIndex(o=>stf.has(o[0])));dM.hidden=false;dB.setAttribute('aria-expanded','true');ddMark();dM.focus();
 }
 function ddClose(focus=true){if(dM.hidden)return;dM.hidden=true;dB.setAttribute('aria-expanded','false');if(focus)dB.focus()}
-function ddPick(i){const[v,t]=STO[i];stf=v;$('stfl').textContent=v?v+' '+t:t;dB.classList.toggle('on',!!v);dB.setAttribute('aria-label','Show days with sticker: '+t);ddClose();render()}
+function stfLabel(){const a=[...stf];
+ $('stfc').innerHTML=a.map(v=>{const n=stk.find(x=>x.e===v)?.n||'';return `<button type="button" class="chip" data-v="${v}" aria-label="Remove ${esc(n||v)} from the filter" title="Click to remove">${v}${n?`<span>${esc(n)}</span>`:''}</button>`}).join('');
+ $('stfl').textContent=a.length?'':'All days';$('stfbox').classList.toggle('on',!!a.length);
+ dB.setAttribute('aria-label','Show days with stickers: '+(a.length?a.map(v=>stk.find(x=>x.e===v)?.n||v).join(', ')+'. Add more':'All days'))}
+// Picking a sticker ticks or unticks it and keeps the menu open; All days clears every pick and closes it.
+function ddPick(i){const v=STO[i][0];if(!v){stf.clear();ddClose()}else{stf.has(v)?stf.delete(v):stf.add(v);[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stf.has(STO[j][0]):!stf.size))}stfLabel();render()}
+// Clicking a pill takes just that sticker out of the filter.
+$('stfc').addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c)return;const nx=c.nextElementSibling?.dataset.v;stf.delete(c.dataset.v);stfLabel();render();
+ if(!dM.hidden)[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stf.has(STO[j][0]):!stf.size));(nx&&$('stfc').querySelector(`[data-v="${nx}"]`)||dB).focus()});
 dB.addEventListener('click',()=>dM.hidden?ddOpen():ddClose());
 dB.addEventListener('keydown',ev=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(ev.key)){ev.preventDefault();ddOpen()}});
 dM.addEventListener('keydown',ev=>{const L=STO.length,k=ev.key;
@@ -377,8 +420,35 @@ dM.addEventListener('keydown',ev=>{const L=STO.length,k=ev.key;
  else if(k==='Tab')return ddClose(false);else return;
  ev.preventDefault();ddMark()});
 dM.addEventListener('pointermove',ev=>{const li=ev.target.closest('li');if(li&&+li.dataset.i!==ddI){ddI=+li.dataset.i;ddMark()}});
-dM.addEventListener('click',ev=>{const li=ev.target.closest('li');if(li)ddPick(+li.dataset.i)});
+dM.addEventListener('click',ev=>{const li=ev.target.closest('li');if(li){ddI=+li.dataset.i;ddMark();ddPick(ddI)}});
 document.addEventListener('pointerdown',ev=>{if(!dM.hidden&&!$('stf').contains(ev.target))ddClose(false)});
+// Sticker manager: add, rename or remove stickers. Nothing changes until Save; a removed sticker comes off its days then.
+const useCount=v=>Object.values(saved()).filter(e=>e.st===v).length,stErr=t=>{$('stkerr').textContent=t};
+function stRow(x){const li=document.createElement('li');li.dataset.o=x?.e||'';li.innerHTML=`<input class="se" aria-label="Emoji" maxlength="16" placeholder="🙂" value="${esc(x?.e||'')}"><input class="sn" aria-label="Name" maxlength="24" placeholder="Name" value="${esc(x?.n||'')}"><button type="button" class="ghost ic sx" aria-label="Remove ${esc(x?.n||'sticker')}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>`;return li}
+function openStk(){$('stkl').replaceChildren(...stk.map(stRow));stErr('');$('stkd').showModal()}
+$('stka').addEventListener('click',()=>{const li=stRow();$('stkl').append(li);li.querySelector('.se').focus()});
+$('stkc').addEventListener('click',()=>$('stkd').close());
+$('stkd').addEventListener('keydown',ev=>{if(ev.key==='Escape')ev.stopPropagation()});
+$('stkl').addEventListener('click',ev=>{const li=ev.target.closest('li');if(!li)return;
+ if(ev.target.closest('.sx')){const n=li.dataset.o?useCount(li.dataset.o):0;if(!n)return li.remove();
+  li.classList.add('gone');li.querySelectorAll('input,.sx').forEach(x=>x.disabled=true);
+  const g=document.createElement('p');g.className='gn';g.innerHTML=`Comes off ${n} ${n===1?'day':'days'} when you save.<button type="button">Undo</button>`;li.append(g);g.querySelector('button').focus()}
+ else if(ev.target.closest('.gn button')){li.classList.remove('gone');li.querySelectorAll('input,.sx').forEach(x=>x.disabled=false);li.querySelector('.gn').remove();li.querySelector('.se').focus()}});
+// Changes or removes a sticker on every day that has it; m maps old emoji to new ('' = remove).
+function retag(m){
+ const fix=e=>{if(!e?.st||!(e.st in m))return e;const o={...e};if(m[e.st])o.st=m[e.st];else delete o.st;return isEmpty(o)?undefined:o};
+ if(draft){const o=fix(draft.orig),d=fix(data[draft.k]);if(d===undefined)delete data[draft.k];else data[draft.k]=d;if(o!==draft.orig){draft.orig=o;persist(draft.k)}}
+ for(const k of Object.keys(data)){if(draft?.k===k)continue;const b=fix(data[k]);if(b===data[k])continue;if(b===undefined)delete data[k];else data[k]=b;persist(k)}
+}
+$('stkf').addEventListener('submit',ev=>{ev.preventDefault();
+ const rows=[...$('stkl').children].map(li=>({o:li.dataset.o,gone:li.classList.contains('gone'),e:li.querySelector('.se').value.trim(),n:li.querySelector('.sn').value.trim().slice(0,24)}));
+ const keep=rows.filter(x=>!x.gone&&(x.e||x.n||x.o)),bad=keep.find(x=>!okSt(x.e));
+ if(bad)return stErr(bad.e?`“${bad.e}” can't be a sticker: use an emoji or a short symbol, without < > & or quotes.`:'Each sticker needs an emoji.');
+ const seen=new Set();for(const x of keep){if(seen.has(x.e))return stErr(`${x.e} is in the list twice.`);seen.add(x.e)}
+ const m={};for(const x of rows)if(x.o&&(x.gone||x.o!==x.e))m[x.o]=x.gone?'':x.e;
+ retag(m);stk=keep.map(({e,n})=>({e,n}));saveStk();
+ for(const v of[...stf]){if(v in m){stf.delete(v);if(m[v])stf.add(m[v])}else if(!stk.some(x=>x.e===v))stf.delete(v)}stfLabel();
+ $('stkd').close();render()});
 $('today').addEventListener('click',()=>{const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
 $('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
 $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
@@ -388,7 +458,6 @@ close();
 // ---- CSV: live copy of every day, import, and an optional linked file ----
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const STN={'⭐':'star','📌':'pin','💡':'idea','⚠️':'warning'};
 const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker';
 function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',e.st||''].join(',')})].join('\n')+'\n'}
 const fsay=s=>{$('filestat').textContent=s};
@@ -418,7 +487,7 @@ function importCSV(text){
   let note=get(r,'note').replace(/^'(?=[=+\-@])/,'').slice(0,2000);
   const e={r:res,amt:nb(get(r,'amount')),start:nb(get(r,'start_balance')),end:nb(get(r,'end_balance')),note};
   const aj=nb(get(r,'adjustment'));if(num(aj)&&aj){e.adj=Math.abs(aj);e.adjr=ARR[get(r,'adjustment_reason').toLowerCase()]||'o';const an=get(r,'adjustment_note').replace(/^'(?=[=+\-@])/,'').slice(0,120);if(an)e.adjn=an}
-  if(STN[get(r,'sticker')])e.st=get(r,'sticker');
+  if(okSt(get(r,'sticker')))e.st=get(r,'sticker');
   if(num(e.start)&&num(e.end))fromBal(e);
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
   if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)&&!e.st){skipped++;continue}
@@ -561,7 +630,7 @@ async function claudeStore(){
  remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
-  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(STN[v.st])nd[x.id].st=v.st;keepMedia(nd[x.id],v.media,x.id)}
+  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSt(v.st))nd[x.id].st=v.st;keepMedia(nd[x.id],v.media,x.id)}
   data=keepPending(nd);say('Synced with your account (private to you).');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
@@ -573,7 +642,7 @@ async function supabaseStore(){
  const load=async()=>{
   const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(STN[x.sticker]?{st:x.sticker}:{})},x.media,x.day,true)])));
+  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSt(x.sticker)?{st:x.sticker}:{})},x.media,x.day,true)])));
   try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
   say('Synced with your account (private to you).');render();writeFile();upMedia();
  };
