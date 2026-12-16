@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trade tracker</title>
-<meta name="claude:search" content="A one-year trading journal. Mark each trading day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
+<meta name="claude:search" content="A one-year trading journal. Enter each day's starting and ending balance, or mark the day as profit, loss or neutral with an amount and a note, see net result and win rate, a year heatmap of weeks shaded by profit or loss, a month calendar showing each day's amount, and a month-by-month bar summary, and export the year as CSV. Like a habit tracker or year-in-pixels for trades.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
@@ -21,8 +21,12 @@ button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparen
 button:hover{border-color:var(--mut)}
 :focus-visible{outline:3px solid var(--p);outline-offset:2px}
 .pos{color:var(--p)}.neg{color:var(--l)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
-.stats div{padding:14px 12px 12px}.stats div+div{border-inline-start:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.stats div{padding:14px 12px 12px;background:var(--bg)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.opts input:disabled+*,.opts label:has(:disabled){cursor:default}
 .stats small{color:var(--mut);font-size:13px;display:block}.big{font-size:clamp(22px,4.5vw,34px);display:block;margin-top:2px}
 .sub{font-size:13px;color:var(--mut);margin-top:4px;display:block}
 #heat{--c:clamp(11px,calc((min(100vw,1240px) - 72px)/53 - 3px),18px);display:grid;grid-template-columns:32px repeat(var(--w),var(--c));grid-template-rows:18px repeat(7,var(--c));gap:3px;width:max-content;font-size:12px;color:var(--mut);line-height:1;padding:2px}
@@ -92,6 +96,12 @@ footer input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;bor
  <div class="backdrop" id="bd"></div>
  <aside id="sheet" aria-label="Edit day" tabindex="-1">
   <div class="hd"><h2 id="dlabel">Pick a day</h2><button id="done" class="only-sheet">Done</button></div>
+  <div class="bal">
+   <label class="f amt">Start balance<span>$</span><input type="number" step="0.01" min="0" id="sb" inputmode="decimal" placeholder="0.00"></label>
+   <label class="f amt">End balance<span>$</span><input type="number" step="0.01" min="0" id="eb" inputmode="decimal" placeholder="0.00"></label>
+  </div>
+  <button type="button" id="carry" class="link" hidden></button>
+  <p class="note" id="balhint" hidden>Profit or loss is worked out from your balances.</p>
   <div class="opts" role="group" aria-label="Result">
    <label class="p"><input type="checkbox" name="r" value="p" id="rp">Profit</label>
    <label class="l"><input type="checkbox" name="r" value="l" id="rl">Loss</label>
@@ -120,7 +130,9 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const money=v=>(v<0?'-':v>0?'+':'')+'$'+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:2});
+// Whole dollars stay whole; anything with cents shows two digits ($2,480.50).
+const fmt=v=>v.toLocaleString(undefined,{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2});
+const money=v=>(v<0?'-':v>0?'+':'')+'$'+fmt(Math.abs(v));
 const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n'};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
 let data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
@@ -128,6 +140,9 @@ const timers={},say=s=>$('status').textContent=s;
 
 let vm=parse(sel).getMonth(),hy=null;
 const mobile=matchMedia('(max-width:899px)');
+const num=v=>v!==''&&v!=null&&!isNaN(v);
+const cash=v=>'$'+fmt(+v);
+const prevClose=k=>Object.keys(data).filter(x=>x<k&&num(data[x].end)).sort().pop();
 const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'k':String(Math.round(a)))};
 
 function render(){
@@ -135,7 +150,9 @@ function render(){
  const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
- $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} neutral</span></div>`;
+ const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
+ const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,ret=firstStart&&lastEnd!=null?(lastEnd-firstStart)/firstStart*100:null;
+ $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span><span class="sub ${ret==null?'':ret<0?'neg':'pos'}">${ret==null?'Add start and end balances':(ret>0?'+':'')+ret.toFixed(1)+'% since '+cash(firstStart)}</span></div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${N} neutral</span></div>`;
  // Month view
  const first=new Date(year,vm,1),days=new Date(year,vm+1,0).getDate(),off=(first.getDay()+6)%7;
  $('mlabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
@@ -172,8 +189,11 @@ function heat(ys){
 function editor(){
  const e=data[sel]||{};
  $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
- for(const r of'pln')$('r'+r).checked=e.r===r;
- $('amtf').hidden=e.r==='n';
+ const both=num(e.start)&&num(e.end),pk=num(e.start)?null:prevClose(sel);
+ for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both}
+ $('amtf').hidden=e.r==='n';$('amt').readOnly=both;$('balhint').hidden=!both;
+ $('carry').hidden=!pk;if(pk)$('carry').textContent='Start from last close: '+cash(data[pk].end);
+ for(const[id,f]of[['sb','start'],['eb','end']])if(document.activeElement!==$(id))$(id).value=e[f]??'';
  // Profit and loss show the amount without a sign: the ticked result carries it.
  const a=e.amt===''||e.amt==null?'':e.r==='p'||e.r==='l'?Math.abs(e.amt):e.amt;
  if(document.activeElement!==$('amt'))$('amt').value=a;
@@ -190,7 +210,9 @@ function persist(k){
 }
 function set(patch){
  const e={...(data[sel]||{}),...patch};
- if(!e.r&&!e.amt&&!e.note)delete data[sel];else data[sel]=e;
+ // With both balances, the day's result is end minus start (to the cent).
+ if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start)*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}
+ if(!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end))delete data[sel];else data[sel]=e;
  if(e.r==null&&data[sel])data[sel].r='';
  persist(sel);render();
 }
@@ -210,6 +232,8 @@ $('amt').addEventListener('input',ev=>{
  if(x<0)set({r:'l',amt:x});else if(!r&&x>0)set({r:'p',amt:x});else set({amt:signed(r,x)});
 });
 $('note').addEventListener('input',ev=>set({note:ev.target.value}));
+for(const[id,f]of[['sb','start'],['eb','end']])$(id).addEventListener('input',ev=>{const v=ev.target.value;set({[f]:v===''?'':+v})});
+$('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
 $('clear').addEventListener('click',()=>{delete data[sel];persist(sel);render()});
 $('done').addEventListener('click',close);$('bd').addEventListener('click',close);
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
@@ -222,7 +246,7 @@ $('next').addEventListener('click',()=>{year++;render()});
 close();
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-const toCSV=y=>['date,result,amount,note',...Object.keys(data).filter(k=>k.startsWith(y+'-')).sort().map(k=>{const e=data[k];return [k,({p:'profit',l:'loss',n:'neutral'})[e.r]||'',e.amt===''||e.amt==null?'':e.amt,cell(e.note)].join(',')})].join('\n')+'\n';
+const toCSV=y=>['date,result,amount,start_balance,end_balance,note',...Object.keys(data).filter(k=>k.startsWith(y+'-')).sort().map(k=>{const e=data[k];return [k,({p:'profit',l:'loss',n:'neutral'})[e.r]||'',e.amt===''||e.amt==null?'':e.amt,num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note)].join(',')})].join('\n')+'\n';
 $('csv').addEventListener('click',async()=>{
  const csv=toCSV(year),name=`trades-${year}.csv`;
  try{
@@ -245,7 +269,7 @@ async function claudeStore(){
  remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
-  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||'')}}
+  const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''}}
   data=nd;say('Synced with your account (private to you).');render()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
@@ -255,9 +279,9 @@ async function supabaseStore(){
  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const{data:rows,error}=await sb.from('trades').select('day,result,amount,note');
+  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note');
   if(error)return say('Could not reach your account; saved in this browser.');
-  data=Object.fromEntries(rows.map(x=>[x.day,{r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||''}]));
+  data=Object.fromEntries(rows.map(x=>[x.day,{r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance}]));
   try{localStorage.setItem('tt1',JSON.stringify(data))}catch{}
   say('Synced with your account (private to you).');render();
  };
@@ -266,7 +290,7 @@ async function supabaseStore(){
   if(!session){remote=null;return say('Not signed in: saved in this browser only.')}
   $('whoami').textContent=session.user.email||'';
   remote={
-   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,updated_at:new Date().toISOString()},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
    del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error})
   };
   load();

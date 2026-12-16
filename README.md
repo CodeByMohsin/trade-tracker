@@ -1,6 +1,6 @@
 # Trade Tracker
 
-A one-year trading journal. Each day is a square you mark **Profit**, **Loss** or **Neutral**, with an optional amount and note. The page adds up net result, win rate and day counts, and shows a bar for each month's net result.
+A one-year trading journal. Each day is a square you mark **Profit**, **Loss** or **Neutral**, with an optional amount and note. Or enter the day's **start and end balance** and the profit or loss is worked out for you. The page adds up net result, win rate and day counts, and shows a bar for each month's net result.
 
 **Live:** https://codebymohsin.github.io/trade-tracker/
 
@@ -14,7 +14,7 @@ The same `docs/index.html` also runs as a claude.ai artifact, where it saves to 
 ## Supabase setup (once)
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. **SQL Editor** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. This creates the `trades` table and the rule that each user only sees their own rows.
+2. **SQL Editor** → paste [`supabase/schema.sql`](supabase/schema.sql) → **Run**. Safe to run again after updates; it only adds what's missing. This creates the `trades` table and the rule that each user only sees their own rows.
 3. **Authentication → URL Configuration**: set **Site URL** to `https://codebymohsin.github.io/trade-tracker/`.
 4. **Project Settings → API**: copy the project URL and the `anon` public key into `SUPABASE_URL` and `SUPABASE_ANON_KEY` at the top of the script in `docs/index.html`.
 

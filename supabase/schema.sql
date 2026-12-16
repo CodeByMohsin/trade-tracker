@@ -11,6 +11,10 @@ create table if not exists public.trades (
   primary key (user_id, day)
 );
 
+-- Day's starting and ending account balance; when both are set the page derives amount = end - start.
+alter table public.trades add column if not exists start_balance numeric;
+alter table public.trades add column if not exists end_balance numeric;
+
 alter table public.trades enable row level security;
 
 drop policy if exists "own trades" on public.trades;
