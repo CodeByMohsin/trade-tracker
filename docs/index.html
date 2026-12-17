@@ -52,11 +52,13 @@ section{margin-bottom:28px}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
 .hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
 #setb{width:44px;height:44px;min-height:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--mut)}#setb:hover,#setb[aria-expanded=true]{color:var(--ink);border-color:var(--mut)}#setb svg{transition:transform .3s}#setb[aria-expanded=true] svg{transform:rotate(60deg)}
-.setp{position:absolute;z-index:40;top:calc(100% + 14px);right:0;width:min(480px,calc(100vw - 32px));max-height:min(78vh,720px);overflow:auto;padding:26px 24px 24px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--bg));box-shadow:0 24px 60px rgb(0 0 0/.55);transform-origin:top right;animation:ddin .16s ease-out;display:grid;gap:24px}
+.setp{position:fixed;z-index:40;top:0;right:0;bottom:0;width:min(460px,100vw);overflow:auto;overscroll-behavior:contain;padding:22px 24px calc(28px + env(safe-area-inset-bottom));border-left:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--bg));box-shadow:0 0 0 100vmax rgb(0 0 0/.45),-20px 0 60px rgb(0 0 0/.35);animation:setin .32s cubic-bezier(.2,.8,.2,1);display:grid;align-content:start;gap:24px}
+.sethd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-22px;margin:-22px -24px 0;padding:22px 24px 14px;background:inherit;z-index:1}.sethd h2{font-size:20px}
+@keyframes setin{from{transform:translateX(100%)}}
 .setsec h3{margin:0 0 14px;letter-spacing:.01em;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:24px}.setsec .note{margin:14px 0 0;line-height:1.55}
 .setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}
 .setp .choice{grid-template-columns:minmax(0,1fr)}
-@media(max-width:560px){.setp{position:fixed;top:var(--sett,76px);left:16px;right:16px;width:auto;padding:22px 18px 20px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.setp{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}.sethd{margin:-22px -18px 0;padding:22px 18px 14px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
 
 .yr{display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:14px}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch;padding:0 16px;text-align:center}
@@ -246,7 +248,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <div class="hdr-r">
  <div class="yr"><button id="prev" class="ic ghost" aria-label="Previous year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong id="year"></strong><button id="next" class="ic ghost" aria-label="Next year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  <div class="setw"><button type="button" id="setb" class="ic ghost" aria-label="Settings" aria-expanded="false" aria-controls="setp" title="Settings"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
- <div id="setp" class="setp" role="dialog" aria-label="Settings" hidden>
+ <div id="setp" class="setp" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+ <div class="sethd"><h2>Settings</h2><button type="button" id="setx" class="ic ghost" aria-label="Close settings">✕</button></div>
 <div class="setsec" aria-labelledby="sdata">
  <h3 id="sdata">Your data</h3><div class="setbtns"><button id="save" class="ghost">Save the CSV</button><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
  <p class="note" id="filestat">The CSV has your days. A backup is one .zip with the CSV plus every screenshot and voice note. Import takes either.</p>
@@ -785,7 +788,7 @@ $('undo').addEventListener('click',()=>{if(!undoData)return;discard();const ks=n
 const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
 const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false)};
 // Settings menu: the gear opens it; a click outside, Escape or the gear again closes it.
-{const B=$('setb'),P=$('setp'),open=o=>{P.style.setProperty('--sett',B.getBoundingClientRect().bottom+12+'px');P.hidden=!o;B.setAttribute('aria-expanded',o)};
+{const B=$('setb'),P=$('setp'),open=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o);if(o)$('setx').focus()};$('setx').addEventListener('click',()=>{open(false);B.focus()});
  B.addEventListener('click',()=>open(P.hidden));
  document.addEventListener('pointerdown',ev=>{if(!P.hidden&&!P.contains(ev.target)&&!B.contains(ev.target)&&!ev.target.closest?.('dialog'))open(false)});
  P.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();open(false);B.focus()}})}
