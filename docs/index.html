@@ -211,7 +211,7 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .only-sheet{display:none}
 .backdrop{position:fixed;inset:0;z-index:19;background:rgb(0 0 0/.45);opacity:0;pointer-events:none;transition:opacity .32s}body.open .backdrop{opacity:1;pointer-events:auto}
 #dirty{margin:0;font-size:13px}#done.on,#stkd [type=submit]{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
-.cstat{display:flex;flex-wrap:wrap;gap:6px 20px;margin:-4px 0 12px;font-size:14px;color:var(--mut)}.cstat b{color:var(--ink);font-variant-numeric:tabular-nums}.cstat .pos{color:var(--p)}.cstat .neg{color:var(--l)}
+.cstat{display:flex;flex-wrap:wrap;gap:6px 20px;margin:-4px 0 12px;font-size:14px;color:var(--mut)}.crange{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;margin-inline-start:auto}.cstat b{color:var(--ink);font-variant-numeric:tabular-nums}.cstat .pos{color:var(--p)}.cstat .neg{color:var(--l)}
 .curve{position:relative;height:220px;border:1px solid var(--line);border-radius:14px;background:var(--cell);padding:14px 14px 26px 56px;touch-action:pan-y}
 .curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:-42px}
 .curve .yl,.curve .xl{position:absolute;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}.curve .yl{left:8px;width:42px;text-align:right;transform:translateY(-50%)}.curve .xl{bottom:6px;transform:translateX(-50%)}
@@ -359,7 +359,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <p class="note bad" id="stkerr" role="alert"></p>
  <div class="row end"><button type="button" id="stkc" class="ghost">Cancel</button><button type="submit">Save</button></div>
 </form></dialog>
-<section id="review"><div class="hd"><h2>Running total</h2></div>
+<section id="review"><div class="hd"><h2>Running total</h2><span class="crange" id="crange"></span></div>
  <p class="cstat" id="cstat"></p>
  <div class="curve" id="curve"></div>
  <div class="hd mt"><h2>By month</h2></div>
@@ -510,10 +510,11 @@ function review(ys){
  for(const[k,e]of tr){run=r2(run+ +e.amt);pts.push({k,v:run,d:+e.amt});if(run>peak){peak=run;pk=k}const fall=r2(peak-run);if(fall>dd){dd=fall;ddFrom=pk;ddTo=k}}
  curvePts=pts;
  const C=$('curve');
- if(pts.length<2){$('cstat').innerHTML='';C.innerHTML=`<div class="em">${pts.length?'Log one more profit or loss day to see the line.':'Your running total appears here once you log profit or loss days.'}</div>`}
+ if(pts.length<2){$('cstat').innerHTML='';$('crange').textContent='';C.innerHTML=`<div class="em">${pts.length?'Log one more profit or loss day to see the line.':'Your running total appears here once you log profit or loss days.'}</div>`}
  else{
   const best=pts.reduce((a,b)=>b.v>a.v?b:a),now=pts[pts.length-1].v,cls=v=>v<0?'neg':v>0?'pos':'';
-  $('cstat').innerHTML=`<span>Now <b class="${cls(now)}">${money(now)}</b></span><span>Peak <b class="${cls(best.v)}">${money(best.v)}</b> on ${dayLbl(best.k)}</span><span>Biggest drop <b class="${dd?'neg':''}">${dd?money(-dd):'none'}</b>${dd?` · ${dayLbl(ddFrom||pts[0].k)} → ${dayLbl(ddTo)}`:''}</span>`;
+  $('cstat').innerHTML=`<span>Now <b class="${cls(now)}">${money(now)}</b></span><span>Peak <b class="${cls(best.v)}">${money(best.v)}</b> on ${dayLbl(best.k)}</span><span>Biggest drop <b class="${dd?'neg':''}">${dd?money(-dd):'none'}</b>${dd?` · total fell from ${ddFrom?'its '+dayLbl(ddFrom)+' peak':'$0 at the start'} to ${dayLbl(ddTo)}`:''}</span>`;
+  $('crange').textContent=dayLbl(pts[0].k)+' – '+dayLbl(pts[pts.length-1].k)+', '+pts[0].k.slice(0,4);
   // x by date, from the day before the first trade (total 0) to the last trade
   const t0=parse(pts[0].k).getTime()-864e5,t1=parse(pts[pts.length-1].k).getTime(),W=1000,H=200;
   const all=[{t:t0,v:0},...pts.map(p=>({t:parse(p.k).getTime(),v:p.v}))];
