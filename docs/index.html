@@ -165,11 +165,11 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .pri{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 /* Read-only view of a filled day */
 #view{display:grid;gap:18px;padding:4px 0 20px}
-.vres{display:flex;align-items:center;gap:14px;padding:18px;border-radius:14px;background:var(--card)}
+.vres{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:18px;border-radius:14px;background:var(--card)}
 .vres small{display:block;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .vres b{display:block;font:700 30px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
 .vres b.pos{color:var(--p)}.vres b.neg{color:var(--l)}
-.vsts{margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.vst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
+.vres>div{flex:none}.vsts{flex:1 1 160px;min-width:0;margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.vst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
 .vsec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .vbal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
 .vbal div{padding:12px 14px;border-radius:12px;background:var(--card)}.vbal small{display:block;color:var(--mut);font-size:13px}.vbal strong{font-size:18px;font-variant-numeric:tabular-nums}
