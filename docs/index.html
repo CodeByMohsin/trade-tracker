@@ -513,7 +513,11 @@ function review(ys){
  if(pts.length<2){$('cstat').innerHTML='';$('crange').textContent='';C.innerHTML=`<div class="em">${pts.length?'Log one more profit or loss day to see the line.':'Your running total appears here once you log profit or loss days.'}</div>`}
  else{
   const best=pts.reduce((a,b)=>b.v>a.v?b:a),now=pts[pts.length-1].v,cls=v=>v<0?'neg':v>0?'pos':'';
-  $('cstat').innerHTML=`<span>Now <b class="${cls(now)}">${money(now)}</b></span><span>Peak <b class="${cls(best.v)}">${money(best.v)}</b> on ${dayLbl(best.k)}</span><span>Biggest drop <b class="${dd?'neg':''}">${dd?money(-dd):'none'}</b>${dd?` · total fell from ${ddFrom?'its '+dayLbl(ddFrom)+' peak':'$0 at the start'} to ${dayLbl(ddTo)}`:''}</span>`;
+  // Drawdown % of the account at the peak: first start balance + trading up to the peak - money moved out by then.
+  // shortcut: trading days before the first start balance count as part of it; fine while the start is logged on day one.
+  const fs=ys.map(([k])=>k).sort().find(k=>num(data[k].start)),pkV=ddFrom?pts.find(p=>p.k===ddFrom).v:0,
+   acct=fs?+data[fs].start+pkV-ys.reduce((s,[k,e])=>s+(num(e.adj)&&k<=(ddFrom||fs)?+e.adj:0),0):0,ddp=dd&&acct>0?dd/acct*100:null;
+  $('cstat').innerHTML=`<span>Now <b class="${cls(now)}">${money(now)}</b></span><span>Peak <b class="${cls(best.v)}">${money(best.v)}</b> on ${dayLbl(best.k)}</span><span>Biggest drop <b class="${dd?'neg':''}">${dd?money(-dd):'none'}</b>${ddp!=null?` <b class="neg">(-${ddp.toFixed(1)}%)</b>`:''}${dd?` · total fell from ${ddFrom?'its '+dayLbl(ddFrom)+' peak':'$0 at the start'} to ${dayLbl(ddTo)}`:''}</span>`;
   $('crange').textContent=dayLbl(pts[0].k)+' – '+dayLbl(pts[pts.length-1].k)+', '+pts[0].k.slice(0,4);
   // x by date, from the day before the first trade (total 0) to the last trade
   const t0=parse(pts[0].k).getTime()-864e5,t1=parse(pts[pts.length-1].k).getTime(),W=1000,H=200;
