@@ -213,7 +213,7 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 #dirty{margin:0;font-size:13px}#done.on,#stkd [type=submit]{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
 .cstat{display:flex;flex-wrap:wrap;gap:6px 20px;margin:-4px 0 12px;font-size:14px;color:var(--mut)}.crange{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;margin-inline-start:auto}.cstat b{color:var(--ink);font-variant-numeric:tabular-nums}.cstat .pos{color:var(--p)}.cstat .neg{color:var(--l)}
 .curve{position:relative;height:220px;border:1px solid var(--line);border-radius:14px;background:var(--cell);padding:14px 14px 26px 56px;touch-action:pan-y}
-.curve.sm{height:150px}.csub{margin:18px 0 8px;font-size:14px;font-weight:600}.csub span{margin-inline-start:6px;font-weight:400;color:var(--mut)}.curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:-42px}
+.curve.sm{height:150px}.avg{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--cell)}.ar{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;align-items:center;gap:12px;font-size:13px;color:var(--mut)}.ar i{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden}.ar b{display:block;height:100%;border-radius:6px}.ar b.w{background:var(--p)}.ar b.l{background:var(--l)}.ar strong{font-variant-numeric:tabular-nums;text-align:right}.ar strong.pos{color:var(--p)}.ar strong.neg{color:var(--l)}.ar em{font-style:normal;min-width:44px;text-align:right}.avg p{margin:2px 0 0;font-size:13px;color:var(--mut)}.avg p b{color:var(--ink)}.csub{margin:18px 0 8px;font-size:14px;font-weight:600}.csub span{margin-inline-start:6px;font-weight:400;color:var(--mut)}.curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:-42px}
 .curve .yl,.curve .xl{position:absolute;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}.curve .yl{left:8px;width:42px;text-align:right;transform:translateY(-50%)}.curve .xl{bottom:6px;transform:translateX(-50%);white-space:nowrap}.curve .xl.xs{transform:none}.curve .xl.xe{transform:translateX(-100%)}
 .curve .tip{position:absolute;top:6px;transform:translateX(-50%);padding:5px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgb(0 0 0/.35)}.curve .tip b{font-variant-numeric:tabular-nums}.curve .tip::after{content:"";position:absolute;top:100%;left:var(--ax,50%);width:8px;height:8px;background:var(--bg);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translate(-50%,-50%) rotate(45deg)}
 .hd.mt{margin-top:24px}.mtw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
@@ -363,7 +363,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <p class="cstat" id="cstat"></p>
  <div class="curve" id="curve"></div>
  <div id="xch"><h3 class="csub">Drawdown <span>how far below your last peak</span></h3><div class="curve sm" id="ddc"></div>
- <h3 class="csub">Daily P&amp;L</h3><div class="curve sm" id="dpl"></div></div>
+ <h3 class="csub">Daily P&amp;L</h3><div class="curve sm" id="dpl"></div>
+ <h3 class="csub">Average win vs loss</h3><div class="avg" id="avgwl"></div></div>
  <div class="hd mt"><h2>By month</h2></div>
  <div class="mtw"><table class="mt" id="mtab"></table></div>
 </section>
@@ -549,6 +550,10 @@ ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l
   if(ulo<0){const a=-ulo*.04,b=ulo*1.08,Yd=v=>(a-v)/(a-b)*H;D._map.y=p=>Yd(p.u);let dd2=`M0 ${Yd(0)}`;for(const p of pts)dd2+=` L${X(parse(p.k).getTime()).toFixed(1)} ${Yd(p.u).toFixed(1)}`;
    D.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Drawdown, deepest ${money(ulo)}"><line x1="0" x2="${W}" y1="${Yd(0)}" y2="${Yd(0)}" stroke="var(--line)" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Yd(ulo)}" y2="${Yd(ulo)}" stroke="var(--line)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/><path d="${dd2} V${Yd(0)} Z" fill="var(--l)" opacity=".2"/><path d="${dd2}" fill="none" stroke="var(--l)" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${cx}</svg>${yl('ddc',[0,ulo],Yd)}${xl}${tipD}`}
   else D.innerHTML='<div class="em">No drawdown: every trading day set a new high.</div>';
+  // Average win vs loss: bars scaled to the larger of the two, plus the payoff ratio.
+  {const w=pts.filter(p=>p.d>0),l=pts.filter(p=>p.d<0),aw=w.length?w.reduce((a,p)=>a+p.d,0)/w.length:0,al=l.length?-l.reduce((a,p)=>a+p.d,0)/l.length:0,mx=Math.max(aw,al)||1,
+    n=c=>c+' day'+(c===1?'':'s'),row=(t,v,c,k,cl)=>`<div class="ar"><span>${t}</span><i><b class="${k}" style="width:${(v/mx*100).toFixed(1)}%"></b></i><strong class="${cl}">${c?money(k==='w'?v:-v):'—'}</strong><em>${n(c)}</em></div>`;
+   $('avgwl').innerHTML=row('Avg win',aw,w.length,'w','pos')+row('Avg loss',al,l.length,'l','neg')+`<p>${aw&&al?(aw>=al?`Your average win is <b>${(aw/al).toFixed(2)}×</b> your average loss.`:`Your average loss is <b>${(al/aw).toFixed(2)}×</b> your average win.`):'Log both a win and a loss to compare them.'}</p>`}
   // Daily P&L: one bar per trading day.
   const B=$('dpl');const blo=Math.min(0,...pts.map(p=>p.d)),bhi=Math.max(0,...pts.map(p=>p.d)),bp=(bhi-blo)*.08||1,Yb=v=>(bhi+bp-v)/(bhi-blo+2*bp)*H,
    bw=Math.max(3,Math.min(36,W/Math.max(1,(t1-t0)/864e5)*.7)),bt=[bhi>0?bhi:null,0,blo<0?blo:null].filter(v=>v!=null),Xb=t=>Math.min(Math.max(X(t),bw/2),W-bw/2);B._map={...C._map,X:Xb,y:p=>Math.min(Yb(0),Yb(p.d))};
