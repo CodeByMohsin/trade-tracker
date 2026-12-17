@@ -67,3 +67,6 @@ create policy "own media replace" on storage.objects for update to authenticated
 drop policy if exists "own media delete" on storage.objects;
 create policy "own media delete" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Market mood that day, 1 (awful) to 10 (great). null = not rated.
+alter table public.trades add column if not exists mood smallint check (mood between 1 and 10);
