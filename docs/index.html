@@ -61,9 +61,12 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .hk{display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.hk i{display:inline-block;--c:10px}.hk .rkw{margin-inline:2px}
 @media(max-width:600px){.hk{justify-content:center}}
 .rk,.rkw{min-height:0;min-width:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;transition:opacity .12s,background .12s}.rk{padding:2px;border-radius:4px;display:inline-grid}.rk:hover i{box-shadow:inset 0 0 0 1px var(--mut)}.rk[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--ink)}.rkw{padding:3px 5px;border-radius:6px}.rkw:hover{color:var(--ink)}.rkw[aria-pressed=true]{color:var(--ink)}.hk.on .rk[aria-pressed=false]{opacity:.35}
-.p1{background:var(--g1)!important}.p2{background:var(--g2)!important}.p3{background:var(--g3)!important}.p4{background:var(--g4)!important}
-.l1{background:var(--r1)!important}.l2{background:var(--r2)!important}.l3{background:var(--r3)!important}.l4{background:var(--r4)!important}
-.hn{background:var(--n)!important}
+.p1{background:var(--g1)!important;--gc:var(--g1)}.p2{background:var(--g2)!important;--gc:var(--g2)}.p3{background:var(--g3)!important;--gc:var(--g3)}.p4{background:var(--g4)!important;--gc:var(--g4)}
+.l1{background:var(--r1)!important;--gc:var(--r1)}.l2{background:var(--r2)!important;--gc:var(--r2)}.l3{background:var(--r3)!important;--gc:var(--r3)}.l4{background:var(--r4)!important;--gc:var(--r4)}
+.hn{background:var(--n)!important;--gc:var(--n)}
+/* With a filter on, the days that match light up in their own colour. */
+.h,.d,.rk i{transition:filter .25s,opacity .2s}
+body.filt .h:not(.off),body.filt .d:not(.off),.rk[aria-pressed=true] i{filter:brightness(1.1) saturate(1.2) drop-shadow(0 0 3px var(--gc,transparent)) drop-shadow(0 0 10px var(--gc,transparent))}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start;margin-bottom:28px}
 .wrap section{margin:0}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -108,7 +111,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .d.off,.h.off{opacity:.2}
 @media(max-width:560px){.mnav{margin-inline-start:auto}#mlabel{flex:1 0 auto;margin-inline-end:0;white-space:nowrap;font-size:clamp(17px,5.4vw,22px)}#stf{order:1;flex-basis:100%;min-width:0}#stfbox{max-width:none}#stfm{transform-origin:top left}}
 .d.we{opacity:.6}.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
-.d.p{background:var(--p);color:#fff}.d.l{background:var(--l);color:#fff}.d.n{background:var(--n);color:#fff}
+.d.p{background:var(--p);color:#fff;--gc:var(--p)}.d.l{background:var(--l);color:#fff;--gc:var(--l)}.d.n{background:var(--n);color:#fff;--gc:var(--n)}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
 /* The day panel slides in from the right on a computer and up from the bottom on a phone. */
 aside{--ap:24px;position:fixed;top:0;right:0;bottom:0;z-index:20;width:min(460px,100vw);display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:0 var(--ap);background:var(--mist);border-left:1px solid var(--line);box-shadow:-20px 0 60px rgb(0 0 0/.35);transform:translateX(104%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
@@ -385,7 +388,7 @@ const cash=v=>'$'+fmt(+v);
 const prevClose=k=>Object.keys(data).filter(x=>x<k&&num(data[x].end)).sort().pop();
 const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'k':String(Math.round(a)))};
 
-function render(){
+function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
  syncStk();
  $('year').textContent=year;
  const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));MX=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
