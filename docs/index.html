@@ -148,7 +148,7 @@ body.filt .h:not(.off),body.filt .d:not(.off),.rk[aria-pressed=true] i{filter:br
 #stfm li:first-child .ck{border:0;padding:0;background:none;visibility:hidden}#stfm li:first-child[aria-selected=true] .ck{visibility:visible;color:var(--ink)}
 .d.off,.h.off{opacity:.2}
 @media(max-width:560px){.mnav{margin-inline-start:auto}#mlabel{flex:1 0 auto;margin-inline-end:0;white-space:nowrap;font-size:clamp(17px,5.4vw,22px)}#stf{order:1;flex-basis:100%;min-width:0}#stfbox{max-width:none}#stfm{transform-origin:top left}}
-.d.we{opacity:.6}.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
+.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
 .d.p{background:var(--p);color:#fff;--gc:var(--p)}.d.l{background:var(--l);color:#fff;--gc:var(--l)}.d.n{background:var(--n);color:#fff;--gc:var(--n)}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
 /* The day panel slides in from the right on a computer and up from the bottom on a phone. */
@@ -444,8 +444,8 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
  $('mlabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
  let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
  for(let d=1;d<=days;d++){
-  const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],wd=new Date(year,vm,d).getDay(),has=e&&e.amt!==''&&e.amt!=null;
-  c+=`<button class="d${e?.r?' '+e.r:''}${wd%6===0?' we':''}${hit(e)?'':' off'}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small${has&&Math.abs(+e.amt)>=1000?' class="lg"':''}>${has?(+e.amt>0?'+':+e.amt<0?'-':'')+Math.abs(+e.amt).toFixed(2):''}</small></button>`;
+  const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],has=e&&e.amt!==''&&e.amt!=null;
+  c+=`<button class="d${e?.r?' '+e.r:''}${hit(e)?'':' off'}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}"><b>${d}</b>${e?.st?`<i aria-hidden="true">${stCell(stL(e.st))}</i>`:''}<small${has&&Math.abs(+e.amt)>=1000?' class="lg"':''}>${has?(+e.amt>0?'+':+e.amt<0?'-':'')+Math.abs(+e.amt).toFixed(2):''}</small></button>`;
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
