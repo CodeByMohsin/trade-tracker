@@ -30,6 +30,8 @@ alter table public.trades add constraint trades_sticker_check check (char_length
 alter table public.trades add column if not exists trades jsonb not null default '[]'::jsonb;
 alter table public.trades add column if not exists commission_per_order numeric check (commission_per_order >= 0);
 alter table public.trades add column if not exists commissions numeric check (commissions >= 0);
+-- Did you follow your trading plan that day? null = not marked.
+alter table public.trades add column if not exists followed_plan boolean;
 
 -- Longer notes (the day notepad allows 2,000 characters).
 alter table public.trades drop constraint if exists trades_note_check;
