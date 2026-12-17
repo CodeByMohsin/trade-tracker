@@ -68,7 +68,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 @media(max-width:560px){.setp{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}.sethd{margin:-22px -18px 0;padding:22px 18px 14px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
 
-.yr{display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:14px}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch;padding:0 16px;text-align:center}
+.yr{display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3)}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch;padding:0 16px;text-align:center}
 .yr button.ic{display:grid;place-items:center;width:40px;height:40px;min-height:0;border:0;border-radius:10px;color:var(--mut);transition:background .15s,color .15s}.yr button.ic:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 button{font:inherit;color:inherit;background:var(--cell);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparent}
