@@ -51,7 +51,7 @@ main::before{z-index:-1;background:
 .throw input[type=range]{flex:1;accent-color:var(--acc)}
 .seg{display:flex;flex:1;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}.seg button{flex:1;min-height:32px;padding:0 6px;border:0;border-radius:7px;background:none;color:var(--mut);font:600 13px Inter,sans-serif;cursor:pointer}.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
 @media(max-width:420px){.pats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+html,body{overscroll-behavior-y:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(26px,5vw,44px)}h2{font-size:18px}
 main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
