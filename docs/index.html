@@ -23,11 +23,11 @@ section{margin-bottom:28px}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
 .hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
 #setb{width:44px;height:44px;min-height:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;color:var(--mut)}#setb:hover,#setb[aria-expanded=true]{color:var(--ink);border-color:var(--mut)}#setb svg{transition:transform .3s}#setb[aria-expanded=true] svg{transform:rotate(60deg)}
-.setp{position:absolute;z-index:40;top:calc(100% + 8px);right:0;width:min(460px,calc(100vw - 32px));max-height:min(78vh,720px);overflow:auto;padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 20px 50px rgb(0 0 0/.5);transform-origin:top right;animation:ddin .16s ease-out;display:grid;gap:18px}
-.setsec h3{margin:0 0 10px;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:16px}
-.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.setbtns button{padding:0 8px}
+.setp{position:absolute;z-index:40;top:calc(100% + 14px);right:0;width:min(480px,calc(100vw - 32px));max-height:min(78vh,720px);overflow:auto;padding:26px 24px 24px;border-radius:18px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,var(--bg));box-shadow:0 24px 60px rgb(0 0 0/.55);transform-origin:top right;animation:ddin .16s ease-out;display:grid;gap:24px}
+.setsec h3{margin:0 0 14px;letter-spacing:.01em;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:24px}.setsec .note{margin:14px 0 0;line-height:1.55}
+.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}
 .setp .choice{grid-template-columns:minmax(0,1fr)}
-@media(max-width:560px){.setp{position:fixed;top:72px;left:16px;right:16px;width:auto}}
+@media(max-width:560px){.setp{position:fixed;top:var(--sett,76px);left:16px;right:16px;width:auto;padding:22px 18px 20px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
 
 .yr{display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:14px}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch;padding:0 16px;text-align:center}
@@ -37,6 +37,8 @@ button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparen
 button:hover{border-color:var(--mut)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pos{color:var(--p)}.neg{color:var(--l)}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);transition:background-color .4s;margin-top:-12px;padding-top:12px}.top header{padding-bottom:12px;margin-bottom:8px}.top.stuck{box-shadow:0 10px 24px -14px rgb(0 0 0/.6)}
+@media(max-width:600px){.yr strong{padding:0 8px}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
 .stats div{padding:14px 12px 12px;background:var(--bg)}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -189,7 +191,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 .wide{grid-column:1/-1}
 @media(max-width:600px){.choice{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){textarea{font-size:16px}}
-#syncbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#syncbox h3{flex-basis:100%}
+#syncbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#syncbox h3{flex-basis:100%;margin-bottom:0}
 #syncbox form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #syncbox input{font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(260px,100%)}
 .note{color:var(--mut);font-size:14px;margin:0}
@@ -205,6 +207,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 @media(prefers-reduced-motion:reduce){aside,body.open aside,.backdrop{transition:none}}
 </style></head><body>
 <main>
+<div id="topsent" aria-hidden="true"></div>
+<div class="top" id="top">
 <header>
  <h1>Trading journal</h1>
 <div class="hdr-r">
@@ -236,6 +240,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  </div></div>
 </div>
 </header>
+</div>
 <section class="stats" id="stats" aria-label="Year summary"></section>
 <section aria-label="Year at a glance">
  <div class="hd"><h2>Year at a glance</h2></div>
@@ -677,6 +682,7 @@ $('stkf').addEventListener('submit',ev=>{ev.preventDefault();
  retag(m);stk=keep.map(({e,n})=>({e,n}));saveStk();
  for(const v of[...stf]){if(v in m){stf.delete(v);if(m[v])stf.add(m[v])}else if(!stk.some(x=>x.e===v))stf.delete(v)}stfLabel();
  $('stkd').close();render()});
+new IntersectionObserver(([x])=>$('top').classList.toggle('stuck',!x.isIntersecting)).observe($('topsent'));
 $('hk').addEventListener('click',ev=>{const b=ev.target.closest('.rk,.rkw');if(!b)return;const vs=b.dataset.v?[b.dataset.v]:b.dataset.g.split(' '),on=!vs.every(v=>rf.has(v));vs.forEach(v=>on?rf.add(v):rf.delete(v));
  $('hk').querySelectorAll('.rk').forEach(x=>x.setAttribute('aria-pressed',rf.has(x.dataset.v)));$('hk').querySelectorAll('.rkw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g.split(' ').every(v=>rf.has(v))));$('hk').classList.toggle('on',rf.size>0);render()});
 $('today').addEventListener('click',()=>{close();const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
@@ -736,7 +742,7 @@ $('undo').addEventListener('click',()=>{if(!undoData)return;discard();const ks=n
 const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
 const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false)};
 // Settings menu: the gear opens it; a click outside, Escape or the gear again closes it.
-{const B=$('setb'),P=$('setp'),open=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o)};
+{const B=$('setb'),P=$('setp'),open=o=>{P.style.setProperty('--sett',B.getBoundingClientRect().bottom+12+'px');P.hidden=!o;B.setAttribute('aria-expanded',o)};
  B.addEventListener('click',()=>open(P.hidden));
  document.addEventListener('pointerdown',ev=>{if(!P.hidden&&!P.contains(ev.target)&&!B.contains(ev.target)&&!ev.target.closest?.('dialog'))open(false)});
  P.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();open(false);B.focus()}})}
