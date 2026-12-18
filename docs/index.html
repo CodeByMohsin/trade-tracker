@@ -65,7 +65,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 .sethd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-22px;margin:-22px -24px 0;padding:22px 24px 14px;background:inherit;z-index:1}.sethd h2{font-size:20px}
 @keyframes setin{from{transform:translateX(100%)}}
 .setsec h3{margin:0 0 14px;letter-spacing:.01em;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:24px}.setsec .note{margin:14px 0 0;line-height:1.55}
-#status:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:auto}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
+#status:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:auto}#gbtn:empty{display:none}#gsign[hidden]{display:none}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
 .setp .choice{grid-template-columns:minmax(0,1fr)}
 @media(max-width:560px){.setp{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}.sethd{margin:-22px -18px 0;padding:22px 18px 14px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
@@ -280,7 +280,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div class="throw"><span>Glows</span><div class="seg" id="glows" role="group" aria-label="Corner glows"><button type="button" data-g="move" aria-pressed="false">Moving</button><button type="button" data-g="drift" aria-pressed="false">Drifting</button><button type="button" data-g="still" aria-pressed="false">Still</button><button type="button" data-g="off" aria-pressed="false">Off</button></div></div></div>
 <div class="setsec" id="syncbox">
  <p class="note" id="status"></p>
- <div id="auth" class="setbtns" hidden><button type="button" id="gsign" class="ghost"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5Z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 5.9-2.2L12 13.6c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H1v2.3A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M4 10.7a5.4 5.4 0 0 1 0-3.4V5H1a9 9 0 0 0 0 8l3-2.3Z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3L15 2.4A9 9 0 0 0 1 5l3 2.3c.7-2.1 2.7-3.7 5-3.7Z"/></svg>Sign in with Google</button></div>
+ <div id="auth" class="setbtns" hidden><div id="gbtn"></div><button type="button" id="gsign" class="ghost"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5Z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 5.9-2.2L12 13.6c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H1v2.3A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M4 10.7a5.4 5.4 0 0 1 0-3.4V5H1a9 9 0 0 0 0 8l3-2.3Z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3L15 2.4A9 9 0 0 0 1 5l3 2.3c.7-2.1 2.7-3.7 5-3.7Z"/></svg>Sign in with Google</button></div>
  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
  <form id="sbcfg" hidden><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" aria-label="Supabase project URL" required><input type="text" id="sbkey" placeholder="anon public key" aria-label="Supabase anon public key" autocomplete="off" spellcheck="false" required><button>Connect</button><p class="note bad" id="sberr" role="alert"></p></form>
  <button type="button" id="sbforget" class="link" hidden>Disconnect this browser from Supabase</button>
@@ -379,7 +379,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 let MX=0;
 // The Supabase project URL and public anon key are pasted once in Settings → Sync and kept in this browser, so no key lives in the repo.
 // The GitHub Pages deploy fills these in from repo secrets; anywhere else they stay as placeholders and the details pasted in Settings → Sync are used.
-const SBB={url:'__SUPABASE_URL__',key:'__SUPABASE_ANON_KEY__'},BUILT=!SBB.url.startsWith('__')&&!SBB.key.startsWith('__');
+const SBB={url:'__SUPABASE_URL__',key:'__SUPABASE_ANON_KEY__',gid:'__GOOGLE_CLIENT_ID__'},BUILT=!SBB.url.startsWith('__')&&!SBB.key.startsWith('__');
 const SBC=BUILT?SBB:(()=>{try{return JSON.parse(localStorage.getItem('tt1sb'))||{}}catch{return{}}})(),SUPABASE_URL=SBC.url||'',SUPABASE_ANON_KEY=SBC.key||'';
 {
 const $=i=>document.getElementById(i);
@@ -1137,6 +1137,18 @@ async function supabaseStore(){
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
   if(error)say('Could not start Google sign-in: '+error.message);
  });
+ // Google's own button signs in on this page, so Google names this site instead of the supabase.co address.
+ // If it can't load, the button above still signs in through Supabase's redirect.
+ if(!SBB.gid.startsWith('__'))(async()=>{
+  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=no;document.head.append(s)});
+  const raw=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const hashed=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  google.accounts.id.initialize({client_id:SBB.gid,nonce:hashed,use_fedcm_for_prompt:true,callback:async r=>{
+   const{error}=await sb.auth.signInWithIdToken({provider:'google',token:r.credential,nonce:raw});
+   if(error)say('Could not sign in with Google: '+error.message)}});
+  google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',shape:'pill',size:'large',text:'signin_with',locale:'en'});
+  $('gsign').hidden=true;
+ })().catch(()=>{});
  $('out').addEventListener('click',()=>sb.auth.signOut());
 }
 

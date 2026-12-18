@@ -28,6 +28,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
         run: |
           python3 - <<'EOF'
           import base64, json, os, re, sys
@@ -56,6 +57,12 @@ jobs:
           if '__SUPABASE_URL__' not in s or '__SUPABASE_ANON_KEY__' not in s:
               sys.exit('::error::Placeholders not found in docs/index.html')
           s = s.replace('__SUPABASE_URL__', url, 1).replace('__SUPABASE_ANON_KEY__', key, 1)
+          # Optional: the public Google OAuth client ID, for Google's own sign-in button.
+          gid = os.environ.get('GOOGLE_CLIENT_ID', '').strip()
+          if gid:
+              if not re.fullmatch(r'[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com', gid):
+                  sys.exit('::error::GOOGLE_CLIENT_ID must look like 1234-abc.apps.googleusercontent.com')
+              s = s.replace('__GOOGLE_CLIENT_ID__', gid, 1)
           open(p, 'w').write(s)
           print('Supabase details filled in.')
           EOF
