@@ -1064,7 +1064,8 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)re
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
   if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
   const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay(msg)
- }catch(e){fsay(e?.code==='declined'?'Backup cancelled.':h?`Could not write ${h.name} (is it open in another app?).`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
+ }catch(e){if(e?.code!=='declined'&&h){bh=null;idb('readwrite',s=>s.delete('bak')).catch(()=>{})}// forget a file that can no longer be written, so the next click asks again
+  fsay(e?.code==='declined'?'Backup cancelled.':h?`Couldn't save to ${h.name} (it may have been moved, deleted or open in another app). Click Save backup again to choose where to save it.`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
  const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
  if(!csvName)return fsay('That .zip has no CSV in it. Choose a backup saved from this page.');
