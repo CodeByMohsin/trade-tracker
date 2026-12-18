@@ -261,8 +261,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div id="setp" class="setp" role="dialog" aria-modal="true" aria-label="Settings" hidden>
  <div class="sethd"><h2>Settings</h2><button type="button" id="setx" class="ic ghost" aria-label="Close settings">✕</button></div>
 <div class="setsec" aria-labelledby="sdata">
- <h3 id="sdata">Your data</h3><div class="setbtns"><button id="save" class="ghost">Save the CSV</button><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
- <p class="note" id="filestat">The CSV has your days. A backup is one .zip with the CSV plus every screenshot and voice note. Import takes either.</p>
+ <h3 id="sdata">Your data</h3><div class="setbtns"><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <p class="note" id="filestat" aria-live="polite"></p>
  <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
  <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
@@ -279,12 +279,6 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <div class="setsec" aria-labelledby="stheme"><h3 id="stheme">Theme</h3><div class="pats" id="pats" role="group" aria-label="Background pattern"><button type="button" class="pat" data-pat="chart" aria-pressed="false"><i aria-hidden="true"></i>Chart paper</button><button type="button" class="pat" data-pat="dots" aria-pressed="false"><i aria-hidden="true"></i>Dots</button><button type="button" class="pat" data-pat="grid" aria-pressed="false"><i aria-hidden="true"></i>Grid</button><button type="button" class="pat" data-pat="diag" aria-pressed="false"><i aria-hidden="true"></i>Diagonal</button><button type="button" class="pat" data-pat="candles" aria-pressed="false"><i aria-hidden="true"></i>Candles</button><button type="button" class="pat" data-pat="hex" aria-pressed="false"><i aria-hidden="true"></i>Hexagons</button><button type="button" class="pat" data-pat="waves" aria-pressed="false"><i aria-hidden="true"></i>Waves</button><button type="button" class="pat" data-pat="plus" aria-pressed="false"><i aria-hidden="true"></i>Plus signs</button><button type="button" class="pat" data-pat="line" aria-pressed="false"><i aria-hidden="true"></i>Line chart</button><button type="button" class="pat" data-pat="bars" aria-pressed="false"><i aria-hidden="true"></i>Volume bars</button><button type="button" class="pat" data-pat="spark" aria-pressed="false"><i aria-hidden="true"></i>Sparkles</button><button type="button" class="pat" data-pat="circuit" aria-pressed="false"><i aria-hidden="true"></i>Circuit</button><button type="button" class="pat" data-pat="iso" aria-pressed="false"><i aria-hidden="true"></i>Triangles</button><button type="button" class="pat" data-pat="glow" aria-pressed="false"><i aria-hidden="true"></i>Glow only</button></div>
  <label class="throw"><span>Strength</span><input type="range" id="pstr" min="1" max="5" step="1" value="3" aria-label="Pattern strength"></label>
  <div class="throw"><span>Glows</span><div class="seg" id="glows" role="group" aria-label="Corner glows"><button type="button" data-g="move" aria-pressed="false">Moving</button><button type="button" data-g="drift" aria-pressed="false">Drifting</button><button type="button" data-g="still" aria-pressed="false">Still</button><button type="button" data-g="off" aria-pressed="false">Off</button></div></div></div>
-<div class="setsec" id="watchsec" aria-labelledby="swatch" hidden>
- <h3 id="swatch">Recordings folder</h3>
- <p class="note">Pick the folder your Mac saves screen recordings and screenshots to. New ones are added to the day you have open.</p>
- <div class="setbtns"><button type="button" id="watch" class="ghost">Watch a folder</button></div>
- <p class="note" id="watchst" hidden><span id="watchtx"></span> <button type="button" id="watchgo" class="lnk" hidden>Reconnect</button> <button type="button" id="watchoff" class="lnk">Stop watching</button></p>
-</div>
 <div class="setsec" id="syncbox" aria-labelledby="ssync">
  <h3 id="ssync">Sync</h3>
  <p class="note" id="status">Saving to your account…</p>
@@ -888,14 +882,14 @@ $('imp').addEventListener('click',()=>openImp($('impbox').hidden));
 $('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('pastebox','imppaste',o);if(o)$('imptext').focus()});
 $('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
 $('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openImp(false)});
-// Where the browser can, the imported CSV becomes the linked file, so Save the CSV and auto-save update it in place.
+// Where the browser can, the imported CSV becomes the linked file, so auto-save updates it in place.
 async function importFile(f,h){const z=new Uint8Array(await f.slice(0,4).arrayBuffer());
  if(z[0]===0x50&&z[1]===0x4b){if(await importZip(f))openImp(false);return}
  if(!importCSV(await f.text()))return;openImp(false);if(!h)return;
  const msg=$('filestat').textContent;fh=h;lastCSV=null;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});
  const ok=await h.requestPermission({mode:'readwrite'}).catch(()=>'')==='granted';showLink(!ok);
  let wrote=false;if(ok)try{const c=toCSV(),w=await h.createWritable();await w.write(c);await w.close();lastCSV=c;wrote=true}catch{}
- fsay(msg.replace(/\.$/,'')+(ok?`. ${h.name} is now linked${wrote?' and updated with all your days':''}; Save the CSV keeps updating it.`:`. ${h.name} is linked: click "Reconnect" to let this page update it.`))}
+ fsay(msg.replace(/\.$/,'')+(ok?`. ${h.name} is now linked${wrote?' and updated with all your days':''}; it updates after every change.`:`. ${h.name} is linked: click "Reconnect" to let this page update it.`))}
 $('impfile').addEventListener('click',async()=>{
  if(!canLink||!('showOpenFilePicker' in window))return $('csvfile').click();
  let h;try{[h]=await showOpenFilePicker({types:[{description:'CSV or backup',accept:{'text/csv':['.csv'],'application/zip':['.zip']}}]})}catch{return}
@@ -997,28 +991,6 @@ $('shotfile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.ta
  sh.addEventListener('drop',ev=>{n=0;sh.classList.remove('drop');if(!has(ev)||!document.body.classList.contains('open'))return;ev.preventDefault();msay('');addFiles([...ev.dataTransfer.files])});
  // a file dropped outside the panel must not open in the tab and leave the page
  addEventListener('dragover',ev=>{if(has(ev))ev.preventDefault()});addEventListener('drop',ev=>{if(has(ev)&&!sh.contains(ev.target))ev.preventDefault()})}
-// Watched folder (Chrome/Edge): new recordings and screenshots saved into it are added to the open day.
-// Files already there when you pick it are skipped; a file is taken once its size stops changing.
-let wdir=null,wT=null;const wpend=new Map(),wseen=new Map(Object.entries((()=>{try{return JSON.parse(localStorage.getItem('tt1seen'))||{}}catch{return{}}})()));
-const wsave=()=>{const e=[...wseen].slice(-3000);try{localStorage.setItem('tt1seen',JSON.stringify(Object.fromEntries(e)))}catch{}};
-function wshow(state){const on=!!wdir;$('watchst').hidden=!on;$('watch').textContent=on?'Change folder':'Watch a folder';if(!on)return;
- $('watchgo').hidden=state!=='paused';$('watchtx').textContent=state==='paused'?`Paused: allow “${wdir.name}” again to keep watching.`:`Watching “${wdir.name}”: new recordings and screenshots saved there are added to the open day.`}
-async function wscan(prime){if(!wdir)return;if(await wdir.queryPermission({mode:'read'}).catch(()=>'')!=='granted')return wshow('paused');
- const open=document.body.classList.contains('open');let ch=false;
- try{for await(const[n,h]of wdir.entries()){if(h.kind!=='file'||n.startsWith('.')||!kindOf({name:n,type:''}))continue;
-  const f=await h.getFile(),sig=f.size+':'+f.lastModified;if(wseen.get(n)===sig)continue;
-  if(prime){wseen.set(n,sig);ch=true;continue}
-  if(!open||!f.size)continue;
-  if(wpend.get(n)!==sig){wpend.set(n,sig);continue}
-  wpend.delete(n);wseen.set(n,sig);ch=true;if(await addFiles([f],`“${wdir.name}”`)===0)continue}}
- catch{wshow('paused')}if(ch)wsave()}
-function wstart(){clearInterval(wT);wT=setInterval(()=>wscan(false),2500);wshow('on')}
-if('showDirectoryPicker' in window){$('watchsec').hidden=false;
- idb('readonly',s=>s.get('dir')).then(async h=>{if(!h)return;wdir=h;if(await h.queryPermission({mode:'read'}).catch(()=>'')==='granted')wstart();else wshow('paused')}).catch(()=>{})}
-$('watch').addEventListener('click',async()=>{let h;try{h=await showDirectoryPicker({id:'tt-media',mode:'read'})}catch{return}
- wdir=h;idb('readwrite',s=>s.put(h,'dir')).catch(()=>{});await wscan(true);wstart();msay(`Watching “${h.name}”. Save a QuickTime recording or a screenshot there and it appears here.`)});
-$('watchgo').addEventListener('click',async()=>{if(wdir&&await wdir.requestPermission({mode:'read'}).catch(()=>'')==='granted')wstart()});
-$('watchoff').addEventListener('click',()=>{clearInterval(wT);wdir=null;idb('readwrite',s=>s.delete('dir')).catch(()=>{});wshow();msay('Stopped watching the folder.')});
 // Paste a screenshot (Cmd+Shift+Ctrl+4, then Cmd+V) straight into the note.
 $('note').addEventListener('paste',ev=>{const fs=[...ev.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(fs.length){ev.preventDefault();fs.forEach(f=>addBlob('i',f))}});
 function writeFile(){
@@ -1090,30 +1062,6 @@ async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}cat
   const e=data[m.day]||(data[m.day]={r:'',amt:'',note:'',start:'',end:''});if(!(e.media||[]).some(x=>x.id===m.id)){e.media=[...(e.media||[]),{id:m.id,kind:m.kind,at:+m.at||0}];persist(m.day)}n++}
  if(n){upMedia();render();fsay($('filestat').textContent.replace(/\.$/,'')+`, with ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}.`)}
  return true}
-// Save the CSV: the save dialog where the browser has one (pick any folder), otherwise a normal download.
-$('save').addEventListener('click',async()=>{
- const csv=toCSV(),name='trades.csv',b=$('save');
- // Already linked: update that file in place, only if something changed.
- if(canLink&&fh){if(b.disabled)return;const t=b.textContent;b.disabled=true;b.classList.add('busy');b.textContent='Saving…';b.setAttribute('aria-busy','true');const t0=Date.now();
-  try{if(await fh.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await fh.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted'){showLink(true);fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`)}
-   else if(csv===lastCSV){showLink(false);fsay(`No new changes: ${fh.name} is up to date.`)}
-   else{clearTimeout(ft);const w=await fh.createWritable();await w.write(csv);await w.close();lastCSV=csv;showLink(false);fsay(`${fh.name} updated at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}. Auto-saves every 10 seconds.`)}
-  }catch{fsay(`Could not write ${fh.name} (is it open in another app?). Try again in a moment.`)}
-  finally{await new Promise(r=>setTimeout(r,Math.max(0,450-(Date.now()-t0))));b.classList.remove('busy');b.textContent=t;b.disabled=false;b.removeAttribute('aria-busy')}
-  return}
- if(canLink){
-  let h;try{h=await showSaveFilePicker({suggestedName:name,types:[{description:'CSV file',accept:{'text/csv':['.csv']}}]})}catch{return}
-  try{const w=await h.createWritable();await w.write(csv);await w.close();lastCSV=csv}catch{return fsay(`Could not write ${h.name}.`)}
-  fh=h;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});showLink(false);
-  return fsay(`Saved ${h.name}. It updates after every change and auto-saves every 10 seconds.`);
- }
- try{
-  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;a.click();URL.revokeObjectURL(a.href);return fsay(`Downloaded ${name}.`)}
-  const dl=await window.claude.use('downloads');
-  if(dl){await dl.save({filename:name,data:csv});fsay(`Saved ${name}.`)}
-  else{await navigator.clipboard.writeText(csv);fsay('Copied the CSV to the clipboard.')}
- }catch(e){fsay(e?.code==='declined'?'Save cancelled.':'Could not save here; try opening the page in a browser.')}
-});
 if(canLink){
  idb('readonly',s=>s.get('bak')).then(h=>{if(h)bh=h}).catch(()=>{});
  idb('readonly',s=>s.get('file')).then(h=>{if(h){fh=h;showLink(true)}}).catch(()=>{});
@@ -1122,7 +1070,7 @@ if(canLink){
  // Unchanged data is not rewritten, so edits made to the file in another app are not overwritten for nothing.
  // It also retries a failed write, and resumes after a reload when the browser still allows the file.
  setInterval(async()=>{if(fh&&toCSV()!==lastCSV&&await fh.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted')writeFile()},10000);
- $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked. Save the CSV any time for a fresh copy.')});
+ $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked.')});
 }
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
