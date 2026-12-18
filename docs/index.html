@@ -495,7 +495,7 @@ function heat(ys){
 function editor(){
  const e=data[sel]||{};
  $('dlabel').textContent=parse(sel).toLocaleDateString(undefined,{weekday:'short',month:'long',day:'numeric'});
- const vw=mode==='view';$('view').hidden=!vw;$('form').hidden=vw;$('edit').hidden=!vw;$('cancel').hidden=vw;$('clear').hidden=vw;$('done').hidden=vw;if(vw)renderView(e);
+ const vw=mode==='view';$('view').hidden=!vw;$('form').hidden=vw;$('edit').hidden=!vw;$('cancel').hidden=vw;$('clear').hidden=vw;$('done').hidden=vw;hush();if(vw)renderView(e);
  const both=num(e.start)&&num(e.end),pk=num(e.start)?null:prevClose(sel);
  const trOn=!both&&!!e.tr?.some(x=>num(x.pl));
  for(const r of'pln'){$('r'+r).checked=e.r===r;$('r'+r).disabled=both||trOn}
@@ -653,7 +653,7 @@ function commit(){
 function discard(){
  if(!draft)return;const d=draft;draft=null;
  if(d.orig===undefined)delete data[d.k];else data[d.k]=d.orig;
- render();
+ d.adds?.forEach(dropBlob);render();
 }
 function persist(k){
  const e=data[k];
@@ -681,7 +681,7 @@ function pick(k){
  sel=k;adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();openPanel();
 }
 function openPanel(){const b=document.body;if(b.classList.contains('open'))return;back=document.activeElement;b.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
-function hide(){const b=document.body;if(!b.classList.contains('open'))return;b.classList.remove('open');$('sheet').inert=true;(document.querySelector(`.d[data-k="${sel}"]`)||back)?.focus?.({preventScroll:true})}
+function hide(){const b=document.body;if(!b.classList.contains('open'))return;b.classList.remove('open');$('sheet').inert=true;hush();if(rec)rec.stop();(document.querySelector(`.d[data-k="${sel}"]`)||back)?.focus?.({preventScroll:true})}
 // After saving or cancelling, a filled day goes back to its summary and an empty one closes.
 const toView=()=>{if(isEmpty(data[sel]||{}))hide();else{mode='view';render();$('edit').focus()}};
 function close(){discard();hide()}
@@ -932,6 +932,8 @@ const voice=(d,au)=>{const b=d.querySelector('.vp'),r=d.querySelector('.vr'),tm=
  d.onkeydown=ev=>{if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();ev.stopPropagation();d.seek(ev.key==='ArrowRight'?5:-5)}};
  au.addEventListener('play',()=>{lastVn=d})};
 let lastVn=null;
+// Stop a voice note once its panel closes or switches between the day view and Edit.
+const hush=()=>{if(lastVn&&(!document.body.classList.contains('open')||!lastVn.isConnected||!lastVn.offsetParent))lastVn.querySelector('audio')?.pause()};
 // With the day open and no field focused, arrows go to the last played voice note, or the first one shown.
 addEventListener('keydown',ev=>{if((ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')||ev.altKey||ev.metaKey||ev.ctrlKey||!document.body.classList.contains('open')||ev.target.closest?.('input,textarea,select,[contenteditable],dialog'))return;const v=lastVn?.isConnected&&lastVn.offsetParent?lastVn:[...document.querySelectorAll('#sheet .med')].find(x=>x.seek&&x.offsetParent);if(v?.seek){ev.preventDefault();v.seek(ev.key==='ArrowRight'?5:-5)}});
 // A file's kind from its type, or its extension when the type is missing (files read from a folder or dragged from some apps).
@@ -947,11 +949,11 @@ const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});remot
 async function addBlob(kind,blob,from=''){
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),k=sel;
  try{await idb('readwrite',s=>s.put(blob,id),'media')}catch{return msay('Could not save that here: the browser storage may be full.')}
- if(k!==sel)return dropBlob(id);
- // A recording or screenshot is saved at once, even if the day is closed without Done; other edits still wait for Done.
- begin();const m={id,kind,at:Date.now()},add=e=>({...e,r:e?.r||'',media:[...(e?.media||[]),m]});
- data[k]=add(data[k]);draft.orig=add(draft.orig);persist(k);upMedia();
- render();msay(`${MK[kind]} saved${from?` from ${from}`:''}.`);
+ if(k!==sel||!document.body.classList.contains('open'))return dropBlob(id);// the day was closed first, so nothing will save it
+ // Like any edit, a recording or file is kept only when you press Save; closing drops it.
+ begin();(draft.adds||=[]).push(id);const m={id,kind,at:Date.now()};
+ data[k]={...data[k],r:data[k]?.r||'',media:[...(data[k]?.media||[]),m]};
+ render();msay(`${MK[kind]} added${from?` from ${from}`:''}. Press Save to keep it.`);
 }
 async function showMedia(list,box=$('media'),edit=true){
  const sig=sel+list.map(m=>m.id).join();if(box.dataset.sig===sig)return;box.dataset.sig=sig;const n=box.n=(box.n||0)+1;
