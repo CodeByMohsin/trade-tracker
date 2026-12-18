@@ -65,7 +65,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 .sethd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-22px;margin:-22px -24px 0;padding:22px 24px 14px;background:inherit;z-index:1}.sethd h2{font-size:20px}
 @keyframes setin{from{transform:translateX(100%)}}
 .setsec h3{margin:0 0 14px;letter-spacing:.01em;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:24px}.setsec .note{margin:14px 0 0;line-height:1.55}
-#status:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:auto}#gbtn:empty{display:none}#gsign[hidden]{display:none}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
+#status:empty,#filestat:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:auto}#gbtn:empty{display:none}#gsign[hidden]{display:none}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
 .setp .choice{grid-template-columns:minmax(0,1fr)}
 @media(max-width:560px){.setp{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}.sethd{margin:-22px -18px 0;padding:22px 18px 14px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
@@ -1037,10 +1037,10 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)re
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day,id,kind:kd,at,type:t,file:name,lost:true})}
   files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
   const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length;
-  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});okd=true;return fsay('Backup saved.')}
+  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});okd=true;return fsay('')}
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
-  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay('Backup saved.')}
-  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay('Backup saved.')
+  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay('')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay('')
  }catch(e){if(e?.code!=='declined'&&h){bh=null;idb('readwrite',s=>s.delete('bak')).catch(()=>{})}// forget a file that can no longer be written, so the next click asks again
   fsay(e?.code==='declined'?'Backup cancelled.':h?`Couldn't save to ${h.name} (it may have been moved, deleted or open in another app). Click Save backup again to choose where to save it.`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
