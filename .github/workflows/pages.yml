@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Fills the Supabase project URL and anon key into the built page only; the repo keeps the placeholders.
+      - name: Fill in Supabase details
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 - <<'EOF'
+          import base64, json, os, re, sys
+          url = os.environ.get('SUPABASE_URL', '').strip().rstrip('/')
+          key = os.environ.get('SUPABASE_ANON_KEY', '').strip()
+          if not url or not key:
+              print('::warning::SUPABASE_URL or SUPABASE_ANON_KEY is not set; the page will ask for them in Settings.')
+              sys.exit(0)
+          if not re.fullmatch(r'https://[a-z0-9-]+\.supabase\.co', url):
+              sys.exit('::error::SUPABASE_URL must look like https://xxxx.supabase.co')
+          # The page is public: refuse anything but the public anon/publishable key.
+          if key.startswith('sb_secret_'):
+              sys.exit('::error::SUPABASE_ANON_KEY is a secret key. Use the anon public key.')
+          if not key.startswith('sb_publishable_'):
+              try:
+                  part = key.split('.')[1]
+                  role = json.loads(base64.urlsafe_b64decode(part + '=' * (-len(part) % 4))).get('role')
+              except Exception:
+                  role = None
+              if role != 'anon':
+                  sys.exit('::error::SUPABASE_ANON_KEY must be the anon public key.')
+          if not re.fullmatch(r'[A-Za-z0-9._-]+', key):
+              sys.exit('::error::SUPABASE_ANON_KEY has unexpected characters.')
+          p = 'docs/index.html'
+          s = open(p).read()
+          if '__SUPABASE_URL__' not in s or '__SUPABASE_ANON_KEY__' not in s:
+              sys.exit('::error::Placeholders not found in docs/index.html')
+          s = s.replace('__SUPABASE_URL__', url, 1).replace('__SUPABASE_ANON_KEY__', key, 1)
+          open(p, 'w').write(s)
+          print('Supabase details filled in.')
+          EOF
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
+        uses: actions/deploy-pages@v4

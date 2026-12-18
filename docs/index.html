@@ -65,7 +65,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 .sethd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-22px;margin:-22px -24px 0;padding:22px 24px 14px;background:inherit;z-index:1}.sethd h2{font-size:20px}
 @keyframes setin{from{transform:translateX(100%)}}
 .setsec h3{margin:0 0 14px;letter-spacing:.01em;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:24px}.setsec .note{margin:14px 0 0;line-height:1.55}
-.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}
+#status:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:auto}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
 .setp .choice{grid-template-columns:minmax(0,1fr)}
 @media(max-width:560px){.setp{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}.sethd{margin:-22px -18px 0;padding:22px 18px 14px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
@@ -263,8 +263,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <div class="setsec" aria-labelledby="sdata">
  <h3 id="sdata">Your data</h3><div class="setbtns"><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
  <p class="note" id="filestat" aria-live="polite"></p>
- <div class="row" id="filerow" hidden><span class="note" id="linkname"></span><button id="link" class="ghost" hidden>Reconnect</button><button id="unlink" class="ghost">Unlink file</button></div>
- <div class="choice" id="impbox" hidden>
+  <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
   <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
   <button id="impzip" class="opt"><b>Restore a backup</b><span>Choose a trade-tracker-backup.zip: brings back your days plus every screenshot and voice note.</span></button>
@@ -279,10 +278,9 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <div class="setsec" aria-labelledby="stheme"><h3 id="stheme">Theme</h3><div class="pats" id="pats" role="group" aria-label="Background pattern"><button type="button" class="pat" data-pat="chart" aria-pressed="false"><i aria-hidden="true"></i>Chart paper</button><button type="button" class="pat" data-pat="dots" aria-pressed="false"><i aria-hidden="true"></i>Dots</button><button type="button" class="pat" data-pat="grid" aria-pressed="false"><i aria-hidden="true"></i>Grid</button><button type="button" class="pat" data-pat="diag" aria-pressed="false"><i aria-hidden="true"></i>Diagonal</button><button type="button" class="pat" data-pat="candles" aria-pressed="false"><i aria-hidden="true"></i>Candles</button><button type="button" class="pat" data-pat="hex" aria-pressed="false"><i aria-hidden="true"></i>Hexagons</button><button type="button" class="pat" data-pat="waves" aria-pressed="false"><i aria-hidden="true"></i>Waves</button><button type="button" class="pat" data-pat="plus" aria-pressed="false"><i aria-hidden="true"></i>Plus signs</button><button type="button" class="pat" data-pat="line" aria-pressed="false"><i aria-hidden="true"></i>Line chart</button><button type="button" class="pat" data-pat="bars" aria-pressed="false"><i aria-hidden="true"></i>Volume bars</button><button type="button" class="pat" data-pat="spark" aria-pressed="false"><i aria-hidden="true"></i>Sparkles</button><button type="button" class="pat" data-pat="circuit" aria-pressed="false"><i aria-hidden="true"></i>Circuit</button><button type="button" class="pat" data-pat="iso" aria-pressed="false"><i aria-hidden="true"></i>Triangles</button><button type="button" class="pat" data-pat="glow" aria-pressed="false"><i aria-hidden="true"></i>Glow only</button></div>
  <label class="throw"><span>Strength</span><input type="range" id="pstr" min="1" max="5" step="1" value="3" aria-label="Pattern strength"></label>
  <div class="throw"><span>Glows</span><div class="seg" id="glows" role="group" aria-label="Corner glows"><button type="button" data-g="move" aria-pressed="false">Moving</button><button type="button" data-g="drift" aria-pressed="false">Drifting</button><button type="button" data-g="still" aria-pressed="false">Still</button><button type="button" data-g="off" aria-pressed="false">Off</button></div></div></div>
-<div class="setsec" id="syncbox" aria-labelledby="ssync">
- <h3 id="ssync">Sync</h3>
- <p class="note" id="status">Saving to your account…</p>
- <form id="auth" hidden><input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-label="Email to sign in" required><button>Email me a sign-in link</button></form>
+<div class="setsec" id="syncbox">
+ <p class="note" id="status"></p>
+ <div id="auth" class="setbtns" hidden><button type="button" id="gsign" class="ghost"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5Z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 5.9-2.2L12 13.6c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H1v2.3A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M4 10.7a5.4 5.4 0 0 1 0-3.4V5H1a9 9 0 0 0 0 8l3-2.3Z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3L15 2.4A9 9 0 0 0 1 5l3 2.3c.7-2.1 2.7-3.7 5-3.7Z"/></svg>Sign in with Google</button></div>
  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
  <form id="sbcfg" hidden><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" aria-label="Supabase project URL" required><input type="text" id="sbkey" placeholder="anon public key" aria-label="Supabase anon public key" autocomplete="off" spellcheck="false" required><button>Connect</button><p class="note bad" id="sberr" role="alert"></p></form>
  <button type="button" id="sbforget" class="link" hidden>Disconnect this browser from Supabase</button>
@@ -380,7 +378,9 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 // Row Level Security in supabase/schema.sql is what keeps each user's trades private.
 let MX=0;
 // The Supabase project URL and public anon key are pasted once in Settings → Sync and kept in this browser, so no key lives in the repo.
-const SBC=(()=>{try{return JSON.parse(localStorage.getItem('tt1sb'))||{}}catch{return{}}})(),SUPABASE_URL=SBC.url||'',SUPABASE_ANON_KEY=SBC.key||'';
+// The GitHub Pages deploy fills these in from repo secrets; anywhere else they stay as placeholders and the details pasted in Settings → Sync are used.
+const SBB={url:'__SUPABASE_URL__',key:'__SUPABASE_ANON_KEY__'},BUILT=!SBB.url.startsWith('__')&&!SBB.key.startsWith('__');
+const SBC=BUILT?SBB:(()=>{try{return JSON.parse(localStorage.getItem('tt1sb'))||{}}catch{return{}}})(),SUPABASE_URL=SBC.url||'',SUPABASE_ANON_KEY=SBC.key||'';
 {
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0');
@@ -645,7 +645,7 @@ function saved(){if(!draft)return data;const o={...data};if(draft.orig===undefin
 function commit(){
  if(!draft)return;const d=draft;draft=null;
  const e=data[d.k];if(e?.tr){const o={...e},t=e.tr.filter(x=>x.s||num(x.pl));if(t.length)o.tr=t;else{delete o.tr;delete o.fee;delete o.com}fromTr(o);fromBal(o);if(isEmpty(o))delete data[d.k];else data[d.k]=o}
- d.drops.forEach(dropBlob);persist(d.k);render();upMedia();say(remote?'Saving to your account…':'Saved in this browser.');
+ d.drops.forEach(dropBlob);persist(d.k);render();upMedia();say('');
 }
 function discard(){
  if(!draft)return;const d=draft;draft=null;
@@ -659,7 +659,7 @@ function persist(k){
  if(!remote)return;
  pend.add(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
   const r=draft?.k===k?draft.orig:data[k];
-  (r?remote.put(k,r):remote.del(k)).then(()=>say('Saved to your account.')).catch(()=>say('Could not save online; kept in this browser.')).finally(()=>pend.delete(k));
+  (r?remote.put(k,r):remote.del(k)).then(()=>say('')).catch(()=>say('Could not save online; kept in this browser.')).finally(()=>pend.delete(k));
  },500);
 }
 function set(patch){
@@ -882,14 +882,9 @@ $('imp').addEventListener('click',()=>openImp($('impbox').hidden));
 $('imppaste').addEventListener('click',()=>{const o=$('pastebox').hidden;panel('pastebox','imppaste',o);if(o)$('imptext').focus()});
 $('impcancel').addEventListener('click',()=>panel('pastebox','imppaste',false));
 $('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openImp(false)});
-// Where the browser can, the imported CSV becomes the linked file, so auto-save updates it in place.
 async function importFile(f,h){const z=new Uint8Array(await f.slice(0,4).arrayBuffer());
  if(z[0]===0x50&&z[1]===0x4b){if(await importZip(f))openImp(false);return}
- if(!importCSV(await f.text()))return;openImp(false);if(!h)return;
- const msg=$('filestat').textContent;fh=h;lastCSV=null;idb('readwrite',s=>s.put(h,'file')).catch(()=>{});
- const ok=await h.requestPermission({mode:'readwrite'}).catch(()=>'')==='granted';showLink(!ok);
- let wrote=false;if(ok)try{const c=toCSV(),w=await h.createWritable();await w.write(c);await w.close();lastCSV=c;wrote=true}catch{}
- fsay(msg.replace(/\.$/,'')+(ok?`. ${h.name} is now linked${wrote?' and updated with all your days':''}; it updates after every change.`:`. ${h.name} is linked: click "Reconnect" to let this page update it.`))}
+ if(importCSV(await f.text()))openImp(false)}
 $('impfile').addEventListener('click',async()=>{
  if(!canLink||!('showOpenFilePicker' in window))return $('csvfile').click();
  let h;try{[h]=await showOpenFilePicker({types:[{description:'CSV or backup',accept:{'text/csv':['.csv'],'application/zip':['.zip']}}]})}catch{return}
@@ -997,10 +992,7 @@ function writeFile(){
  if(!fh)return;clearTimeout(ft);
  ft=setTimeout(async()=>{try{const c=toCSV(),w=await fh.createWritable();await w.write(c);await w.close();lastCSV=c;showLink(false);fsay(`${fh.name} saved at ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})}. Auto-saves every 10 seconds.`)}catch{const ok=await fh.queryPermission?.({mode:'readwrite'}).catch(()=>'')==='granted';if(ok)fsay(`Could not write ${fh.name} (is it open in another app?). Trying again in 10 seconds.`);else{fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`);showLink(true)}}},400);
 }
-function showLink(reconnect){
- $('filerow').hidden=!fh;$('link').hidden=!reconnect;
- if(fh)$('linkname').textContent=reconnect?`${fh.name} is linked but paused.`:`Keeping ${fh.name} updated.`;
-}
+function showLink(){}
 // Backup: one .zip (stored, no compression) with trades.csv, media/<day>/<file> and backup.json, which lists each file's day.
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return~c>>>0}})();
 function makeZip(files){// files: [{name, data:Uint8Array}]
@@ -1044,11 +1036,11 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)re
    const t=(bl.type||'').split(';')[0],kd=t.startsWith('image/')?'i':t.startsWith('video/')?'v':'a',ms=parseInt(id.slice(0,-5),36),at=ms>1.5e12&&ms<4e12?ms:0,day=at?key(new Date(at)):'',name=`media/not-on-a-day/${day||'unknown'}-${pad(++lost)}-${({a:'voice',i:'screenshot',v:'screen-recording'})[kd]}.${EXT[t]||({a:'webm',i:'png',v:'mov'})[kd]}`;
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day,id,kind:kd,at,type:t,file:name,lost:true})}
   files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
-  const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length,msg=`Saved ${name}: ${nd} day${nd===1?'':'s'}, ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}${lost?` (${lost} found in this browser but not on any day: they're in the not-on-a-day folder and go back on the day they were added when you restore)`:''}${!n&&!miss?'. No screenshots or voice notes are saved in this browser: they stay where you added them (this browser, or the claude.ai page), so make the backup there':''}${miss?`. ${miss} file${miss===1?' was':'s were'} not in this browser and are not included`:''}.`;
-  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});okd=true;return fsay(msg)}
+  const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length;
+  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});okd=true;return fsay('Backup saved.')}
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
-  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay(msg.replace(name,h.name)+' Next backups overwrite this file.')}
-  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay(msg)
+  if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay('Backup saved.')}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay('Backup saved.')
  }catch(e){if(e?.code!=='declined'&&h){bh=null;idb('readwrite',s=>s.delete('bak')).catch(()=>{})}// forget a file that can no longer be written, so the next click asks again
   fsay(e?.code==='declined'?'Backup cancelled.':h?`Couldn't save to ${h.name} (it may have been moved, deleted or open in another app). Click Save backup again to choose where to save it.`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
@@ -1064,13 +1056,7 @@ async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}cat
  return true}
 if(canLink){
  idb('readonly',s=>s.get('bak')).then(h=>{if(h)bh=h}).catch(()=>{});
- idb('readonly',s=>s.get('file')).then(h=>{if(h){fh=h;showLink(true)}}).catch(()=>{});
- $('link').addEventListener('click',async()=>{try{if(await fh.requestPermission({mode:'readwrite'})==='granted'){showLink(false);writeFile()}}catch{}});
- // Every 10 seconds, rewrite the linked file if the tracker has anything it does not have yet.
- // Unchanged data is not rewritten, so edits made to the file in another app are not overwritten for nothing.
- // It also retries a failed write, and resumes after a reload when the browser still allows the file.
- setInterval(async()=>{if(fh&&toCSV()!==lastCSV&&await fh.queryPermission({mode:'readwrite'}).catch(()=>'')==='granted')writeFile()},10000);
- $('unlink').addEventListener('click',()=>{fh=null;idb('readwrite',s=>s.delete('file')).catch(()=>{});showLink(false);fsay('File unlinked.')});
+ idb('readwrite',s=>s.delete('file')).catch(()=>{});
 }
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
@@ -1115,7 +1101,7 @@ async function claudeStore(){
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
   const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSts(v.st))nd[x.id].st=v.st;if(v.pl==='y'||v.pl==='n')nd[x.id].pl=v.pl;if(okMo(v.mo))nd[x.id].mo=+v.mo;{const tr=cleanTr(v.tr);if(tr){nd[x.id].tr=tr;if(okCom(v.com))nd[x.id].com=+v.com;else if(num(v.fee)&&+v.fee>=0)nd[x.id].fee=+v.fee}}keepMedia(nd[x.id],v.media,x.id)}
-  data=keepPending(nd);say('Synced with your account (private to you).');render();writeFile()},
+  data=keepPending(nd);say('');render();writeFile()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
 
@@ -1128,7 +1114,7 @@ async function supabaseStore(){
   if(error)return say('Could not reach your account; saved in this browser.');
   data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(typeof x.followed_plan==='boolean'?{pl:x.followed_plan?'y':'n'}:{}),...(okMo(x.mood)?{mo:+x.mood}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commissions!=null?{com:+x.commissions}:x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:{})},x.media,x.day,true)])));
   try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
-  say('Synced with your account (private to you).');render();writeFile();upMedia();
+  say('');render();writeFile();upMedia();
  };
  const show=session=>{
   $('auth').hidden=!!session;$('who').hidden=!session;
@@ -1147,15 +1133,15 @@ async function supabaseStore(){
  sb.auth.onAuthStateChange((ev,session)=>{if(ev!=='TOKEN_REFRESHED')show(session)});
  // Pick up changes made on another device when you come back to this tab.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remote)load()});
- $('auth').addEventListener('submit',async ev=>{ev.preventDefault();
-  const{error}=await sb.auth.signInWithOtp({email:$('email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
-  say(error?'Could not send the link: '+error.message:'Check your email for the sign-in link.');
+ $('gsign').addEventListener('click',async()=>{
+  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(error)say('Could not start Google sign-in: '+error.message);
  });
  $('out').addEventListener('click',()=>sb.auth.signOut());
 }
 
 if(window.claude)claudeStore();
-else if(SUPABASE_URL&&SUPABASE_ANON_KEY){$('sbforget').hidden=false;supabaseStore().catch(()=>{say('Could not reach that Supabase project; saved in this browser only. Check the URL and key:');$('sbcfg').hidden=false;$('sburl').value=SUPABASE_URL})}
+else if(SUPABASE_URL&&SUPABASE_ANON_KEY){$('sbforget').hidden=BUILT;supabaseStore().catch(()=>{say('Could not reach that Supabase project; saved in this browser only. Check the URL and key:');$('sbcfg').hidden=false;$('sburl').value=SUPABASE_URL})}
 else local();
 }
 </script>

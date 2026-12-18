@@ -82,7 +82,7 @@ It's the same page. Open the live link in Safari and use **Share → Add to Home
 - **Save the CSV:** in Chrome or Edge, the file you pick stays up to date after every change.
 - **Save backup:** one .zip with the CSV plus every screenshot and voice note.
 - **Import:** takes either the CSV or a backup, and can be undone.
-- **Sync (optional):** sign in by email to save to Supabase and use the same journal on every device. Without it, everything stays in this browser.
+- **Sync (optional):** sign in with Google to save to Supabase and use the same journal on every device. Without it, everything stays in this browser.
 
 <br clear="right">
 
@@ -94,10 +94,13 @@ It's the same page. Open the live link in Safari and use **Share → Add to Home
    - a private `media` bucket for voice notes and screenshots
    - rules so each user only sees their own rows and files
 3. Under **Authentication → URL Configuration**, set **Site URL** to `https://codebymohsin.github.io/trade-tracker/`.
-4. Open the journal and go to **Settings → Sync**. Paste the project URL and the `anon` public key from **Project Settings → API keys**, then click **Connect**. Do this once in each browser. The key stays in that browser and is never committed to this repo.
-5. Enter your email and click the sign-in link it sends you.
+4. Turn on Google sign-in: in [Google Cloud](https://console.cloud.google.com/auth/clients), create an OAuth **Web application** client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Then, under **Authentication → Sign In / Providers → Google** in Supabase, paste its Client ID and Client secret and click **Save**.
+5. In this GitHub repo, open **Settings → Secrets and variables → Actions** and add two repository secrets: `SUPABASE_URL` (the project URL) and `SUPABASE_ANON_KEY` (the `anon` public key from **Project Settings → API keys**). The deploy workflow fills them into the published page, so the repo never contains them. Set **Settings → Pages → Source** to **GitHub Actions**.
+6. Open the journal and click **Settings → Sign in with Google**.
 
-Never paste the `service_role` (secret) key. The page refuses it. Row Level Security is what keeps each user's data private.
+Without the secrets, for example when you open `docs/index.html` yourself, **Settings → Sync** asks for the project URL and anon key instead, and keeps them in that browser.
+
+Never use the `service_role` (secret) key. The page and the deploy both refuse it. Row Level Security is what keeps each user's data private.
 
 ## Roadmap
 
