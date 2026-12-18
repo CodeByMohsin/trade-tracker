@@ -65,7 +65,7 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 .sethd{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-22px;margin:-22px -24px 0;padding:22px 24px 14px;background:inherit;z-index:1}.sethd h2{font-size:20px}
 @keyframes setin{from{transform:translateX(100%)}}
 .setsec h3{margin:0 0 14px;letter-spacing:.01em;font:700 15px "Space Grotesk",Inter,sans-serif}.setsec+.setsec{border-top:1px solid var(--line);padding-top:24px}.setsec .note{margin:14px 0 0;line-height:1.55}
-#status:empty,#filestat:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:minmax(0,1fr);width:100%;justify-items:center;text-align:center}.setp{grid-template-rows:auto auto auto 1fr}#syncbox{align-self:end;text-align:center}#who{justify-content:center}#gbtn:empty{display:none}.gwrap{position:relative;justify-self:center;width:240px;max-width:100%}.gwrap #gsign{width:100%;min-height:44px}#gbtn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:.01}.gwrap:hover #gsign{color:var(--ink)}.authn{margin:0 0 10px}#gsign[hidden]{display:none}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
+#status:empty,#filestat:empty{display:none}.setbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.setbtns button{padding:0 8px}#auth{grid-template-columns:minmax(0,1fr);width:100%;justify-items:center;text-align:center}.setp{grid-template-rows:auto auto auto 1fr}.setp #syncbox{border-top:0;align-self:end;text-align:center;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:12px}.setp #syncbox>*{margin:0}#who{flex-direction:column;align-items:center;gap:10px}#who .note{font-size:13px}#out{min-width:140px;min-height:40px}#gbtn:empty{display:none}.gwrap{position:relative;justify-self:center;width:240px;max-width:100%}.gwrap #gsign{width:100%;min-height:44px}#gbtn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:.01}.gwrap:hover #gsign{color:var(--ink)}.authn{margin:0 0 10px}#gsign[hidden]{display:none}#gsign{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;justify-self:start}
 .setp .choice{grid-template-columns:minmax(0,1fr)}
 @media(max-width:560px){.setp{padding:22px 18px calc(24px + env(safe-area-inset-bottom))}.sethd{margin:-22px -18px 0;padding:22px 18px 14px}.setbtns{gap:8px}.setbtns button{padding:0 4px;font-size:14px;white-space:nowrap}}@media(max-width:369px){.setbtns{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.setp{animation:none}#setb svg{transition:none}}
@@ -272,7 +272,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
    <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
   </div>
  </div>
- <input type="file" id="csvfile" accept=".csv,text/csv,.zip,application/zip" hidden>
+ <input type="file" id="csvfile" accept=".csv,.zip" hidden>
  <div class="row" id="undorow" hidden><button id="undo" class="ghost">Undo import</button></div>
 </div>
 <div class="setsec" aria-labelledby="stheme"><h3 id="stheme">Theme</h3><div class="pats" id="pats" role="group" aria-label="Background pattern"><button type="button" class="pat" data-pat="chart" aria-pressed="false"><i aria-hidden="true"></i>Chart paper</button><button type="button" class="pat" data-pat="dots" aria-pressed="false"><i aria-hidden="true"></i>Dots</button><button type="button" class="pat" data-pat="grid" aria-pressed="false"><i aria-hidden="true"></i>Grid</button><button type="button" class="pat" data-pat="diag" aria-pressed="false"><i aria-hidden="true"></i>Diagonal</button><button type="button" class="pat" data-pat="candles" aria-pressed="false"><i aria-hidden="true"></i>Candles</button><button type="button" class="pat" data-pat="hex" aria-pressed="false"><i aria-hidden="true"></i>Hexagons</button><button type="button" class="pat" data-pat="waves" aria-pressed="false"><i aria-hidden="true"></i>Waves</button><button type="button" class="pat" data-pat="plus" aria-pressed="false"><i aria-hidden="true"></i>Plus signs</button><button type="button" class="pat" data-pat="line" aria-pressed="false"><i aria-hidden="true"></i>Line chart</button><button type="button" class="pat" data-pat="bars" aria-pressed="false"><i aria-hidden="true"></i>Volume bars</button><button type="button" class="pat" data-pat="spark" aria-pressed="false"><i aria-hidden="true"></i>Sparkles</button><button type="button" class="pat" data-pat="circuit" aria-pressed="false"><i aria-hidden="true"></i>Circuit</button><button type="button" class="pat" data-pat="iso" aria-pressed="false"><i aria-hidden="true"></i>Triangles</button><button type="button" class="pat" data-pat="glow" aria-pressed="false"><i aria-hidden="true"></i>Glow only</button></div>
@@ -886,13 +886,9 @@ $('impgo').addEventListener('click',()=>{if(importCSV($('imptext').value))openIm
 async function importFile(f,h){const z=new Uint8Array(await f.slice(0,4).arrayBuffer());
  if(z[0]===0x50&&z[1]===0x4b){if(await importZip(f))openImp(false);return}
  if(importCSV(await f.text()))openImp(false)}
-$('impfile').addEventListener('click',async()=>{
- if(!canLink||!('showOpenFilePicker' in window))return $('csvfile').click();
- let h;try{[h]=await showOpenFilePicker({types:[{description:'CSV or backup',accept:{'text/csv':['.csv'],'application/zip':['.zip']}}]})}catch{return}
- importFile(await h.getFile(),h)});
-$('impzip').addEventListener('click',async()=>{
- if(!('showOpenFilePicker' in window)){$('csvfile').accept='.zip,application/zip';$('csvfile').click();$('csvfile').accept='.csv,text/csv,.zip,application/zip';return}
- let h;try{[h]=await showOpenFilePicker({types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return}importFile(await h.getFile())});
+// The browser's own file dialog, matched by file extension: Chrome's newer picker greys out .zip files on some Macs.
+$('impfile').addEventListener('click',()=>{$('csvfile').accept='.csv,.zip';$('csvfile').click()});
+$('impzip').addEventListener('click',()=>{$('csvfile').accept='.zip';$('csvfile').click()});
 $('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importFile(f)});
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
