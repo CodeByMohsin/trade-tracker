@@ -43,6 +43,10 @@ alter table public.trades add column if not exists media jsonb not null default 
 
 alter table public.trades enable row level security;
 
+-- Signed-in users can reach the table through the Data API (newer projects don't grant this
+-- automatically); the policy below still limits each user to their own rows.
+grant select, insert, update, delete on public.trades to authenticated;
+
 drop policy if exists "own trades" on public.trades;
 create policy "own trades" on public.trades
   for all to authenticated

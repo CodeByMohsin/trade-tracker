@@ -290,6 +290,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <p class="note" id="status">Saving to your account…</p>
  <form id="auth" hidden><input type="email" id="email" autocomplete="email" placeholder="you@example.com" aria-label="Email to sign in" required><button>Email me a sign-in link</button></form>
  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
+ <form id="sbcfg" hidden><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" aria-label="Supabase project URL" required><input type="text" id="sbkey" placeholder="anon public key" aria-label="Supabase anon public key" autocomplete="off" spellcheck="false" required><button>Connect</button><p class="note bad" id="sberr" role="alert"></p></form>
+ <button type="button" id="sbforget" class="link" hidden>Disconnect this browser from Supabase</button>
 </div>
  </div></div>
 </div>
@@ -383,7 +385,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 // Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
 // Row Level Security in supabase/schema.sql is what keeps each user's trades private.
 let MX=0;
-const SUPABASE_URL='', SUPABASE_ANON_KEY='';
+// The Supabase project URL and public anon key are pasted once in Settings → Sync and kept in this browser, so no key lives in the repo.
+const SBC=(()=>{try{return JSON.parse(localStorage.getItem('tt1sb'))||{}}catch{return{}}})(),SUPABASE_URL=SBC.url||'',SUPABASE_ANON_KEY=SBC.key||'';
 {
 const $=i=>document.getElementById(i);
 const pad=n=>String(n).padStart(2,'0');
@@ -1123,7 +1126,14 @@ if(canLink){
 }
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
 render();
-const local=()=>say('Saved in this browser only.');
+const local=()=>{say('Saved in this browser only. To sync across devices, paste your Supabase project URL and anon public key (Project Settings → API keys):');$('sbcfg').hidden=false};
+$('sbcfg').addEventListener('submit',ev=>{ev.preventDefault();const url=$('sburl').value.trim().replace(/\/+$/,''),key=$('sbkey').value.trim(),bad=t=>$('sberr').textContent=t;
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url))return bad('The URL should look like https://xxxx.supabase.co');
+ let role='';try{role=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch{}
+ if(role==='service_role'||key.startsWith('sb_secret_'))return bad('That is the secret key. Paste the anon public key instead, and keep the secret one private.');
+ if(role!=='anon'&&!key.startsWith('sb_publishable_'))return bad('That does not look like the anon public key.');
+ try{localStorage.setItem('tt1sb',JSON.stringify({url,key}))}catch{return bad('Could not save it in this browser.')}location.reload()});
+$('sbforget').addEventListener('click',()=>{localStorage.removeItem('tt1sb');location.reload()});
 // A day with an edit not yet saved to the account keeps this browser's copy, so an older synced copy
 // cannot bring back what you just changed (and then be saved over it).
 function keepPending(nd){for(const k of pend){if(data[k])nd[k]=data[k];else delete nd[k]}
@@ -1197,7 +1207,7 @@ async function supabaseStore(){
 }
 
 if(window.claude)claudeStore();
-else if(SUPABASE_URL&&SUPABASE_ANON_KEY)supabaseStore().catch(()=>say('Could not load sign-in; saved in this browser only.'));
+else if(SUPABASE_URL&&SUPABASE_ANON_KEY){$('sbforget').hidden=false;supabaseStore().catch(()=>{say('Could not reach that Supabase project; saved in this browser only. Check the URL and key:');$('sbcfg').hidden=false;$('sburl').value=SUPABASE_URL})}
 else local();
 }
 </script>

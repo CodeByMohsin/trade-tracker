@@ -94,9 +94,10 @@ It's the same page. Open the live link in Safari and use **Share → Add to Home
    - a private `media` bucket for voice notes and screenshots
    - rules so each user only sees their own rows and files
 3. Under **Authentication → URL Configuration**, set **Site URL** to `https://codebymohsin.github.io/trade-tracker/`.
-4. Under **Project Settings → API**, copy the project URL and the `anon` public key. Paste them into `SUPABASE_URL` and `SUPABASE_ANON_KEY` at the top of the script in `docs/index.html`.
+4. Open the journal and go to **Settings → Sync**. Paste the project URL and the `anon` public key from **Project Settings → API keys**, then click **Connect**. Do this once in each browser. The key stays in that browser and is never committed to this repo.
+5. Enter your email and click the sign-in link it sends you.
 
-The anon key is meant to be public. Row Level Security is what keeps each user's data private.
+Never paste the `service_role` (secret) key. The page refuses it. Row Level Security is what keeps each user's data private.
 
 ## Roadmap
 
