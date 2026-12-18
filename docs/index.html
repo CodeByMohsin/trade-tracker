@@ -7,7 +7,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--cell:light-dark(#f1f3f4,#12221a);--p:#00a862;--l:#e5484d;--n:light-dark(#8b95a1,#6b7780);--mist:light-dark(#eafaf2,#0d2318)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}.foot{text-align:center;padding:8px 0 28px;font-size:13px}.foot a{color:var(--mut);text-decoration:none}.foot a:hover{text-decoration:underline}[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}.priv{display:block;margin-top:14px;font-size:12px;color:var(--mut);text-decoration:none;opacity:.7}.priv:hover{text-decoration:underline}[hidden]{display:none!important}
 /* Page tint follows the shown month's net result: green when up, red when down, black (white in light mode) when flat. */
 :root[data-mood=l]{--bg:light-dark(#fcefef,#130507);--line:light-dark(#f0d6d6,#270f12);--cell:light-dark(#f8e3e3,#1b090b);--mist:light-dark(#f9e4e4,#1b090b)}
 :root[data-mood=n]{--bg:light-dark(#fff,#000);--line:light-dark(#e3e6e9,#262626);--cell:light-dark(#f1f3f4,#141414);--mist:light-dark(#f4f4f5,#141414)}
@@ -284,6 +284,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div id="who" class="row" hidden><span class="note" id="whoami"></span><button id="out" class="ghost">Sign out</button></div>
  <form id="sbcfg" hidden><input type="url" id="sburl" placeholder="https://xxxx.supabase.co" aria-label="Supabase project URL" required><input type="text" id="sbkey" placeholder="anon public key" aria-label="Supabase anon public key" autocomplete="off" spellcheck="false" required><button>Connect</button><p class="note bad" id="sberr" role="alert"></p></form>
  <button type="button" id="sbforget" class="link" hidden>Disconnect this browser from Supabase</button>
+ <a class="priv" href="privacy.html">Privacy policy</a>
 </div>
  </div></div>
 </div>
@@ -373,7 +374,6 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div class="mtw"><table class="mt" id="motab"></table></div>
 </section>
 </main>
-<footer class="foot"><a href="privacy.html">Privacy</a></footer>
 <script>
 // Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
 // Row Level Security in supabase/schema.sql is what keeps each user's trades private.
