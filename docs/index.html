@@ -74,13 +74,16 @@ h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-hei
 h1{font-size:clamp(26px,5vw,44px)}h2{font-size:18px}
 main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 section{margin-bottom:28px}
-.scroll{overflow-x:auto;scrollbar-width:thin}
+.scroll{overflow-x:auto;scrollbar-width:none}
 /* Scrollbar: a slim floating pill in the month's colour (green, red or grey); on Flow it carries the Flow colours. */
-::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar{width:12px;height:0}/* no sideways bars: wide tables still scroll by trackpad, touch or shift+wheel */::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:99px;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 55%,var(--ink))) padding-box}
 ::-webkit-scrollbar-thumb:hover{border-width:2px}
 :root[data-pat=flow] ::-webkit-scrollbar-thumb{background:linear-gradient(var(--f1),var(--f2),var(--f3)) padding-box}
 @supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:var(--acc) transparent}}
+/* While a side panel is open the page stops scrolling, so only the panel's bar shows and its space goes too.
+   (Chrome won't restyle the page's bar on the fly, so hiding just its thumb doesn't work.) */
+html:is(:has(body.open),:has(#setp:not([hidden]))){overflow:hidden}
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mnav{display:flex;gap:8px}.mnav button.ghost{background:var(--bg)}.hd h2{margin-inline-end:auto}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
 .hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
@@ -256,7 +259,7 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .curve.sm{height:150px}.avg{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--cell)}.wlv{margin:0;justify-self:start;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px;background:color-mix(in srgb,currentColor 14%,transparent)}.wlv.pos{color:var(--p)}.wlv.neg{color:var(--l)}.wlg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.wlg div{display:grid;gap:2px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.wlg span{font-size:12px;color:var(--mut)}.wlg strong{font:700 clamp(17px,2.2vw,22px)/1.2 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.wlg strong.pos{color:var(--p)}.wlg strong.neg{color:var(--l)}.wlg em{font-style:normal;font-size:12px;color:var(--mut)}@media(max-width:560px){.wlg{grid-template-columns:repeat(2,minmax(0,1fr))}}.csub{margin:18px 0 8px;font-size:14px;font-weight:600}.csub span{margin-inline-start:6px;font-weight:400;color:var(--mut)}.curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:-42px}
 .curve .yl,.curve .xl{position:absolute;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}.curve .yl{left:8px;width:42px;text-align:right;transform:translateY(-50%)}.curve .xl{bottom:6px;transform:translateX(-50%);white-space:nowrap}.curve .xl.xs{transform:none}.curve .xl.xe{transform:translateX(-100%)}
 .curve .tip{position:absolute;top:6px;transform:translateX(-50%);padding:5px 9px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 12px rgb(0 0 0/.35)}.curve .tip b{font-variant-numeric:tabular-nums}.curve .tip::after{content:"";position:absolute;top:100%;left:var(--ax,50%);width:8px;height:8px;background:var(--bg);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translate(-50%,-50%) rotate(45deg)}
-.hd.mt{margin-top:24px}.mtw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--cell)}
+.hd.mt{margin-top:24px}.mtw{overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:14px;background:var(--cell)}
 table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .mt th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .mt td{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.mt tbody tr:last-child td{border-bottom:0}
