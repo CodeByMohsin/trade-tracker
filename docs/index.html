@@ -761,7 +761,7 @@ function pick(k){
  if(!(k===sel&&draft))mode=isEmpty(data[k]||{})?'edit':'view';
  sel=k;adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();openPanel();
 }
-function openPanel(){const b=document.body;if(b.classList.contains('open'))return;back=document.activeElement;b.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
+function openPanel(){const b=document.body;if(b.classList.contains('open'))return;$('sheet').scrollTop=0;back=document.activeElement;b.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
 function hide(){const b=document.body;if(!b.classList.contains('open'))return;b.classList.remove('open');$('sheet').inert=true;hush();if(rec)rec.stop();(document.querySelector(`.d[data-k="${sel}"]`)||back)?.focus?.({preventScroll:true})}
 // After saving or cancelling, a filled day goes back to its summary and an empty one closes.
 const toView=()=>{if(isEmpty(data[sel]||{}))hide();else{mode='view';render();$('edit').focus()}};
@@ -962,7 +962,7 @@ $('undo').addEventListener('click',()=>{if(!undoData)return;discard();const ks=n
 const panel=(box,btn,o)=>{$(box).hidden=!o;$(btn).setAttribute('aria-expanded',o)};
 const openImp=o=>{panel('impbox','imp',o);if(!o)panel('pastebox','imppaste',false)};
 // Settings menu: the gear opens it; a click outside, Escape or the gear again closes it.
-{const B=$('setb'),P=$('setp'),open=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o);if(o)$('setx').focus()};$('setx').addEventListener('click',()=>{open(false);B.focus()});
+{const B=$('setb'),P=$('setp'),open=o=>{P.hidden=!o;B.setAttribute('aria-expanded',o);if(o){P.scrollTop=0;$('setx').focus()}};$('setx').addEventListener('click',()=>{open(false);B.focus()});
  B.addEventListener('click',()=>open(P.hidden));
  document.addEventListener('pointerdown',ev=>{if(!P.hidden&&!P.contains(ev.target)&&!B.contains(ev.target)&&!ev.target.closest?.('dialog'))open(false)});
  P.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();open(false);B.focus()}})}
