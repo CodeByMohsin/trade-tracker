@@ -1218,7 +1218,7 @@ else local();
 // Glass cursor: eases toward the mouse each frame, so it lags a little behind.
 (()=>{const g=document.getElementById('glass');if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
  const calm=matchMedia('(prefers-reduced-motion: reduce)');let x=0,y=0,tx=0,ty=0,raf=0,t0=0,sm=0;
- const tick=t=>{const k=calm.matches?1:1-.84**((t-(t0||t))/16.7);t0=t;x+=(tx-x)*k;y+=(ty-y)*k;g.style.transform=`translate3d(${x}px,${y}px,0)`;raf=Math.abs(tx-x)+Math.abs(ty-y)>.1?requestAnimationFrame(tick):(t0=0)};
+ const tick=t=>{const k=calm.matches?1:1-.84**((t-(t0||t))/16.7);t0=t;x+=(tx-x)*k;y+=(ty-y)*k;g.style.translate=`${x}px ${y}px`;raf=Math.abs(tx-x)+Math.abs(ty-y)>.1?requestAnimationFrame(tick):(t0=0)};
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tx=e.clientX;ty=e.clientY;if(!g.classList.contains('on')){x=tx;y=ty;g.classList.add('on')}
   // Shrink only after a short pause, so crossing the gaps between calendar days doesn't make it pulse.
   if(e.target.closest?.('button,a,input,select,textarea,label,summary,[role=button],.d')){clearTimeout(sm);sm=0;g.classList.add('big')}else if(!sm&&g.classList.contains('big'))sm=setTimeout(()=>{sm=0;g.classList.remove('big')},200);raf||=requestAnimationFrame(tick)},{passive:true});
