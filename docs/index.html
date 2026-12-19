@@ -1021,6 +1021,8 @@ const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'
 // Each step gives up after a while, so a stuck file or prompt can't leave the button spinning.
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 $('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)return;
+ // An empty journal would overwrite the linked backup with nothing.
+ if(!Object.keys(saved()).length)return fsay('Nothing to back up yet: log a day or restore a backup first.');
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
  let h=null;if(canLink){h=bh;
   if(h&&await h.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await h.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted')h=null;
@@ -1162,7 +1164,8 @@ async function supabaseStore(){
   if(w&&!confirm(`${w} not in your account yet will be removed from this browser. Sign out anyway?`))return;
   // Offline, Supabase keeps the login on error; then drop it on this device at least.
   const so=await sb.auth.signOut();if(so.error)await sb.auth.signOut({scope:'local'});
-  for(const k of ['tt1','tt1un','tt1st'])localStorage.removeItem(k);await idb('readwrite',s=>s.clear(),'media').catch(()=>{});location.reload();
+  for(const k of ['tt1','tt1un','tt1st'])localStorage.removeItem(k);await idb('readwrite',s=>s.clear(),'media').catch(()=>{});
+  await idb('readwrite',s=>s.delete('bak')).catch(()=>{});// unlink the backup file, so the next backup asks where to savelocation.reload();
  });
 }
 

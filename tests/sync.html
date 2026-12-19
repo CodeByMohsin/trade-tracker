@@ -27,6 +27,9 @@ window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{
  collection:()=>({onSnapshot(cb){setTimeout(()=>cb({metadata:{},docs:Object.entries(C.docs).map(([id,v])=>({id,data:()=>v}))}),50)}})}:null};
 window.C.docs=JSON.parse(localStorage.getItem('testDocs')||'{}');`;
 
+// Reads or writes the page's browser database ('tt') directly.
+const idbDo = (st, f) => new Promise((ok, no) => { const q = indexedDB.open('tt'); q.onerror = () => no(q.error); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains(st)) { d.close(); return ok(undefined) } const t = d.transaction(st, 'readwrite'), r = f(t.objectStore(st)); t.oncomplete = () => { d.close(); ok(r.result) }; t.onerror = () => { d.close(); no(t.error) } } });
+
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const out = document.getElementById('out'), frame = document.getElementById('app');
 let fails = 0;
@@ -93,10 +96,17 @@ async function boot(html) {
   check('sign-out warns about a file not uploaded', /1 file/.test(asked), asked);
   check('cancel keeps the journal', !!w.localStorage.tt1, null);
 
-  // 6. Sign-out clears this browser.
+  // 6. Sign-out clears this browser and unlinks the backup file.
   w.localStorage.tt1st = JSON.stringify([{ e: '⭐', n: 'Secret' }]);
+  await idbDo('h', s => s.put('linked-file', 'bak'));
   w.confirm = () => true; w.document.getElementById('out').click(); await wait(500);
   check('sign-out clears days, waiting list and sticker names', !w.localStorage.tt1 && !w.localStorage.tt1un && !w.localStorage.tt1st, Object.keys(w.localStorage));
+  check('sign-out unlinks the backup file', (await idbDo('h', s => s.get('bak'))) === undefined, 'still linked');
+
+  // 6b. Save backup refuses an empty journal, so it can't overwrite a good backup with nothing.
+  w = await boot(html); await wait(300);
+  w.document.getElementById('bak').click(); await wait(300);
+  check('empty journal is not backed up', /Nothing to back up/.test(w.document.getElementById('filestat').textContent), w.document.getElementById('filestat').textContent);
 
   // 7. Offline sign-out still drops the login on this device.
   w = await boot(html); w.M.rows = keep; w.M.signIn(); await wait(1200);
