@@ -293,7 +293,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 :root.intro #intro{display:block}
 #intro .iui{position:absolute;left:50%;top:50%;width:min(780px,84vw);translate:-50% -50%;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 #intro .ibar{height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent)}#intro .ibar i{display:block;height:100%;width:0;background:currentColor}
-#intro .itx{display:flex;justify-content:space-between;gap:16px;margin-top:10px}#intro .itx span{white-space:nowrap}#intro .itx span:last-child{opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#intro .itx{display:flex;justify-content:space-between;gap:16px;margin-top:10px}#intro .itx span{white-space:nowrap}#intro .itx span:first-child{flex:none}#intro .itx span:first-child b{display:inline-block;min-width:4ch;font-variant-numeric:tabular-nums}#intro .itx span:last-child{min-width:0;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #intro.out{opacity:0;transition:opacity .5s ease}
 </style></head><body>
 <script>/* Intro on a first visit or a reload; the intro script below tells a hard reload from a plain one. */try{var nv=performance.getEntriesByType('navigation')[0];if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!localStorage.getItem('tt1intro')||nv&&nv.type==='reload'))document.documentElement.classList.add('intro')}catch(e){}</script>
