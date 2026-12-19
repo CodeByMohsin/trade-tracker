@@ -205,7 +205,7 @@ body.filt .h:not(.off),body.filt .d:not(.off),.rk[aria-pressed=true] i{filter:br
 #dim{position:fixed;inset:0;z-index:5;pointer-events:none;background:light-dark(rgb(0 0 0/.35),rgb(0 0 0/.55));opacity:0;transition:opacity .3s}body.filt #dim{opacity:1}
 body.filt :is(.d,.h):not(.off){z-index:6}body.filt .h:not(.off){position:relative}body.filt #stf{position:relative;z-index:7}
 @media(max-width:560px){.mnav{margin-inline-start:auto}#mlabel{flex:1 0 auto;margin-inline-end:0;white-space:nowrap;font-size:clamp(17px,5.4vw,22px)}#stf{order:1;flex-basis:100%;min-width:0}#stfbox{max-width:none}#stfm{transform-origin:top left}}
-.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}
+.d.today{border-color:#facc15;box-shadow:inset 0 0 0 1px #facc15}.d.sel{outline:3px solid var(--ink);outline-offset:1px}body.nosel :is(.d,.h).sel{outline:0}
 .d.p,.d.l,.d.n{color:var(--ink)}.d.p{background:color-mix(in srgb,var(--p) 12%,var(--cell));border-color:color-mix(in srgb,var(--p) 75%,transparent);--gc:var(--p)}.d.l{background:color-mix(in srgb,var(--l) 12%,var(--cell));border-color:color-mix(in srgb,var(--l) 75%,transparent);--gc:var(--l)}.d.n{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--n) 9%,transparent) 0 6px,transparent 6px 12px),var(--cell);border-color:color-mix(in srgb,var(--n) 55%,transparent);--gc:var(--n)}.d.n small.nt{color:var(--mut);font-size:11px;font-weight:500}@media(max-width:480px){.d.n small.nt{font-size:8.5px}}
 .d.p small{color:color-mix(in srgb,var(--p) 70%,#fff)}.d.l small{color:color-mix(in srgb,var(--l) 75%,#fff)}.d.today{border-color:#facc15}
 .hint{color:var(--mut);font-size:14px;margin:12px 0 0}
@@ -773,7 +773,7 @@ const signed=(r,v)=>v===''||v==null||r==='n'?'':r==='l'?-Math.abs(v):r==='p'?Mat
 function pick(k){
  if(k!==sel)discard();
  if(!(k===sel&&draft))mode=isEmpty(data[k]||{})?'edit':'view';
- sel=k;adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();openPanel();
+ sel=k;document.body.classList.remove('nosel');adjPick='o';const d=parse(k);year=d.getFullYear();vm=d.getMonth();render();openPanel();
 }
 function openPanel(){const b=document.body;if(b.classList.contains('open'))return;$('sheet').scrollTop=0;back=document.activeElement;b.classList.add('open');$('sheet').inert=false;$('sheet').focus({preventScroll:true})}
 function hide(){const b=document.body;if(!b.classList.contains('open'))return;b.classList.remove('open');$('sheet').inert=true;hush();if(rec)rec.stop();(document.querySelector(`.d[data-k="${sel}"]`)||back)?.focus?.({preventScroll:true})}
@@ -812,6 +812,8 @@ $('done').addEventListener('click',()=>{commit();toView()});
 $('cancel').addEventListener('click',()=>{discard();toView()});
 $('edit').addEventListener('click',()=>{mode='edit';render();$('sb').focus()});
 $('xclose').addEventListener('click',close);$('bd').addEventListener('click',close);
+// A click on blank space (not a day, button, field or panel) also clears the selected-day outline.
+document.addEventListener('click',ev=>{if(!ev.target.closest('.d,.h,button,a,input,select,textarea,label,dialog,#sheet,#setp'))document.body.classList.add('nosel')});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('open'))close()});
 mobile.addEventListener('change',()=>{close();render()});
 // Sticker filter: dims every day without the chosen sticker, in the month and the year view.
@@ -917,7 +919,7 @@ $('stkf').addEventListener('submit',ev=>{ev.preventDefault();
 new IntersectionObserver(([x])=>$('top').classList.toggle('stuck',!x.isIntersecting)).observe($('topsent'));
 $('hk').addEventListener('click',ev=>{const b=ev.target.closest('.rk,.rkw');if(!b)return;const vs=b.dataset.v?[b.dataset.v]:b.dataset.g.split(' '),on=!vs.every(v=>rf.has(v));vs.forEach(v=>on?rf.add(v):rf.delete(v));
  $('hk').querySelectorAll('.rk').forEach(x=>x.setAttribute('aria-pressed',rf.has(x.dataset.v)));$('hk').querySelectorAll('.rkw').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g.split(' ').every(v=>rf.has(v))));$('hk').classList.toggle('on',rf.size>0);render()});
-$('today').addEventListener('click',()=>{close();const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
+$('today').addEventListener('click',()=>{close();document.body.classList.remove('nosel');const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
 $('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
 $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
 $('prev').addEventListener('click',()=>{year--;render()});
