@@ -289,15 +289,17 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 #glass.on{opacity:1}:root[data-grow=on] #glass.big{scale:1.25}:root[data-grow=none] #glass,:root[data-grow=none] .gopt{display:none}:root[data-lens=zoom] #glass.lq{backdrop-filter:url(#lens) brightness(1.08) saturate(1.15)}body:has(dialog[open]) #glass{opacity:0}}
 @media not ((hover:hover) and (pointer:fine) and (min-width:768px)){.throw.cur{display:none}}
 /* Intro: a first-visit loading screen. The head script turns it on only for a first visit or a reload; the intro script then drops a plain reload. */
-#intro{display:none;position:fixed;inset:0;z-index:2147483000;color:var(--ink);background-color:var(--bg);cursor:pointer;-webkit-user-select:none;user-select:none}
+#intro{display:none;position:fixed;inset:0;z-index:2147483000;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none}
 :root.intro #intro{display:block}
-#intro .iui{position:absolute;left:50%;top:50%;width:min(780px,84vw);translate:-50% -50%;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+/* Two halves that meet on the loading line; at 100% they part, top up and bottom down, like a book opening. The bar rides on the bottom half. */
+#intro .ih{position:absolute;left:0;right:0;background:var(--bg);transition:translate .9s cubic-bezier(.76,0,.24,1)}#intro .it{top:0;height:calc(50% + 1px)}#intro .ib{bottom:0;height:50%}
+#intro.open{pointer-events:none}#intro.open .it{translate:0 -100%}#intro.open .ib{translate:0 100%}
+#intro .iui{position:absolute;left:50%;top:0;width:min(780px,84vw);translate:-50% 0;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 #intro .ibar{height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent)}#intro .ibar i{display:block;height:100%;width:0;background:currentColor}
-#intro .itx{display:flex;justify-content:space-between;gap:16px;margin-top:10px}#intro .itx span{white-space:nowrap}#intro .itx span:first-child{flex:none}#intro .itx span:first-child b{display:inline-block;min-width:4ch;font-variant-numeric:tabular-nums}#intro .itx span:last-child{min-width:0;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#intro.out{opacity:0;transition:opacity .5s ease}
+#intro .itx{display:flex;justify-content:space-between;gap:16px;margin-top:10px}#intro .itx span{white-space:nowrap}#intro .itx span:first-child{flex:none}#intro .itx span:first-child b{display:inline-block;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}#intro .itx span:last-child{min-width:0;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style></head><body>
 <script>/* Intro on a first visit or a reload; the intro script below tells a hard reload from a plain one. */try{var nv=performance.getEntriesByType('navigation')[0];if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!localStorage.getItem('tt1intro')||nv&&nv.type==='reload'))document.documentElement.classList.add('intro')}catch(e){}</script>
-<div id="intro" aria-hidden="true"><div class="iui"><div class="ibar"><i></i></div><div class="itx"><span>&#9656;&#9656; Loading - <b>0</b>%</span><span>codebymohsin.github.io/trade-tracker/journal/<b class="iyr"></b></span></div></div></div>
+<div id="intro" aria-hidden="true"><div class="ih it"></div><div class="ih ib"><div class="iui"><div class="ibar"><i></i></div><div class="itx"><span>&#9656;&#9656; Loading - <b>0</b>%</span><span>codebymohsin.github.io/trade-tracker/journal/<b class="iyr"></b></span></div></div></div></div>
 <canvas id="flow" aria-hidden="true"></canvas>
 <main>
 <div id="topsent" aria-hidden="true"></div>
@@ -1320,9 +1322,9 @@ void main(){vec2 p=gl_FragCoord.xy/uR.y,d=p-uM.xy;float w=exp(-dot(d,d)*5.)*(.3+
  const end=()=>{R.classList.remove('intro');box.remove()};if(!first&&!hard)return end();
  try{localStorage.setItem('tt1intro','1')}catch{}
  const bar=box.querySelector('.ibar i'),pc=box.querySelector('.itx b');box.querySelector('.iyr').textContent=new Date().getFullYear();
- // The bar fills in 1.2 s, holds a beat at 100%, then the screen fades into the journal. A click or a key skips it.
+ // The bar fills in 1.2 s, holds a beat at 100%, then the screen opens along the bar. A click or a key skips it.
  const L=1200,ez=v=>v<.5?4*v*v*v:1-(-2*v+2)**3/2;let t0=0,raf=0,gone=0;
- const out=()=>{if(gone)return;gone=1;cancelAnimationFrame(raf);box.classList.add('out');setTimeout(end,500)};
+ const out=()=>{if(gone)return;gone=1;cancelAnimationFrame(raf);box.classList.add('open');setTimeout(end,950)};
  box.addEventListener('click',out);addEventListener('keydown',out,{once:true});
  const f=t=>{t0||=t;const p=ez(Math.min(1,(t-t0)/L));bar.style.width=p*100+'%';pc.textContent=Math.round(p*100);if(p>=1)return setTimeout(out,250);raf=requestAnimationFrame(f)};
  raf=requestAnimationFrame(f);
