@@ -99,7 +99,9 @@ async function boot(html) {
   // 6. Sign-out clears this browser and unlinks the backup file.
   w.localStorage.tt1st = JSON.stringify([{ e: '⭐', n: 'Secret' }]);
   await idbDo('h', s => s.put('linked-file', 'bak'));
-  w.confirm = () => true; w.document.getElementById('out').click(); await wait(500);
+  let reloaded = false; frame.onload = () => { reloaded = true };
+  w.confirm = () => true; w.document.getElementById('out').click(); await wait(1000);
+  check('sign-out reloads the page', reloaded, 'old journal still on screen');
   check('sign-out clears days, waiting list and sticker names', !w.localStorage.tt1 && !w.localStorage.tt1un && !w.localStorage.tt1st, Object.keys(w.localStorage));
   check('sign-out unlinks the backup file', (await idbDo('h', s => s.get('bak'))) === undefined, 'still linked');
 
@@ -111,7 +113,7 @@ async function boot(html) {
   // 7. Offline sign-out still drops the login on this device.
   w = await boot(html); w.M.rows = keep; w.M.signIn(); await wait(1200);
   window.signOuts = []; w.M.fail = true; w.confirm = () => true;
-  w.document.getElementById('out').click(); await wait(500);
+  w.document.getElementById('out').click(); await wait(1000);
   check('offline sign-out falls back to this device', window.signOuts.join() === 'global,local', window.signOuts);
 
   // 8. claude.ai artifact storage: a newer saved copy beats an older waiting one; others are sent.
