@@ -934,14 +934,14 @@ $('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
 let bh=null;
-// Change file: shown once backups go to a saved file; forgets it and asks where to save the next one.
+// Change file: shown once backups go to a saved file; asks where to save, and keeps the old file if you cancel.
 // Save backup with a linked file asks first: replace it, or save a new file. bakOk skips the question once.
-let bakOk=false;
+let bakOk=false,bakNew=false;
 $('bakx').addEventListener('click',()=>$('bakd').close());
 $('bakover').addEventListener('click',()=>{$('bakd').close();bakOk=true;$('bak').click()});
 $('baknew').addEventListener('click',()=>{$('bakd').close();$('chg').click()});
 const showChg=()=>{$('chg').hidden=!bh;$('chg').title=bh?'Backups go to '+bh.name:''};
-$('chg').addEventListener('click',()=>{bh=null;showChg();idb('readwrite',s=>s.delete('bak')).catch(()=>{});$('bak').click()});
+$('chg').addEventListener('click',()=>{bakNew=true;$('bak').click()});
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 // Opens the page's IndexedDB; if a store is missing (an old or damaged database) it upgrades once to add it.
 // Every path settles, so callers never wait forever.
@@ -1059,12 +1059,12 @@ async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=n
 const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav','audio/x-m4a':'m4a','audio/aiff':'aif','audio/x-caf':'caf','audio/aac':'aac','video/quicktime':'mov','video/mp4':'mp4','video/webm':'webm'};
 // Each step gives up after a while, so a stuck file or prompt can't leave the button spinning.
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
-$('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)return;
+$('bak').addEventListener('click',async()=>{const b=$('bak'),nw=bakNew;bakNew=false;if(b.dataset.run)return;
  // An empty journal would overwrite the linked backup with nothing.
  if(!Object.keys(saved()).length)return fsay('Nothing to back up yet: log a day or restore a backup first.');
- if(canLink&&bh&&!bakOk){$('bakn').textContent=bh.name;return $('bakd').showModal()}bakOk=false;
+ if(canLink&&bh&&!bakOk&&!nw){$('bakn').textContent=bh.name;return $('bakd').showModal()}bakOk=false;
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
- let h=null;if(canLink){h=bh;
+ let h=null;if(canLink){h=nw?null:bh;
   if(h&&await h.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await h.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted')h=null;
   if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;showChg();idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
  b.dataset.run='1';let okd=false;fsay('Making the backup…');
@@ -1178,8 +1178,7 @@ async function supabaseStore(){
  };
  // Sign-in plays the welcome animation only when you are watching Settings.
  const play=(el,c,ms)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)};
- sb.auth.onAuthStateChange((ev,session)=>{if(ev==='TOKEN_REFRESHED')return;const was=$('who').hidden;show(session);if(session&&was&&ev==='SIGNED_IN'&&!$('setp').hidden)play($('who'),'hi',1100)});
- if(sessionStorage.getItem('tt1bye')){sessionStorage.removeItem('tt1bye');$('setb').click();play($('auth'),'hi',700)}
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='TOKEN_REFRESHED')return;const was=$('who').hidden;show(session);if(!session&&bye){bye=false;play($('auth'),'hi',700)}if(session&&was&&ev==='SIGNED_IN'&&!$('setp').hidden)play($('who'),'hi',1100)});
  // Pick up changes made on another device when you come back to this tab.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remote)load()});
  $('gsign').addEventListener('click',async()=>{
@@ -1208,13 +1207,16 @@ async function supabaseStore(){
   // Offline, Supabase keeps the login on error; then drop it on this device at least.
   const o=$('out');o.disabled=true;o.textContent='Signing out…';$('who').classList.add('bye');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(ok=>setTimeout(ok,450));
-  const so=await sb.auth.signOut();if(so.error)await sb.auth.signOut({scope:'local'});
+  // A network that never answers would leave the button stuck, so give up after 5 seconds.
+  const so=await within(sb.auth.signOut(),5000);if(!so||so.error)await sb.auth.signOut({scope:'local'});
   for(const k of ['tt1','tt1un','tt1st'])localStorage.removeItem(k);await idb('readwrite',s=>s.clear(),'media').catch(()=>{});
   await idb('readwrite',s=>s.delete('bak')).catch(()=>{});// unlink the backup file, so the next backup asks where to save
   sessionStorage.setItem('tt1bye','1');location.reload();
  });
 }
 
+// Just signed out: reopen Settings on the sign-in button. Read now, so an offline reload can't leave it for later.
+let bye=!!sessionStorage.getItem('tt1bye');sessionStorage.removeItem('tt1bye');if(bye)$('setb').click();
 if(window.claude)claudeStore();
 else if(SUPABASE_URL&&SUPABASE_ANON_KEY){$('sbforget').hidden=BUILT;supabaseStore().catch(()=>{say('Could not reach that Supabase project; saved in this browser only. Check the URL and key:');$('sbcfg').hidden=false;$('sburl').value=SUPABASE_URL})}
 else local();
@@ -1233,7 +1235,7 @@ else local();
   let sz=0;fit=()=>{const w=g.offsetWidth;if(!w||w===sz)return;sz=w;for(const el of [document.getElementById('lens'),document.getElementById('lensmap')]){el.setAttribute('width',w);el.setAttribute('height',w)}document.getElementById('lensd').setAttribute('scale',(w/2*(1-1/1.6)/.496).toFixed(1))}}
  const calm=matchMedia('(prefers-reduced-motion: reduce)');let x=0,y=0,tx=0,ty=0,raf=0,t0=0,sm=0;
  const tick=t=>{const k=calm.matches?1:1-.84**((t-(t0||t))/16.7);t0=t;x+=(tx-x)*k;y+=(ty-y)*k;g.style.translate=`${x}px ${y}px`;raf=Math.abs(tx-x)+Math.abs(ty-y)>.1?requestAnimationFrame(tick):(t0=0)};
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||document.documentElement.dataset.grow==='none')return;
   // Hidden over Settings and the day editor, where you read and type; it comes back on your pointer when you leave them.
   if(e.target.closest?.('#setp,#sheet'))return g.classList.remove('on');fit();tx=e.clientX;ty=e.clientY;if(!g.classList.contains('on')){x=tx;y=ty;g.classList.add('on')}
   // Grows over buttons when Settings says so; shrinks only after a short pause, so crossing the gaps between calendar days doesn't make it pulse.

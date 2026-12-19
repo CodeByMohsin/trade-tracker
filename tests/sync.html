@@ -15,7 +15,7 @@ const q=()=>{const st={};const o={select(){return o},order(){return o},range(a,b
   else{const s=[...M.rows].sort((x,y)=>x.day<y.day?-1:1);r={data:s.slice(st.a,st.b+1),error:null}}return Promise.resolve(r).then(ok,no)},
  upsert(v){st.up=v;return o},delete(){st.del=1;return o}};return o};
 window.supabase={createClient:()=>({from:()=>q(),
- auth:{onAuthStateChange(cb){M.cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',M.session))},signOut(o){parent.signOuts.push(o?.scope||'global');if(M.fail&&o?.scope!=='local')return Promise.resolve({error:{message:'offline'}});M.session=null;M.cbs.forEach(c=>c('SIGNED_OUT',null));return Promise.resolve({})},signInWithOAuth(){return Promise.resolve({error:null})}},
+ auth:{onAuthStateChange(cb){M.cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',M.session))},signOut(o){parent.signOuts.push(o?.scope||'global');if(M.hang&&o?.scope!=='local')return new Promise(()=>{});if(M.fail&&o?.scope!=='local')return Promise.resolve({error:{message:'offline'}});M.session=null;M.cbs.forEach(c=>c('SIGNED_OUT',null));return Promise.resolve({})},signInWithOAuth(){return Promise.resolve({error:null})}},
  storage:{from:()=>({upload:()=>Promise.resolve({error:{message:'offline'}}),download:()=>Promise.resolve({error:{}}),remove:()=>Promise.resolve({})})}})};
 M.signIn=()=>{M.session={user:{id:'u1',email:'t@example.com',user_metadata:{}}};M.cbs.forEach(c=>c('SIGNED_IN',M.session))};
 const ce=document.createElement.bind(document);document.createElement=t=>{const e=ce(t);if(t==='script')Object.defineProperty(e,'src',{set(v){if(v.includes('supabase-js'))setTimeout(()=>e.onload());else e.setAttribute('src',v)}});return e};`;
@@ -26,6 +26,11 @@ window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{
  doc:p=>({set:v=>{C.sets.push([p.split('/').pop(),v]);C.docs[p.split('/').pop()]=v;return Promise.resolve()},delete:()=>Promise.resolve()}),
  collection:()=>({onSnapshot(cb){setTimeout(()=>cb({metadata:{},docs:Object.entries(C.docs).map(([id,v])=>({id,data:()=>v}))}),50)}})}:null};
 window.C.docs=JSON.parse(localStorage.getItem('testDocs')||'{}');`;
+
+// Fake file picker and backup files: records which file each backup was written to.
+const FILES = `window.FS={picks:0,writes:[],next:'old.zip',cancel:false};
+const mk=n=>({name:n,queryPermission:async()=>'granted',requestPermission:async()=>'granted',createWritable:async()=>({write:async()=>{FS.writes.push(n)},close:async()=>{}})});
+window.showSaveFilePicker=async()=>{FS.picks++;if(FS.cancel)throw new DOMException('cancelled','AbortError');return mk(FS.next)};`;
 
 // Reads or writes the page's browser database ('tt') directly.
 const idbDo = (st, f) => new Promise((ok, no) => { const q = indexedDB.open('tt'); q.onerror = () => no(q.error); q.onsuccess = () => { const d = q.result; if (!d.objectStoreNames.contains(st)) { d.close(); return ok(undefined) } const t = d.transaction(st, 'readwrite'), r = f(t.objectStore(st)); t.oncomplete = () => { d.close(); ok(r.result) }; t.onerror = () => { d.close(); no(t.error) } } });
@@ -110,11 +115,35 @@ async function boot(html) {
   w.document.getElementById('bak').click(); await wait(300);
   check('empty journal is not backed up', /Nothing to back up/.test(w.document.getElementById('filestat').textContent), w.document.getElementById('filestat').textContent);
 
+  // 6c. The Save backup question: Cancel writes nothing, Replace writes the same file, a cancelled new file keeps the old one.
+  localStorage.clear();
+  localStorage.tt1 = JSON.stringify({ [day(5)]: { r: 'p', amt: 10, note: 'backup me', start: '', end: '' } });
+  w = await boot(html.replace('<script>', '<script>' + FILES + '<\/script><script>')); await wait(300);
+  const B = id => w.document.getElementById(id), save = async () => { B('bak').click(); await wait(700) };
+  await save();
+  check('first backup asks where to save', w.FS.picks === 1 && w.FS.writes.join() === 'old.zip', w.FS);
+  await save(); const asked1 = B('bakd').open; B('bakx').click(); await wait(300);
+  check('backup asks before replacing; Cancel writes nothing', asked1 && w.FS.writes.length === 1, { asked1, writes: w.FS.writes });
+  await save(); B('bakover').click(); await wait(700);
+  check('Replace file writes the same file', w.FS.picks === 1 && w.FS.writes.join() === 'old.zip,old.zip', w.FS);
+  w.FS.cancel = true; await save(); B('baknew').click(); await wait(700); w.FS.cancel = false;
+  await save(); const kept = B('bakd').open && B('bakn').textContent; B('bakx').click(); await wait(300);
+  check('cancelled new file keeps the old one', kept === 'old.zip' && w.FS.writes.length === 2, { kept, writes: w.FS.writes });
+  w.FS.next = 'new.zip'; await save(); B('baknew').click(); await wait(700);
+  check('Save as new file writes a new file', w.FS.writes.at(-1) === 'new.zip', w.FS.writes);
+
   // 7. Offline sign-out still drops the login on this device.
   w = await boot(html); w.M.rows = keep; w.M.signIn(); await wait(1200);
   window.signOuts = []; w.M.fail = true; w.confirm = () => true;
   w.document.getElementById('out').click(); await wait(1000);
   check('offline sign-out falls back to this device', window.signOuts.join() === 'global,local', window.signOuts);
+
+  // 7b. A network that never answers can't leave Sign out stuck: it gives up and signs out on this device.
+  w = await boot(html); w.M.rows = keep; w.M.signIn(); await wait(1200);
+  window.signOuts = []; w.M.hang = true; w.confirm = () => true;
+  let gone = false; frame.onload = () => { gone = true };
+  w.document.getElementById('out').click(); await wait(6500);
+  check('sign-out gives up on a silent network', gone && window.signOuts.join() === 'global,local', { gone, signOuts: window.signOuts });
 
   // 8. claude.ai artifact storage: a newer saved copy beats an older waiting one; others are sent.
   const plain = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
