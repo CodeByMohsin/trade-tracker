@@ -263,6 +263,10 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 }
 @media(max-width:480px){.stats div{padding:12px}.d{padding:4px 4px}.d{gap:3px;padding:4px 1px}.d b{font-size:13px}.d small{font-size:9.5px;letter-spacing:-.04em}.d em{display:none}.g{gap:4px}}
 @media(prefers-reduced-motion:reduce){aside,body.open aside,.backdrop{transition:none}}
+/* Glass cursor: a lens that trails the mouse. Mouse only; touch screens never see it. */
+#glass{display:none}
+@media(hover:hover) and (pointer:fine){#glass{display:block;position:fixed;z-index:9999;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s,scale .4s cubic-bezier(.2,1.4,.4,1);-webkit-backdrop-filter:blur(1.5px) saturate(1.6) brightness(1.06);backdrop-filter:blur(1.5px) saturate(1.6) brightness(1.06);box-shadow:inset 1.5px -1.5px 1px rgb(255 255 255/.55),inset -1px 1px 1px rgb(0 0 0/.2),inset 0 0 14px rgb(255 255 255/.1),0 8px 20px rgb(0 0 0/.16)}
+#glass.lq{backdrop-filter:url(#lens) blur(.4px) saturate(1.6) brightness(1.06)}#glass.on{opacity:1}#glass.big{scale:1.45}#glass.down{scale:.85}body:has(dialog[open]) #glass{opacity:0}}
 </style></head><body>
 <main>
 <div id="topsent" aria-hidden="true"></div>
@@ -1208,5 +1212,21 @@ if(window.claude)claudeStore();
 else if(SUPABASE_URL&&SUPABASE_ANON_KEY){$('sbforget').hidden=BUILT;supabaseStore().catch(()=>{say('Could not reach that Supabase project; saved in this browser only. Check the URL and key:');$('sbcfg').hidden=false;$('sburl').value=SUPABASE_URL})}
 else local();
 }
+</script>
+<div id="glass" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage id="lensmap" x="0" y="0" width="64" height="64" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<script>
+// Glass cursor: eases toward the mouse each frame, so it lags a little behind.
+(()=>{const g=document.getElementById('glass');if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+ // Only Chromium can bend the page through an SVG filter; Safari and Firefox keep the plain frosted lens.
+ if(navigator.userAgentData){const N=96,c=document.createElement('canvas');c.width=c.height=N;const x2=c.getContext('2d'),im=x2.createImageData(N,N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const nx=(i+.5)/N*2-1,ny=(j+.5)/N*2-1,r=Math.hypot(nx,ny),d=r<1?r**3:0,o=(j*N+i)*4;im.data[o]=128-nx*d*127;im.data[o+1]=128-ny*d*127;im.data[o+2]=128;im.data[o+3]=255}
+  x2.putImageData(im,0,0);document.getElementById('lensmap').setAttribute('href',c.toDataURL());g.classList.add('lq')}
+ const calm=matchMedia('(prefers-reduced-motion: reduce)');let x=0,y=0,tx=0,ty=0,raf=0,t0=0;
+ const tick=t=>{const k=calm.matches?1:1-.84**((t-(t0||t))/16.7);t0=t;x+=(tx-x)*k;y+=(ty-y)*k;g.style.transform=`translate3d(${x}px,${y}px,0)`;raf=Math.abs(tx-x)+Math.abs(ty-y)>.1?requestAnimationFrame(tick):(t0=0)};
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tx=e.clientX;ty=e.clientY;if(!g.classList.contains('on')){x=tx;y=ty;g.classList.add('on')}
+  g.classList.toggle('big',!!e.target.closest?.('button,a,input,select,textarea,label,summary,[role=button],.d'));raf||=requestAnimationFrame(tick)},{passive:true});
+ document.documentElement.addEventListener('mouseleave',()=>g.classList.remove('on'));
+ addEventListener('pointerdown',()=>g.classList.add('down'));addEventListener('pointerup',()=>g.classList.remove('down'));
+})();
 </script>
 </body></html>
