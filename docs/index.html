@@ -265,7 +265,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 @media(prefers-reduced-motion:reduce){aside,body.open aside,.backdrop{transition:none}}
 /* Glass cursor: a lens that trails the mouse. Mouse only; touch screens never see it. */
 #glass{display:none}
-@media(hover:hover) and (pointer:fine){#glass{display:block;position:fixed;z-index:9999;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s,scale .4s cubic-bezier(.2,1.4,.4,1);-webkit-backdrop-filter:blur(1.5px) saturate(1.6) brightness(1.06);backdrop-filter:blur(1.5px) saturate(1.6) brightness(1.06);box-shadow:inset 1.5px -1.5px 1px rgb(255 255 255/.55),inset -1px 1px 1px rgb(0 0 0/.2),inset 0 0 14px rgb(255 255 255/.1),0 8px 20px rgb(0 0 0/.16)}
+@media(hover:hover) and (pointer:fine) and (min-width:768px){#glass{display:block;position:fixed;z-index:9999;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s,scale .4s cubic-bezier(.2,1.4,.4,1);-webkit-backdrop-filter:blur(1.5px) saturate(1.6) brightness(1.06);backdrop-filter:blur(1.5px) saturate(1.6) brightness(1.06);box-shadow:inset 1.5px -1.5px 1px rgb(255 255 255/.55),inset -1px 1px 1px rgb(0 0 0/.2),inset 0 0 14px rgb(255 255 255/.1),0 8px 20px rgb(0 0 0/.16)}
 #glass.lq{backdrop-filter:url(#lens) blur(.4px) saturate(1.6) brightness(1.06)}#glass.on{opacity:1}#glass.big{scale:1.45}#glass.down{scale:.85}body:has(dialog[open]) #glass{opacity:0}}
 </style></head><body>
 <main>
