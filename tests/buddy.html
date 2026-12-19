@@ -28,8 +28,8 @@ function buttons() {
 
 (async () => {
   let html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
-  // The idle timer waits 8-20 s; let its first round run after 10 ms so the test does not sit around.
-  html = html.replace('<script>', '<script>{const st=window.setTimeout;let once=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("dataset.t")?(once=0,10):t,...a)}<\/script><script>');
+  // The idle timer waits 8-20 s; let its first round run after 10 ms so the test does not sit around. The page also does one trick about 0.9 s after load.
+  html = html.replace('<script>', '<script>{const st=window.setTimeout;let once=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("idle()")?(once=0,10):t,...a)}<\/script><script>');
   localStorage.clear();
   frame.srcdoc = html; await new Promise(r => frame.onload = r);
   const w = frame.contentWindow, b = w.document.getElementById('buddy'), names = el => [...el.getAnimations()].map(a => a.animationName);
