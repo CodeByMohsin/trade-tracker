@@ -261,7 +261,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div id="setp" class="setp" role="dialog" aria-modal="true" aria-label="Settings" hidden>
  <div class="sethd"><h2>Settings</h2><button type="button" id="setx" class="ic ghost" aria-label="Close settings">✕</button></div>
 <div class="setsec" aria-labelledby="sdata">
- <h3 id="sdata">Your data</h3><div class="setbtns"><button id="bak" class="ghost">Save backup</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <h3 id="sdata">Your data</h3><div class="setbtns"><button id="bak" class="ghost">Save backup</button><button id="chg" class="ghost" hidden>Change file</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
  <p class="note" id="filestat" aria-live="polite"></p>
   <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
@@ -903,6 +903,9 @@ $('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
 let bh=null;
+// Change file: shown once backups go to a saved file; forgets it and asks where to save the next one.
+const showChg=()=>{$('chg').hidden=!bh;$('chg').title=bh?'Backups go to '+bh.name:''};
+$('chg').addEventListener('click',()=>{bh=null;showChg();idb('readwrite',s=>s.delete('bak')).catch(()=>{});$('bak').click()});
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 // Opens the page's IndexedDB; if a store is missing (an old or damaged database) it upgrades once to add it.
 // Every path settles, so callers never wait forever.
@@ -1026,7 +1029,7 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)re
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
  let h=null;if(canLink){h=bh;
   if(h&&await h.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await h.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted')h=null;
-  if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
+  if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;showChg();idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
  b.dataset.run='1';let okd=false;fsay('Making the backup…');
  try{const S=saved(),te=new TextEncoder(),files=[{name:'trades.csv',data:te.encode(toCSV())}],list=[];let miss=0;
   const all=Object.keys(S).sort().flatMap(k=>(S[k].media||[]).map((m,i)=>[k,m,i]));let at=0;
@@ -1045,7 +1048,7 @@ $('bak').addEventListener('click',async()=>{const b=$('bak');if(b.dataset.run)re
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
   if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay('')}
   const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay('')
- }catch(e){if(e?.code!=='declined'&&h){bh=null;idb('readwrite',s=>s.delete('bak')).catch(()=>{})}// forget a file that can no longer be written, so the next click asks again
+ }catch(e){if(e?.code!=='declined'&&h){bh=null;showChg();idb('readwrite',s=>s.delete('bak')).catch(()=>{})}// forget a file that can no longer be written, so the next click asks again
   fsay(e?.code==='declined'?'Backup cancelled.':h?`Couldn't save to ${h.name} (it may have been moved, deleted or open in another app). Click Save backup again to choose where to save it.`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
  const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
@@ -1059,7 +1062,7 @@ async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}cat
  if(n){upMedia();render();fsay($('filestat').textContent.replace(/\.$/,'')+`, with ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}.`)}
  return true}
 if(canLink){
- idb('readonly',s=>s.get('bak')).then(h=>{if(h)bh=h}).catch(()=>{});
+ idb('readonly',s=>s.get('bak')).then(h=>{if(h){bh=h;showChg()}}).catch(()=>{});
  idb('readwrite',s=>s.delete('file')).catch(()=>{});
 }
 try{data=JSON.parse(localStorage.getItem('tt1')||'{}')}catch{}
