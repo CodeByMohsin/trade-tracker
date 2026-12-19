@@ -110,12 +110,12 @@ async function boot(html) {
   check('sign-out clears days, waiting list and sticker names', !w.localStorage.tt1 && !w.localStorage.tt1un && !w.localStorage.tt1st, Object.keys(w.localStorage));
   check('sign-out unlinks the backup file', (await idbDo('h', s => s.get('bak'))) === undefined, 'still linked');
 
-  // 6b. Save backup refuses an empty journal, so it can't overwrite a good backup with nothing.
+  // 6b. Export refuses an empty journal, so it can't overwrite a good backup with nothing.
   w = await boot(html); await wait(300);
   w.document.getElementById('bak').click(); await wait(300);
-  check('empty journal is not backed up', /Nothing to back up/.test(w.document.getElementById('filestat').textContent), w.document.getElementById('filestat').textContent);
+  check('empty journal is not backed up', /Nothing to export/.test(w.document.getElementById('filestat').textContent), w.document.getElementById('filestat').textContent);
 
-  // 6c. The Save backup question: Cancel writes nothing, Replace writes the same file, a cancelled new file keeps the old one.
+  // 6c. The Export question: Cancel writes nothing, Replace writes the same file, a cancelled new file keeps the old one.
   localStorage.clear();
   localStorage.tt1 = JSON.stringify({ [day(5)]: { r: 'p', amt: 10, note: 'backup me', start: '', end: '' } });
   w = await boot(html.replace('<script>', '<script>' + FILES + '<\/script><script>')); await wait(300);

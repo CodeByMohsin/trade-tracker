@@ -77,11 +77,10 @@ Nothing is saved until you press **Save**. Closing the panel throws away the cha
 It's the same page. Open the live link in Safari and use **Share → Add to Home Screen** to open it like an app. Days open as a sheet from the bottom.
 
 ### Your data stays yours
-<img src="screenshots/settings.png" alt="Settings: CSV, backup and import, theme patterns and glows, recordings folder" width="330" align="right">
+<img src="screenshots/settings.png" alt="Settings: export and import, theme patterns and glows, recordings folder" width="330" align="right">
 
-- **Save the CSV:** in Chrome or Edge, the file you pick stays up to date after every change.
-- **Save backup:** one .zip with the CSV plus every screenshot and voice note.
-- **Import:** takes either the CSV or a backup, and can be undone.
+- **Export:** one .zip with the CSV plus every screenshot and voice note.
+- **Import:** takes either the CSV or an export, and can be undone.
 - **Sync (optional):** sign in with Google to save to Supabase and use the same journal on every device. Without it, everything stays in this browser.
 
 <br clear="right">
@@ -108,7 +107,7 @@ The sync tests run the page against a fake Supabase in your browser. From the re
 
 ## Roadmap
 
-- [x] CSV export, backup and import
+- [x] CSV and zip export, and import
 - [x] Sign-in and cloud sync
 - [x] More than one trade per day, with commissions
 - [x] Market mood, plan check and stickers, with tables for each

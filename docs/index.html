@@ -281,12 +281,12 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div class="sethd"><h2>Settings</h2><button type="button" id="setx" class="ic ghost" aria-label="Close settings">✕</button></div>
  <div id="who" hidden><span id="whobg" aria-hidden="true"></span><span class="avr"><span class="av" id="av" aria-hidden="true"></span></span><span class="aw"><span id="whoname"></span><small id="whoami"></small></span></div>
 <div class="setsec" aria-labelledby="sdata">
- <h3 id="sdata">Your data</h3><div class="setbtns"><button id="bak" class="ghost">Save backup</button><button id="chg" class="ghost" hidden>Change file</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
+ <h3 id="sdata">Your data</h3><div class="setbtns"><button id="bak" class="ghost">Export</button><button id="chg" class="ghost" hidden>Change file</button><button id="imp" class="ghost" aria-expanded="false" aria-controls="impbox">Import</button></div>
  <p class="note" id="filestat" aria-live="polite"></p>
   <div class="choice" id="impbox" hidden>
   <button id="imppaste" class="opt" aria-expanded="false" aria-controls="pastebox"><b>Paste CSV text</b><span>Rows copied from a spreadsheet or a saved CSV.</span></button>
   <button id="impfile" class="opt"><b>Upload a CSV file</b><span>Choose a .csv file, such as a trades.csv you saved.</span></button>
-  <button id="impzip" class="opt"><b>Restore a backup</b><span>Choose a trade-tracker-backup.zip: brings back your days plus every screenshot and voice note.</span></button>
+  <button id="impzip" class="opt"><b>Restore an export</b><span>Choose a trade-tracker-export.zip (or an older trade-tracker-backup.zip): brings back your days plus every screenshot and voice note.</span></button>
   <div class="wide" id="pastebox" hidden>
    <textarea id="imptext" rows="5" spellcheck="false" placeholder="Paste CSV here. First row: date,result,amount,start_balance,end_balance,note" aria-label="CSV to import"></textarea>
    <div class="row"><button id="impgo">Import</button><button id="impcancel" class="ghost">Cancel</button></div>
@@ -376,8 +376,8 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  </aside>
 </div>
 <dialog id="bakd" aria-labelledby="bakdh">
- <div class="hd"><h2 id="bakdh">Save backup</h2></div>
- <p class="note">Your backups go to <b id="bakn"></b>. Replace it with your journal as it is now, or keep it and save a new file?</p>
+ <div class="hd"><h2 id="bakdh">Export</h2></div>
+ <p class="note">Your exports go to <b id="bakn"></b>. Replace it with your journal as it is now, or keep it and save a new file?</p>
  <div class="row end"><button type="button" id="bakx" class="ghost">Cancel</button><button type="button" id="baknew" class="ghost">Save as new file</button><button type="button" id="bakover">Replace file</button></div>
 </dialog>
 <dialog id="stkd" aria-labelledby="stkdh"><form id="stkf">
@@ -863,7 +863,7 @@ $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
 $('prev').addEventListener('click',()=>{year--;render()});
 $('next').addEventListener('click',()=>{year++;render()});
 close();
-// ---- CSV: live copy of every day, import, and an optional linked file ----
+// ---- CSV and export: import, and the linked export file ----
 // Notes starting with = + - @ get a leading ' so spreadsheets don't run them as formulas; import strips it again.
 const cell=v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commissions,trades,followed_plan,mood';
@@ -935,12 +935,12 @@ $('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target
 // The handle is kept in IndexedDB so it can be reconnected next visit.
 let bh=null;
 // Change file: shown once backups go to a saved file; asks where to save, and keeps the old file if you cancel.
-// Save backup with a linked file asks first: replace it, or save a new file. bakOk skips the question once.
+// Export with a linked file asks first: replace it, or save a new file. bakOk skips the question once.
 let bakOk=false,bakNew=false;
 $('bakx').addEventListener('click',()=>$('bakd').close());
 $('bakover').addEventListener('click',()=>{$('bakd').close();bakOk=true;$('bak').click()});
 $('baknew').addEventListener('click',()=>{$('bakd').close();$('chg').click()});
-const showChg=()=>{$('chg').hidden=!bh;$('chg').title=bh?'Backups go to '+bh.name:''};
+const showChg=()=>{$('chg').hidden=!bh;$('chg').title=bh?'Exports go to '+bh.name:''};
 $('chg').addEventListener('click',()=>{bakNew=true;$('bak').click()});
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 // Opens the page's IndexedDB; if a store is missing (an old or damaged database) it upgrades once to add it.
@@ -1061,16 +1061,16 @@ const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 $('bak').addEventListener('click',async()=>{const b=$('bak'),nw=bakNew;bakNew=false;if(b.dataset.run)return;
  // An empty journal would overwrite the linked backup with nothing.
- if(!Object.keys(saved()).length)return fsay('Nothing to back up yet: log a day or restore a backup first.');
+ if(!Object.keys(saved()).length)return fsay('Nothing to export yet: log a day or restore an export first.');
  if(canLink&&bh&&!bakOk&&!nw){$('bakn').textContent=bh.name;return $('bakd').showModal()}bakOk=false;
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
  let h=null;if(canLink){h=nw?null:bh;
   if(h&&await h.queryPermission({mode:'readwrite'}).catch(()=>'')!=='granted'&&await h.requestPermission({mode:'readwrite'}).catch(()=>'')!=='granted')h=null;
-  if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-backup.zip',types:[{description:'Backup',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Backup cancelled.')}bh=h;showChg();idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
- b.dataset.run='1';let okd=false;fsay('Making the backup…');
+  if(!h){try{h=await showSaveFilePicker({suggestedName:'trade-tracker-export.zip',types:[{description:'Export',accept:{'application/zip':['.zip']}}]})}catch{return fsay('Export cancelled.')}bh=h;showChg();idb('readwrite',s=>s.put(h,'bak')).catch(()=>{})}}
+ b.dataset.run='1';let okd=false;fsay('Exporting…');
  try{const S=saved(),te=new TextEncoder(),files=[{name:'trades.csv',data:te.encode(toCSV())}],list=[];let miss=0;
   const all=Object.keys(S).sort().flatMap(k=>(S[k].media||[]).map((m,i)=>[k,m,i]));let at=0;
-  for(const[k,m,i]of all){fsay(`Making the backup… file ${++at} of ${all.length}`);
+  for(const[k,m,i]of all){fsay(`Exporting… file ${++at} of ${all.length}`);
    let bl=await within(idb('readonly',s=>s.get(m.id),'media').catch(()=>null),8000);if(!bl&&remote?.download)bl=await within(remote.download(m.id).catch(()=>null),30000);
    if(!bl){miss++;continue}const t=(bl.type||'').split(';')[0],name=`media/${k}/${pad(i+1)}-${({a:'voice',i:'screenshot',v:'screen-recording'})[m.kind]||'file'}.${EXT[t]||({a:'webm',i:'png',v:'mov'})[m.kind]||'bin'}`;
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day:k,id:m.id,kind:m.kind,at:m.at||0,type:t,file:name})}
@@ -1080,16 +1080,16 @@ $('bak').addEventListener('click',async()=>{const b=$('bak'),nw=bakNew;bakNew=fa
    const t=(bl.type||'').split(';')[0],kd=t.startsWith('image/')?'i':t.startsWith('video/')?'v':'a',ms=parseInt(id.slice(0,-5),36),at=ms>1.5e12&&ms<4e12?ms:0,day=at?key(new Date(at)):'',name=`media/not-on-a-day/${day||'unknown'}-${pad(++lost)}-${({a:'voice',i:'screenshot',v:'screen-recording'})[kd]}.${EXT[t]||({a:'webm',i:'png',v:'mov'})[kd]}`;
    files.push({name,data:new Uint8Array(await bl.arrayBuffer())});list.push({day,id,kind:kd,at,type:t,file:name,lost:true})}
   files.push({name:'backup.json',data:te.encode(JSON.stringify({app:'trade-tracker',version:1,media:list},null,1))});
-  const zip=makeZip(files),name=bh?.name||'trade-tracker-backup.zip',n=list.length,nd=Object.keys(S).length;
-  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Saving a backup needs the page open in a browser.');fsay('Confirm the download in the dialog to save the backup.');await dl.save({filename:name,data:zip});okd=true;return fsay('')}
+  const zip=makeZip(files),name=bh?.name||'trade-tracker-export.zip',n=list.length,nd=Object.keys(S).length;
+  if(window.claude){const dl=await within(window.claude.use('downloads').catch(()=>null),15000);if(!dl)return fsay('Exporting needs the page open in a browser.');fsay('Confirm the download in the dialog to save the export.');await dl.save({filename:name,data:zip});okd=true;return fsay('')}
   // Chrome/Edge: the first backup picks a file; later ones overwrite that same file.
   if(h){fsay(`Writing ${h.name}…`);const done=await within((async()=>{const w=await h.createWritable();await w.write(zip);await w.close();return true})(),60000);if(!done)return fsay(`Writing ${h.name} took too long. Check the file isn't open in another app, then try again.`);okd=true;return fsay('')}
   const a=document.createElement('a');a.href=URL.createObjectURL(zip);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);okd=true;fsay('')
  }catch(e){if(e?.code!=='declined'&&h){bh=null;showChg();idb('readwrite',s=>s.delete('bak')).catch(()=>{})}// forget a file that can no longer be written, so the next click asks again
-  fsay(e?.code==='declined'?'Backup cancelled.':h?`Couldn't save to ${h.name} (it may have been moved, deleted or open in another app). Click Save backup again to choose where to save it.`:'Could not make the backup here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Saved ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Save backup'},2000)}}});
+  fsay(e?.code==='declined'?'Export cancelled.':h?`Couldn't save to ${h.name} (it may have been moved, deleted or open in another app). Click Export again to choose where to save it.`:'Could not export here; try opening the page in a browser.')}finally{delete b.dataset.run;if(okd){b.textContent='Exported ✓';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Export'},2000)}}});
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch{return fsay('That .zip could not be read.')}
  const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
- if(!csvName)return fsay('That .zip has no CSV in it. Choose a backup saved from this page.');
+ if(!csvName)return fsay('That .zip has no CSV in it. Choose an export saved from this page.');
  if(!importCSV(td.decode(z[csvName])))return;
  let man;try{man=JSON.parse(td.decode(z[Object.keys(z).find(n=>/(^|\/)backup\.json$/.test(n))]||new Uint8Array()))}catch{}
  let n=0;for(const m of Array.isArray(man?.media)?man.media:[]){
