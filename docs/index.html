@@ -75,6 +75,12 @@ h1{font-size:clamp(26px,5vw,44px)}h2{font-size:18px}
 main{max-width:1240px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 section{margin-bottom:28px}
 .scroll{overflow-x:auto;scrollbar-width:thin}
+/* Scrollbar: a slim floating pill in the month's colour (green, red or grey); on Flow it carries the Flow colours. */
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:99px;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 55%,var(--ink))) padding-box}
+::-webkit-scrollbar-thumb:hover{border-width:2px}
+:root[data-pat=flow] ::-webkit-scrollbar-thumb{background:linear-gradient(var(--f1),var(--f2),var(--f3)) padding-box}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:var(--acc) transparent}}
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mnav{display:flex;gap:8px}.mnav button.ghost{background:var(--bg)}.hd h2{margin-inline-end:auto}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
 .hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
