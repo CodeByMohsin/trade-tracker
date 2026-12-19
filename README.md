@@ -4,7 +4,7 @@
 
 **Live:** https://codebymohsin.github.io/trade-tracker/
 
-One HTML file, no build step, no account needed. It runs in any browser (Mac, iPhone, Android) from [`docs/`](docs/index.html) on GitHub Pages. The same file also runs as a claude.ai artifact.
+One HTML file, no build step, no account needed. It runs in any browser (Mac, iPhone, Android) from [`docs/`](docs/index.html) on GitHub Pages.
 
 ![The whole year: summary tiles, a heatmap of every month and the month calendar with mood stickers](screenshots/overview.png)
 
@@ -101,6 +101,10 @@ It's the same page. Open the live link in Safari and use **Share → Add to Home
 Without the secrets, for example when you open `docs/index.html` yourself, **Settings → Sync** asks for the project URL and anon key instead, and keeps them in that browser.
 
 Never use the `service_role` (secret) key. The page and the deploy both refuse it. Row Level Security is what keeps each user's data private.
+
+## Tests
+
+The sync tests run the page against a fake Supabase in your browser. From the repo root run `python3 -m http.server 8000`, then open http://localhost:8000/tests/sync.html. The tab title says PASS or FAIL.
 
 ## Roadmap
 

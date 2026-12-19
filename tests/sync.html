@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Sync tests</title>
+<style>body{font:14px/1.5 system-ui;margin:24px;background:#111;color:#eee}.p{color:#5c5}.f{color:#f66}iframe{width:900px;height:500px;border:1px solid #333;margin-top:16px}</style></head>
+<body>
+<h1>Sync tests</h1>
+<p>Run from the repo root: <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/tests/sync.html</code>. Uses a fake Supabase in memory; no account or network needed. It clears this origin's saved journal.</p>
+<ol id="out"></ol>
+<iframe id="app"></iframe>
+<script>
+// Fake Supabase: rows in memory, a switch to make saves fail, sign in and out.
+const MOCK = `window.M={rows:[],fail:false,session:null,cbs:[],now:()=>new Date().toISOString()};
+const q=()=>{const st={};const o={select(){return o},order(){return o},range(a,b){st.a=a;st.b=b;return o},eq(c,v){st.eq=v;return o},
+ then(ok,no){let r;if(st.del){M.rows=M.rows.filter(x=>x.day!==st.eq);r={error:null}}
+  else if(st.up){if(M.fail)r={error:{message:'offline'}};else{M.rows=M.rows.filter(x=>x.day!==st.up.day);M.rows.push(st.up);r={error:null}}}
+  else{const s=[...M.rows].sort((x,y)=>x.day<y.day?-1:1);r={data:s.slice(st.a,st.b+1),error:null}}return Promise.resolve(r).then(ok,no)},
+ upsert(v){st.up=v;return o},delete(){st.del=1;return o}};return o};
+window.supabase={createClient:()=>({from:()=>q(),
+ auth:{onAuthStateChange(cb){M.cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',M.session))},signOut(o){parent.signOuts.push(o?.scope||'global');if(M.fail&&o?.scope!=='local')return Promise.resolve({error:{message:'offline'}});M.session=null;M.cbs.forEach(c=>c('SIGNED_OUT',null));return Promise.resolve({})},signInWithOAuth(){return Promise.resolve({error:null})}},
+ storage:{from:()=>({upload:()=>Promise.resolve({error:{message:'offline'}}),download:()=>Promise.resolve({error:{}}),remove:()=>Promise.resolve({})})}})};
+M.signIn=()=>{M.session={user:{id:'u1',email:'t@example.com',user_metadata:{}}};M.cbs.forEach(c=>c('SIGNED_IN',M.session))};
+const ce=document.createElement.bind(document);document.createElement=t=>{const e=ce(t);if(t==='script')Object.defineProperty(e,'src',{set(v){if(v.includes('supabase-js'))setTimeout(()=>e.onload());else e.setAttribute('src',v)}});return e};`;
+
+// Fake claude.ai artifact storage: documents in memory, and every save recorded.
+const CLAUDE = `window.C={docs:{},sets:[]};
+window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{
+ doc:p=>({set:v=>{C.sets.push([p.split('/').pop(),v]);C.docs[p.split('/').pop()]=v;return Promise.resolve()},delete:()=>Promise.resolve()}),
+ collection:()=>({onSnapshot(cb){setTimeout(()=>cb({metadata:{},docs:Object.entries(C.docs).map(([id,v])=>({id,data:()=>v}))}),50)}})}:null};
+window.C.docs=JSON.parse(localStorage.getItem('testDocs')||'{}');`;
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const out = document.getElementById('out'), frame = document.getElementById('app');
+let fails = 0;
+window.signOuts = [];
+const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'p' : 'f'}">${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' (got ' + JSON.stringify(got) + ')'}</li>`); };
+
+async function boot(html) {
+  frame.srcdoc = html; await new Promise(r => frame.onload = r); await wait(600);
+  return frame.contentWindow;
+}
+
+(async () => {
+  let html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
+  html = html.replace("'__SUPABASE_URL__'", "'https://test.supabase.co'").replace("'__SUPABASE_ANON_KEY__'", "'sb_publishable_test'").replace('<script>', '<script>' + MOCK + '<\/script><script>');
+  localStorage.clear();
+  let w = await boot(html);
+  const $ = id => w.document.getElementById(id), stored = () => JSON.parse(w.localStorage.tt1 || '{}');
+  const log = async (k, note) => {
+    w.document.querySelector(`.d[data-k="${k}"]`).click(); await wait(200);
+    const n = $('note'); n.value = note; n.dispatchEvent(new w.Event('input', { bubbles: true })); await wait(50);
+    $('done').click(); await wait(800);
+  };
+  const reload = async () => { w.document.dispatchEvent(new w.Event('visibilitychange')); await wait(900); };
+  const y = new Date().getFullYear(), m = String(new Date().getMonth() + 1).padStart(2, '0'), day = d => `${y}-${m}-${String(d).padStart(2, '0')}`;
+
+  // 1. A day logged while signed out survives sign-in and is uploaded.
+  await log(day(10), 'offline day');
+  w.M.rows = [{ day: day(1), result: 'profit', amount: 50, note: 'from account', trades: [], media: [], updated_at: w.M.now() }];
+  w.M.signIn(); await wait(1500);
+  check('signed-out day kept after sign-in', stored()[day(10)]?.note === 'offline day', stored()[day(10)]);
+  check('signed-out day uploaded', w.M.rows.some(x => x.day === day(10) && x.note === 'offline day'), w.M.rows.map(x => x.day));
+  check('account day loaded', stored()[day(1)]?.note === 'from account', stored()[day(1)]);
+
+  // 2. A failed save is not overwritten by a reload, and is sent again later.
+  w.M.fail = true; await log(day(11), 'failed save'); await reload();
+  check('failed save kept after reload', stored()[day(11)]?.note === 'failed save', stored()[day(11)]);
+  w.M.fail = false; await reload(); await wait(700);
+  check('failed save sent again', w.M.rows.find(x => x.day === day(11))?.note === 'failed save', w.M.rows.find(x => x.day === day(11)));
+  check('waiting list empty after it works', w.localStorage.tt1un === '{}', w.localStorage.tt1un);
+
+  // 3. A newer edit in the account beats an older local copy that never saved.
+  w.M.fail = true; await log(day(12), 'old local'); w.M.fail = false;
+  await wait(50);
+  w.M.rows = w.M.rows.filter(x => x.day !== day(12)).concat({ day: day(12), result: 'loss', amount: -5, note: 'newer elsewhere', trades: [], media: [], updated_at: new Date(Date.now() + 60000).toISOString() });
+  await reload(); await wait(700);
+  check('newer account copy wins', stored()[day(12)]?.note === 'newer elsewhere', stored()[day(12)]);
+  check('newer account copy not overwritten', w.M.rows.find(x => x.day === day(12))?.note === 'newer elsewhere', w.M.rows.find(x => x.day === day(12)));
+
+  // 4. More than 1,000 days all load.
+  const keep = w.M.rows;
+  w.M.rows = Array.from({ length: 1205 }, (_, i) => ({ day: new Date(Date.UTC(2023, 0, 1 + i)).toISOString().slice(0, 10), result: 'profit', amount: 1, note: '', trades: [], media: [], updated_at: '2020-01-01T00:00:00Z' }));
+  await reload();
+  check('1,205 days load', Object.keys(stored()).length === 1205, Object.keys(stored()).length);
+  w.M.rows = keep; await reload();
+
+  // 5. Sign-out warns about files not uploaded yet, and Cancel keeps everything.
+  let asked = '';
+  w.confirm = t => { asked = t; return false };
+  const d = stored(); d[day(1)] = { ...d[day(1)], media: [{ id: 'x1', kind: 'i', at: 1 }] };
+  w.localStorage.tt1 = JSON.stringify(d); w = await boot(html); w.M.rows = keep; w.M.signIn(); await wait(1500);
+  w.confirm = t => { asked = t; return false };
+  // keep this browser's file list: the account copy has none
+  w.document.getElementById('out').click(); await wait(300);
+  check('sign-out warns about a file not uploaded', /1 file/.test(asked), asked);
+  check('cancel keeps the journal', !!w.localStorage.tt1, null);
+
+  // 6. Sign-out clears this browser.
+  w.localStorage.tt1st = JSON.stringify([{ e: '⭐', n: 'Secret' }]);
+  w.confirm = () => true; w.document.getElementById('out').click(); await wait(500);
+  check('sign-out clears days, waiting list and sticker names', !w.localStorage.tt1 && !w.localStorage.tt1un && !w.localStorage.tt1st, Object.keys(w.localStorage));
+
+  // 7. Offline sign-out still drops the login on this device.
+  w = await boot(html); w.M.rows = keep; w.M.signIn(); await wait(1200);
+  window.signOuts = []; w.M.fail = true; w.confirm = () => true;
+  w.document.getElementById('out').click(); await wait(500);
+  check('offline sign-out falls back to this device', window.signOuts.join() === 'global,local', window.signOuts);
+
+  // 8. claude.ai artifact storage: a newer saved copy beats an older waiting one; others are sent.
+  const plain = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
+  localStorage.clear();
+  const t = Date.now();
+  localStorage.tt1 = JSON.stringify({ [day(13)]: { r: '', amt: '', note: 'old here', start: '', end: '' }, [day(14)]: { r: '', amt: '', note: 'only here', start: '', end: '' } });
+  localStorage.tt1un = JSON.stringify({ [day(13)]: t - 60000, [day(14)]: t - 60000 });
+  localStorage.testDocs = JSON.stringify({ [day(13)]: { r: '', amt: '', note: 'newer saved', start: '', end: '', at: t } });
+  w = await boot(plain.replace('<script>', '<script>' + CLAUDE + '<\/script><script>')); await wait(1200);
+  w.document.querySelector(`.d[data-k="${day(13)}"]`).click(); await wait(300);
+  const shown = w.document.body.innerText;
+  check('artifact: newer saved copy wins', shown.includes('newer saved') && !shown.includes('old here'), shown.includes('old here') ? 'old here' : 'neither');
+  check('artifact: older copy not saved over it', !w.C.sets.some(([k]) => k === day(13)), w.C.sets.map(([k]) => k));
+  check('artifact: waiting day sent', w.C.sets.some(([k, v]) => k === day(14) && v.note === 'only here' && v.at > 0), w.C.sets.map(([k]) => k));
+  localStorage.clear();
+
+  out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
+  document.title = fails ? 'FAIL' : 'PASS';
+})().catch(e => { out.insertAdjacentHTML('beforeend', `<li class="f">ERROR ${e}</li>`); document.title = 'FAIL'; });
+</script>
+</body></html>

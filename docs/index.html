@@ -439,6 +439,12 @@ const fromBal=e=>{if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
 let adjPick='o',data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
 const timers={},pend=new Set(),say=s=>$('status').textContent=s;
+// Days changed here that the account does not have yet (signed out, offline, or a save that failed): day -> when.
+// They survive a reload, beat an older copy in the account, and are sent again until a save works.
+const un=new Map((()=>{try{const o=JSON.parse(localStorage.getItem('tt1un'));return o&&!Array.isArray(o)?Object.entries(o).filter(([,t])=>+t>0):[]}catch{return[]}})()),ver={},saveUn=()=>{try{localStorage.setItem('tt1un',JSON.stringify(Object.fromEntries(un)))}catch{}},sendUn=()=>{for(const k of un.keys())send(k)},
+ // at: day -> when the account's copy was saved. A waiting day changed before that loses to it.
+ // shortcut: compares device clocks; a clock that is far off can pick the wrong copy. Use a server-side version number if that bites.
+ dropOlder=at=>{for(const[k,t]of un)if(!pend.has(k)&&at.get(k)>=t)un.delete(k);saveUn()};
 
 let vm=parse(sel).getMonth();
 const mobile=matchMedia('(max-width:899px)');
@@ -447,6 +453,8 @@ const cash=v=>'$'+fmt(+v);
 const prevClose=k=>Object.keys(data).filter(x=>x<k&&num(data[x].end)).sort().pop();
 const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1e6?(a/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,'')+'M':a>=1000?(a/1000).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'k':a>=10?String(Math.round(a)):a.toFixed(2).replace(/\.00$/,''))};
 
+// Typing calls set() on every key; redraw at most once per frame.
+let rq=0;const later=()=>{rq||=requestAnimationFrame(()=>{rq=0;render()})};
 function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
  syncStk();
  $('year').textContent=year;
@@ -656,11 +664,13 @@ function discard(){
 function persist(k){
  const e=data[k];
  try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
- writeFile();
+ un.set(k,Date.now());saveUn();ver[k]=(ver[k]||0)+1;send(k);
+}
+function send(k){
  if(!remote)return;
  pend.add(k);clearTimeout(timers[k]);timers[k]=setTimeout(()=>{
-  const r=draft?.k===k?draft.orig:data[k];
-  (r?remote.put(k,r):remote.del(k)).then(()=>say('')).catch(()=>say('Could not save online; kept in this browser.')).finally(()=>pend.delete(k));
+  const r=draft?.k===k?draft.orig:data[k],v=ver[k];
+  (r?remote.put(k,r):remote.del(k)).then(()=>{if(ver[k]===v){un.delete(k);saveUn()}say('')}).catch(()=>say('Could not save online; kept in this browser and will try again.')).finally(()=>pend.delete(k));
  },500);
 }
 function set(patch){
@@ -669,7 +679,7 @@ function set(patch){
  fromTr(e);fromBal(e);
  if(isEmpty(e))delete data[sel];else data[sel]=e;
  if(e.r==null&&data[sel])data[sel].r='';
- render();
+ later();
 }
 // Profit is always positive, loss always negative, no-trading days have no amount.
 const signed=(r,v)=>v===''||v==null||r==='n'?'':r==='l'?-Math.abs(v):r==='p'?Math.abs(v):v;
@@ -892,7 +902,7 @@ $('impzip').addEventListener('click',()=>{$('csvfile').accept='.zip';$('csvfile'
 $('csvfile').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importFile(f)});
 // Linked file (Chrome/Edge on a computer): the file you save is rewritten after every change.
 // The handle is kept in IndexedDB so it can be reconnected next visit.
-let fh=null,ft=null,lastCSV=null,bh=null;
+let bh=null;
 const canLink=!window.claude&&'showSaveFilePicker' in window;
 // Opens the page's IndexedDB; if a store is missing (an old or damaged database) it upgrades once to add it.
 // Every path settles, so callers never wait forever.
@@ -985,11 +995,6 @@ $('shotfile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.ta
  addEventListener('dragover',ev=>{if(has(ev))ev.preventDefault()});addEventListener('drop',ev=>{if(has(ev)&&!sh.contains(ev.target))ev.preventDefault()})}
 // Paste a screenshot (Cmd+Shift+Ctrl+4, then Cmd+V) straight into the note.
 $('note').addEventListener('paste',ev=>{const fs=[...ev.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(fs.length){ev.preventDefault();fs.forEach(f=>addBlob('i',f))}});
-function writeFile(){
- if(!fh)return;clearTimeout(ft);
- ft=setTimeout(async()=>{try{const c=toCSV(),w=await fh.createWritable();await w.write(c);await w.close();lastCSV=c;showLink(false);fsay(`${fh.name} saved at ${new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})}. Auto-saves every 10 seconds.`)}catch{const ok=await fh.queryPermission?.({mode:'readwrite'}).catch(()=>'')==='granted';if(ok)fsay(`Could not write ${fh.name} (is it open in another app?). Trying again in 10 seconds.`);else{fsay(`Could not write ${fh.name}. Click "Reconnect" to allow it again.`);showLink(true)}}},400);
-}
-function showLink(){}
 // Backup: one .zip (stored, no compression) with trades.csv, media/<day>/<file> and backup.json, which lists each file's day.
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return~c>>>0}})();
 function makeZip(files){// files: [{name, data:Uint8Array}]
@@ -1067,7 +1072,7 @@ $('sbcfg').addEventListener('submit',ev=>{ev.preventDefault();const url=$('sburl
 $('sbforget').addEventListener('click',()=>{localStorage.removeItem('tt1sb');location.reload()});
 // A day with an edit not yet saved to the account keeps this browser's copy, so an older synced copy
 // cannot bring back what you just changed (and then be saved over it).
-function keepPending(nd){for(const k of pend){if(data[k])nd[k]=data[k];else delete nd[k]}
+function keepPending(nd){for(const k of new Set([...pend,...un.keys()])){if(data[k])nd[k]=data[k];else delete nd[k]}
  if(draft){if(data[draft.k])nd[draft.k]=data[draft.k];else delete nd[draft.k]}return nd}
 // A synced day keeps its voice notes and screenshots: the synced copy's list if it has one and no save of this day is
 // still on its way, else this browser's.
@@ -1094,24 +1099,26 @@ async function claudeStore(){
  const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
  if(!d||!u){clearTimeout(t);return local()}
  const col='data/users/'+await u.id();
- remote={put:(k,e)=>d.doc(col+'/'+k).set(e),del:k=>d.doc(col+'/'+k).delete()};
+ remote={put:(k,e)=>d.doc(col+'/'+k).set({...e,at:Date.now()}),del:k=>d.doc(col+'/'+k).delete()};
  d.collection(col).onSnapshot(s=>{clearTimeout(t);
   if(s.metadata?.fromCache&&!s.docs.length)return;
+  dropOlder(new Map(s.docs.map(x=>[x.id,+x.data().at||0])));
   const nd={};for(const x of s.docs){const v=x.data();nd[x.id]={r:String(v.r||''),amt:v.amt===''||v.amt==null?'':+v.amt,note:String(v.note||''),start:num(v.start)?+v.start:'',end:num(v.end)?+v.end:''};if(num(v.adj)&&+v.adj){nd[x.id].adj=+v.adj;nd[x.id].adjr=AR[v.adjr]?v.adjr:'o';if(v.adjn)nd[x.id].adjn=String(v.adjn).slice(0,120)}if(okSts(v.st))nd[x.id].st=v.st;if(v.pl==='y'||v.pl==='n')nd[x.id].pl=v.pl;if(okMo(v.mo))nd[x.id].mo=+v.mo;{const tr=cleanTr(v.tr);if(tr){nd[x.id].tr=tr;if(okCom(v.com))nd[x.id].com=+v.com;else if(num(v.fee)&&+v.fee>=0)nd[x.id].fee=+v.fee}}keepMedia(nd[x.id],v.media,x.id)}
-  data=keepPending(nd);say('');render();writeFile()},
+  data=keepPending(nd);say('');render();sendUn()},
   ()=>{clearTimeout(t);say('Could not reach your account; saved in this browser.')});
 }
 
 // Anywhere else (GitHub Pages): Supabase, signed in by emailed link. Same account = same data on every device.
 async function supabaseStore(){
- await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.integrity='sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const{data:rows,error}=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,followed_plan,mood,trades,commission_per_order,commissions');
+  const rows=[];let error;for(let i=0;;i+=1000){const r=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,followed_plan,mood,trades,commission_per_order,commissions,updated_at').order('day').range(i,i+999);if((error=r.error))break;rows.push(...r.data);if(r.data.length<1000)break}
   if(error)return say('Could not reach your account; saved in this browser.');
+  dropOlder(new Map(rows.map(x=>[x.day,Date.parse(x.updated_at)||0])));
   data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(typeof x.followed_plan==='boolean'?{pl:x.followed_plan?'y':'n'}:{}),...(okMo(x.mood)?{mo:+x.mood}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commissions!=null?{com:+x.commissions}:x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:{})},x.media,x.day,true)])));
   try{localStorage.setItem('tt1',JSON.stringify(saved()))}catch{}
-  say('');render();writeFile();upMedia();
+  say('');render();sendUn();upMedia();
  };
  const show=session=>{
   $('auth').hidden=!!session;$('who').hidden=!session;
@@ -1131,6 +1138,7 @@ async function supabaseStore(){
  // Pick up changes made on another device when you come back to this tab.
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remote)load()});
  $('gsign').addEventListener('click',async()=>{
+  if(!SBB.gid.startsWith('__'))return say('Google sign-in did not load. Allow accounts.google.com (ad or tracker blocker) and reload.');
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
   if(error)say('Could not start Google sign-in: '+error.message);
  });
@@ -1148,7 +1156,14 @@ async function supabaseStore(){
   // keyboard and screen readers use Google's real button underneath
   $('gsign').tabIndex=-1;$('gsign').setAttribute('aria-hidden','true');
  })().catch(()=>{});
- $('out').addEventListener('click',()=>sb.auth.signOut());
+ // Signing out removes the journal from this browser, so the next person on this device can't read it.
+ $('out').addEventListener('click',async()=>{
+  const nf=Object.values(data).flatMap(e=>e.media||[]).filter(m=>!m.up).length,w=[un.size&&`${un.size} ${un.size===1?'day':'days'}`,nf&&`${nf} ${nf===1?'file':'files'}`].filter(Boolean).join(' and ');
+  if(w&&!confirm(`${w} not in your account yet will be removed from this browser. Sign out anyway?`))return;
+  // Offline, Supabase keeps the login on error; then drop it on this device at least.
+  const so=await sb.auth.signOut();if(so.error)await sb.auth.signOut({scope:'local'});
+  for(const k of ['tt1','tt1un','tt1st'])localStorage.removeItem(k);await idb('readwrite',s=>s.clear(),'media').catch(()=>{});location.reload();
+ });
 }
 
 if(window.claude)claudeStore();
