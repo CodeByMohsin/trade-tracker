@@ -53,10 +53,14 @@ create policy "own trades" on public.trades
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
--- Private bucket for voice notes and screenshots, 10 MB per file.
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('media', 'media', false, 10485760, array['image/*', 'audio/*'])
+-- Private bucket for voice notes, screenshots and screen recordings, 10 MB per file (bigger ones stay on the device).
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('media', 'media', false, 10485760)
 on conflict (id) do nothing;
+-- Allowed types, also applied to a bucket made by an older version. Photo types are listed one by one: no SVG,
+-- which can carry script. Keep the photo list the same as safeT in docs/index.html.
+update storage.buckets set allowed_mime_types = array['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'image/heic', 'image/heif', 'image/avif', 'image/tiff', 'image/bmp', 'audio/*', 'video/*']
+where id = 'media';
 
 -- Each user can only read, add and delete files in their own folder (named after their user id).
 drop policy if exists "own media read" on storage.objects;

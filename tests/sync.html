@@ -8,7 +8,7 @@
 <iframe id="app"></iframe>
 <script>
 // Fake Supabase: rows in memory, a switch to make saves fail, sign in and out.
-const MOCK = `window.M={rows:[],fail:false,session:null,cbs:[],now:()=>new Date().toISOString()};
+const MOCK = `window.M={rows:[],fail:false,session:null,cbs:[],ups:[],now:()=>new Date().toISOString()};
 const q=()=>{const st={};const o={select(){return o},order(){return o},range(a,b){st.a=a;st.b=b;return o},eq(c,v){st.eq=v;return o},
  then(ok,no){let r;if(st.del){M.rows=M.rows.filter(x=>x.day!==st.eq);r={error:null}}
   else if(st.up){if(M.fail)r={error:{message:'offline'}};else{M.rows=M.rows.filter(x=>x.day!==st.up.day);M.rows.push(st.up);r={error:null}}}
@@ -16,7 +16,7 @@ const q=()=>{const st={};const o={select(){return o},order(){return o},range(a,b
  upsert(v){st.up=v;return o},delete(){st.del=1;return o}};return o};
 window.supabase={createClient:()=>({from:()=>q(),
  auth:{onAuthStateChange(cb){M.cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',M.session))},signOut(o){parent.signOuts.push(o?.scope||'global');if(M.hang&&o?.scope!=='local')return new Promise(()=>{});if(M.fail&&o?.scope!=='local')return Promise.resolve({error:{message:'offline'}});M.session=null;M.cbs.forEach(c=>c('SIGNED_OUT',null));return Promise.resolve({})},signInWithOAuth(){return Promise.resolve({error:null})}},
- storage:{from:()=>({upload:()=>Promise.resolve({error:{message:'offline'}}),download:()=>Promise.resolve({error:{}}),remove:()=>Promise.resolve({})})}})};
+ storage:{from:()=>({upload:p=>Promise.resolve(M.upOk&&!p.endsWith('/'+M.badId)?(M.ups.push(p),{error:null}):{error:{message:'offline'}}),download:()=>Promise.resolve({error:{}}),remove:()=>Promise.resolve({})})}})};
 M.signIn=()=>{M.session={user:{id:'u1',email:'t@example.com',user_metadata:{}}};M.cbs.forEach(c=>c('SIGNED_IN',M.session))};
 const ce=document.createElement.bind(document);document.createElement=t=>{const e=ce(t);if(t==='script')Object.defineProperty(e,'src',{set(v){if(v.includes('supabase-js'))setTimeout(()=>e.onload());else e.setAttribute('src',v)}});return e};`;
 
@@ -158,6 +158,28 @@ async function boot(html) {
   check('artifact: newer saved copy wins', shown.includes('newer saved') && !shown.includes('old here'), shown.includes('old here') ? 'old here' : 'neither');
   check('artifact: older copy not saved over it', !w.C.sets.some(([k]) => k === day(13)), w.C.sets.map(([k]) => k));
   check('artifact: waiting day sent', w.C.sets.some(([k, v]) => k === day(14) && v.note === 'only here' && v.at > 0), w.C.sets.map(([k]) => k));
+  localStorage.clear();
+
+  // 9. File types: an SVG (it can carry script) is refused; a photo and a Chrome voice note keep their types.
+  w = await boot(plain); await wait(300);
+  w.document.querySelector(`.d[data-k="${day(15)}"]`).click(); await wait(300);
+  const dt = new w.DataTransfer();
+  dt.items.add(new w.File(['<svg xmlns="http://www.w3.org/2000/svg" onload="parent.pwned=1"/>'], 'trap.svg', { type: 'image/svg+xml' }));
+  dt.items.add(new w.File([new Uint8Array([137, 80, 78, 71])], 'shot.png', { type: 'image/png' }));
+  dt.items.add(new w.File([new Uint8Array([26, 69, 223, 163])], 'voice.webm', { type: 'audio/webm;codecs=opus' }));
+  const fi = w.document.getElementById('shotfile'); fi.files = dt.files; fi.dispatchEvent(new w.Event('change')); await wait(800);
+  check('SVG file refused', /1 file is not a recording/.test(w.document.getElementById('medstat').textContent), w.document.getElementById('medstat').textContent);
+  const typeOf = async el => el ? (await (await w.fetch(el.getAttribute('src'))).blob()).type : 'missing';
+  const got = [await typeOf(w.document.querySelector('#media img')), await typeOf(w.document.querySelector('#media audio'))];
+  check('photo and voice note keep their types', got.join() === 'image/png,audio/webm;codecs=opus', got);
+  localStorage.clear();
+
+  // 10. Uploads: a file that fails doesn't stop the ones after it.
+  localStorage.tt1 = JSON.stringify({ [day(16)]: { r: '', amt: '', note: 'two shots', start: '', end: '', media: [{ id: 'aaa1', kind: 'i', at: 1 }, { id: 'bbb2', kind: 'i', at: 2 }] } });
+  localStorage.tt1un = JSON.stringify({ [day(16)]: Date.now() });
+  await idbDo('media', st => { st.put(new Blob([new Uint8Array([1])], { type: 'image/png' }), 'aaa1'); return st.put(new Blob([new Uint8Array([2])], { type: 'image/png' }), 'bbb2') });
+  w = await boot(html); w.M.upOk = true; w.M.badId = 'aaa1'; w.M.signIn(); await wait(1500);
+  check('upload carries on after a failed file', w.M.ups.includes('u1/bbb2') && !w.M.ups.includes('u1/aaa1'), w.M.ups);
   localStorage.clear();
 
   out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);

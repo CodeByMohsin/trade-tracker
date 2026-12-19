@@ -1011,13 +1011,17 @@ const hush=()=>{if(lastVn&&(!document.body.classList.contains('open')||!lastVn.i
 addEventListener('keydown',ev=>{if((ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight')||ev.altKey||ev.metaKey||ev.ctrlKey||!document.body.classList.contains('open')||ev.target.closest?.('input,textarea,select,[contenteditable],dialog'))return;const v=lastVn?.isConnected&&lastVn.offsetParent?lastVn:[...document.querySelectorAll('#sheet .med')].find(x=>x.seek&&x.offsetParent);if(v?.seek){ev.preventDefault();v.seek(ev.key==='ArrowRight'?1:-1)}});
 // A file's kind from its type, or its extension when the type is missing (files read from a folder or dragged from some apps).
 const kindOf=f=>{const t=f.type||'',x=(f.name||'').toLowerCase().split('.').pop();
- return t.startsWith('image/')||/^(png|jpe?g|gif|webp|heic|heif|tiff?)$/.test(x)?'i':t.startsWith('video/')||/^(mov|mp4|m4v|webm)$/.test(x)&&!t.startsWith('audio/')?'v':t.startsWith('audio/')||/^(m4a|mp3|wav|aiff?|caf|aac|ogg|opus)$/.test(x)?'a':''};
-const XT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',mov:'video/quicktime',mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/ogg'};
-const typed=f=>f.type?f:new Blob([f],{type:XT[(f.name||'').toLowerCase().split('.').pop()]||''});
+ return t.startsWith('image/')?safeT(t)?'i':'':/^(png|jpe?g|gif|webp|heic|heif|tiff?|avif|bmp)$/.test(x)?'i':t.startsWith('video/')||/^(mov|mp4|m4v|webm)$/.test(x)&&!t.startsWith('audio/')?'v':t.startsWith('audio/')||/^(m4a|mp3|wav|aiff?|caf|aac|ogg|opus)$/.test(x)?'a':''};
+const XT={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',avif:'image/avif',tif:'image/tiff',tiff:'image/tiff',bmp:'image/bmp',mov:'video/quicktime',mp4:'video/mp4',m4v:'video/mp4',webm:'video/webm',m4a:'audio/mp4',mp3:'audio/mpeg',wav:'audio/wav',aif:'audio/aiff',aiff:'audio/aiff',caf:'audio/x-caf',aac:'audio/aac',ogg:'audio/ogg',opus:'audio/ogg'};
+const typed=f=>safeT(f.type)?f:new Blob([f],{type:XT[(f.name||'').toLowerCase().split('.').pop()]||''});
 const MAXF=500*1024*1024;
 // Adds files of any supported kind to the open day; returns how many were added.
 async function addFiles(fs,from=''){let n=0,big=0,bad=0;for(const f of fs){const k=kindOf(f);if(!k){bad++;continue}if(f.size>MAXF){big++;continue}await addBlob(k,typed(f),from);n++}
  if(big||bad)msay(`${n?`Added ${n}. `:''}${big?`${big} file${big===1?' is':'s are'} over 500 MB. `:''}${bad?`${bad} file${bad===1?' is':'s are'} not a recording, screenshot or video.`:''}`.trim());return n}
+// Only photo, audio and video types are shown as themselves; anything else (an SVG, which can carry script, or an
+// HTML file from an old backup or another tool) becomes a plain download, so it can never run as this page. Parameters such as
+// ;codecs=opus are fine. The photo list must match allowed_mime_types in supabase/schema.sql.
+const safeT=t=>/^(image\/(png|jpeg|gif|webp|heic|heif|avif|tiff|bmp)|audio\/[a-z0-9.+-]+|video\/[a-z0-9.+-]+)$/.test(String(t||'').split(';')[0].trim()),safeB=b=>safeT(b.type)?b:new Blob([b],{type:'application/octet-stream'});
 const dropBlob=id=>{idb('readwrite',s=>s.delete(id),'media').catch(()=>{});remote?.remove?.(id).catch(()=>{});if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}};
 async function addBlob(kind,blob,from=''){
  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7),k=sel;
@@ -1035,7 +1039,7 @@ async function showMedia(list,box=$('media'),edit=true){
   if(!urls.has(m.id)){
    let b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);
    if(!b&&remote?.download){b=await remote.download(m.id).catch(()=>null);if(b)idb('readwrite',s=>s.put(b,m.id),'media').catch(()=>{})}
-   if(b)urls.set(m.id,URL.createObjectURL(b));
+   if(b)urls.set(m.id,URL.createObjectURL(safeB(b)));
   }
   if(n!==box.n)return;
   const u=urls.get(m.id),t=new Date(m.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),d=document.createElement('div');d.className='med'+(u&&m.kind!=='a'?' ov':'');
@@ -1068,7 +1072,7 @@ $('shotfile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.ta
  // a file dropped outside the panel must not open in the tab and leave the page
  addEventListener('dragover',ev=>{if(has(ev))ev.preventDefault()});addEventListener('drop',ev=>{if(has(ev)&&!sh.contains(ev.target))ev.preventDefault()})}
 // Paste a screenshot (Cmd+Shift+Ctrl+4, then Cmd+V) straight into the note.
-$('note').addEventListener('paste',ev=>{const fs=[...ev.clipboardData?.files||[]].filter(f=>f.type.startsWith('image/'));if(fs.length){ev.preventDefault();fs.forEach(f=>addBlob('i',f))}});
+$('note').addEventListener('paste',ev=>{const fs=[...ev.clipboardData?.files||[]].filter(f=>kindOf(f)==='i');if(fs.length){ev.preventDefault();fs.forEach(f=>addBlob('i',typed(f)))}});
 // Backup: one .zip (stored, no compression) with trades.csv, media/<day>/<file> and backup.json, which lists each file's day.
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=~0;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return~c>>>0}})();
 function makeZip(files){// files: [{name, data:Uint8Array}]
@@ -1129,7 +1133,7 @@ async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}cat
  let man;try{man=JSON.parse(td.decode(z[Object.keys(z).find(n=>/(^|\/)backup\.json$/.test(n))]||new Uint8Array()))}catch{}
  let n=0;for(const m of Array.isArray(man?.media)?man.media:[]){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(m?.day)||typeof m.id!=='string'||!/^[a-z0-9]{1,40}$/.test(m.id)||!(m.kind in MK)||!z[m.file])continue;
-  const t=/^(image|audio|video)\/[a-z0-9.+-]+$/.test(m.type)?m.type:'';try{await idb('readwrite',s=>s.put(new Blob([z[m.file]],{type:t}),m.id),'media')}catch{fsay('Days imported, but the browser storage is full: some screenshots and voice notes were not restored.');break}
+  const t=safeT(m.type)?m.type:'';try{await idb('readwrite',s=>s.put(new Blob([z[m.file]],{type:t}),m.id),'media')}catch{fsay('Days imported, but the browser storage is full: some screenshots and voice notes were not restored.');break}
   const e=data[m.day]||(data[m.day]={r:'',amt:'',note:'',start:'',end:''});if(!(e.media||[]).some(x=>x.id===m.id)){e.media=[...(e.media||[]),{id:m.id,kind:m.kind,at:+m.at||0}];persist(m.day)}n++}
  if(n){upMedia();render();fsay($('filestat').textContent.replace(/\.$/,'')+`, with ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}.`)}
  return true}
@@ -1162,12 +1166,17 @@ function keepMedia(e,list,k,files){
  if(m.length)e.media=m;return e;
 }
 // Upload any clip or image this browser has that the account does not, then mark it uploaded.
-async function upMedia(){
+// A file that fails is skipped, so it can't hold up the ones after it. Files over the account's 10 MB limit, or of a
+// type the account refuses, stay on this device; each is mentioned once per visit, not after every save.
+const MAXUP=10*1024*1024,told=new Set();
+async function upMedia(){let bad=0,big=0;
  for(const[k,e]of Object.entries(saved()))for(const m of e.media||[]){
   if(m.up||!remote?.upload)continue;
   const b=await idb('readonly',s=>s.get(m.id),'media').catch(()=>null);if(!b)continue;
-  try{await remote.upload(m.id,b);m.up=true;persist(k)}catch{say('Could not upload a voice note or screenshot; it is kept in this browser and will be tried again.');return}
+  if(b.size>MAXUP||!safeT(b.type)){if(!told.has(m.id)){told.add(m.id);big++}continue}
+  try{await remote.upload(m.id,b);m.up=true;persist(k)}catch{bad++}
  }
+ if(bad||big)say([bad&&`Could not upload ${bad} voice note${bad===1?'':'s'} or screenshot${bad===1?'':'s'}; kept in this browser and tried again later.`,big&&`${big} file${big===1?' is':'s are'} over 10 MB or of a type the account can't take, so ${big===1?'it stays':'they stay'} on this device only.`].filter(Boolean).join(' '))
 }
 
 // claude.ai artifact: per-user private docs in the artifact's database.
