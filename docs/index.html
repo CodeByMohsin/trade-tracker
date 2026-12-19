@@ -81,9 +81,11 @@ section{margin-bottom:28px}
 ::-webkit-scrollbar-thumb:hover{border-width:2px}
 :root[data-pat=flow] ::-webkit-scrollbar-thumb{background:linear-gradient(var(--f1),var(--f2),var(--f3)) padding-box}
 @supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:var(--acc) transparent}}
-/* While a side panel is open the page stops scrolling, so only the panel's bar shows and its space goes too.
+/* While the loading bar fills, or a side panel is open, the page stops scrolling (the bar returns as the intro opens), so only the panel's bar shows and its space goes too.
    (Chrome won't restyle the page's bar on the fly, so hiding just its thumb doesn't work.) */
-html:is(:has(body.open),:has(#setp:not([hidden]))){overflow:hidden}
+html:is(.intro:has(#intro:not(.open)),:has(body.open),:has(#setp:not([hidden]))){overflow:hidden}
+/* The intro keeps the bar's space and covers it (100vw), so the bar can return without the page moving. */
+html.intro{scrollbar-gutter:stable}html.intro #intro{right:auto;width:100vw}
 .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.mnav{display:flex;gap:8px}.mnav button.ghost{background:var(--bg)}.hd h2{margin-inline-end:auto}
 header{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
 .hdr-r{display:flex;align-items:center;gap:8px}.setw{position:relative}
