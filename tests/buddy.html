@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Buddy tests</title>
+<style>body{font:14px/1.5 system-ui;margin:24px;background:#111;color:#eee}.p{color:#5c5}.f{color:#f66}#btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#btns button{padding:6px 14px;border:1px solid #555;border-radius:8px;background:#222;color:#eee;font:inherit;cursor:pointer}#btns button:hover{background:#333}iframe{width:900px;height:500px;border:1px solid #333;margin-top:16px}</style></head>
+<body>
+<h1>Buddy tests</h1>
+<p>Run from the repo root: <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/tests/buddy.html</code>. No account or network needed. It clears this origin's saved journal. When the checks finish, buttons appear to try each trick by hand.</p>
+<ol id="out"></ol>
+<div id="btns"></div>
+<iframe id="app"></iframe>
+<script>
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const out = document.getElementById('out'), frame = document.getElementById('app');
+let fails = 0;
+const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'p' : 'f'}">${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' (got ' + JSON.stringify(got) + ')'}</li>`); };
+
+
+// Buttons to try the buddy by hand (they appear when the checks are done).
+function buttons() {
+  const w = frame.contentWindow, b = w.document.getElementById('buddy'), box = document.getElementById('btns');
+  const T = ['hop', 'tilt', 'wiggle', 'glance', 'wave'];
+  const play = async t => { delete b.dataset.t; void b.offsetWidth; b.dataset.t = t; await wait(2100); if (b.dataset.t === t) delete b.dataset.t; };
+  const add = (label, f) => { const x = document.createElement('button'); x.textContent = label; x.onclick = f; box.append(x); };
+  T.forEach(t => add(t, () => play(t)));
+  let busy = 0;
+  add('play all', async () => { if (busy) return; busy = 1; for (const t of T) { await play(t); await wait(300); } busy = 0; });
+  add('talk', () => b.click());
+}
+
+(async () => {
+  let html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
+  // The idle timer waits 8-20 s; let its first round run after 10 ms so the test does not sit around.
+  html = html.replace('<script>', '<script>{const st=window.setTimeout;let once=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("dataset.t")?(once=0,10):t,...a)}<\/script><script>');
+  localStorage.clear();
+  frame.srcdoc = html; await new Promise(r => frame.onload = r);
+  const w = frame.contentWindow, b = w.document.getElementById('buddy'), names = el => [...el.getAnimations()].map(a => a.animationName);
+  const part = c => b.querySelector(c);
+
+  // 1. Idle: it blinks, the hand is hidden, and a random trick starts on its own.
+  await wait(1200);
+  check('blinks while idle', names(part('.be')).includes('bblink'), names(part('.be')));
+  check('a random trick starts by itself', ['hop', 'tilt', 'wiggle', 'glance', 'wave'].includes(b.dataset.t), b.dataset.t);
+  await wait(2500);
+  check('the trick ends by itself', b.dataset.t === undefined, b.dataset.t);
+  await wait(600);
+  check('hand hidden at rest', w.getComputedStyle(part('.ba')).opacity === '0', w.getComputedStyle(part('.ba')).opacity);
+
+  // 2. Each trick plays its own animation; wave shows the hand.
+  const want = { hop: ['.bb', 'bhop'], tilt: ['.bb', 'btilt'], wiggle: ['.bb', 'bwig'], glance: ['.be', 'bglance'], wave: ['.ba', 'barm'] };
+  for (const [t, [sel, anim]] of Object.entries(want)) {
+    b.dataset.t = t; await wait(250);
+    check(`${t} plays ${anim}`, names(part(sel)).includes(anim), names(part(sel)));
+    delete b.dataset.t;
+  }
+  b.dataset.t = 'wave'; await wait(500);
+  check('wave shows the hand', +w.getComputedStyle(part('.ba')).opacity > 0.9, w.getComputedStyle(part('.ba')).opacity);
+  delete b.dataset.t;
+
+  // 3. The hand keeps waving while it fades, so it does not snap back.
+  check('hand keeps waving while hidden', names(part('.ba')).includes('barm'), names(part('.ba')));
+
+  // 4. Talking: no tricks, but it still blinks.
+  b.classList.add('talk'); b.dataset.t = 'hop'; await wait(250);
+  check('no trick while talking', !names(part('.bb')).includes('bhop'), names(part('.bb')));
+  check('blinks while talking', names(part('.be')).includes('bblink'), names(part('.be')));
+  b.classList.remove('talk'); delete b.dataset.t;
+
+  // 5. Clicking the buddy cancels a trick.
+  b.dataset.t = 'wiggle'; b.click(); await wait(100);
+  check('click cancels the trick', b.dataset.t === undefined, b.dataset.t);
+  b.click(); await wait(100);
+
+  out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
+  document.title = fails ? 'FAIL' : 'PASS';
+  buttons();
+})().catch(e => { out.insertAdjacentHTML('beforeend', `<li class="f">ERROR ${e}</li>`); document.title = 'FAIL'; });
+</script>
+</body></html>
