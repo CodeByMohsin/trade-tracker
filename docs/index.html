@@ -266,7 +266,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 /* Glass cursor: a lens that trails the mouse. Mouse only; touch screens never see it. */
 #glass{display:none}
 @media(hover:hover) and (pointer:fine) and (min-width:768px){#glass{display:block;position:fixed;z-index:9999;left:0;top:0;width:var(--gs,160px);height:var(--gs,160px);margin:calc(var(--gs,160px)/-2) 0 0 calc(var(--gs,160px)/-2);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .3s,scale .35s cubic-bezier(.2,.8,.2,1);-webkit-backdrop-filter:brightness(1.08) saturate(1.15);backdrop-filter:brightness(1.08) saturate(1.15);box-shadow:inset 2px -2px 1.5px rgb(255 255 255/.6),inset -1.5px 1.5px 1.5px rgb(0 0 0/.22),inset 0 0 18px rgb(255 255 255/.06),0 10px 24px rgb(0 0 0/.14)}
-#glass.on{opacity:1}:root[data-grow=on] #glass.big{scale:1.25}body:has(dialog[open]) #glass{opacity:0}}
+#glass.on{opacity:1}:root[data-grow=on] #glass.big{scale:1.25}:root[data-lens=zoom] #glass.lq{backdrop-filter:url(#lens) brightness(1.08) saturate(1.15)}body:has(dialog[open]) #glass{opacity:0}}
 @media not ((hover:hover) and (pointer:fine) and (min-width:768px)){.throw.cur{display:none}}
 </style></head><body>
 <main>
@@ -299,6 +299,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <label class="throw"><span>Strength</span><input type="range" id="pstr" min="1" max="5" step="1" value="3" aria-label="Pattern strength"></label>
  <div class="throw"><span>Glows</span><div class="seg" id="glows" role="group" aria-label="Corner glows"><button type="button" data-g="move" aria-pressed="false">Moving</button><button type="button" data-g="drift" aria-pressed="false">Drifting</button><button type="button" data-g="still" aria-pressed="false">Still</button><button type="button" data-g="off" aria-pressed="false">Off</button></div></div>
  <div class="throw cur"><span>Cursor</span><div class="seg" id="grow" role="group" aria-label="Glass cursor size over buttons"><button type="button" data-v="off" aria-pressed="false">Fixed</button><button type="button" data-v="on" aria-pressed="false">Grows</button></div></div>
+ <div class="throw cur zm" hidden><span>Glass</span><div class="seg" id="lensk" role="group" aria-label="Glass cursor style"><button type="button" data-v="clear" aria-pressed="false">Clear</button><button type="button" data-v="zoom" aria-pressed="false">Magnify</button></div></div>
  <label class="throw cur"><span>Size</span><input type="range" id="csz" min="80" max="240" step="20" value="160" aria-label="Glass cursor size"></label></div>
 <div class="setsec" id="syncbox">
  <p class="note" id="status"></p>
@@ -831,16 +832,17 @@ $('stkf').addEventListener('submit',ev=>{ev.preventDefault();
  retag(m);stk=keep.map(({e,n})=>({e,n}));saveStk();
  for(const v of[...stf]){if(v in m){stf.delete(v);if(m[v])stf.add(m[v])}else if(!stk.some(x=>x.e===v))stf.delete(v)}stfLabel();
  $('stkd').close();render()});
-{const R=document.documentElement,K='tt1theme',T=Object.assign({pat:'chart',str:3,glow:'drift',grow:'off',csz:160},(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}})());
+{const R=document.documentElement,K='tt1theme',T=Object.assign({pat:'chart',str:3,glow:'drift',grow:'off',csz:160,lens:'clear'},(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}})());
  if(!document.querySelector('#pats [data-pat="'+T.pat+'"]'))T.pat='chart';
- const apply=()=>{R.dataset.pat=T.pat;R.style.setProperty('--pstr',(T.str*.12).toFixed(2));R.dataset.glow=T.glow;R.dataset.grow=T.grow;R.style.setProperty('--gs',T.csz+'px');$('csz').value=T.csz;$('pstr').value=T.str;
-  document.querySelectorAll('#pats .pat').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pat===T.pat));document.querySelectorAll('#glows button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===T.glow));document.querySelectorAll('#grow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.grow));$('pstr').disabled=T.pat==='glow'};
+ const apply=()=>{R.dataset.pat=T.pat;R.style.setProperty('--pstr',(T.str*.12).toFixed(2));R.dataset.glow=T.glow;R.dataset.grow=T.grow;R.dataset.lens=T.lens;R.style.setProperty('--gs',T.csz+'px');$('csz').value=T.csz;$('pstr').value=T.str;
+  document.querySelectorAll('#pats .pat').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pat===T.pat));document.querySelectorAll('#glows button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===T.glow));document.querySelectorAll('#grow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.grow));document.querySelectorAll('#lensk button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.lens));$('pstr').disabled=T.pat==='glow'};
  const save=()=>{apply();try{localStorage.setItem(K,JSON.stringify(T))}catch{}};
  $('pats').addEventListener('click',ev=>{const b=ev.target.closest('.pat');if(b){T.pat=b.dataset.pat;save()}});
  $('pstr').addEventListener('input',ev=>{T.str=+ev.target.value;save()});
  $('glows').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){T.glow=b.dataset.g;save()}});
  $('grow').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){T.grow=b.dataset.v;save()}});
- $('csz').addEventListener('input',ev=>{T.csz=+ev.target.value;save()});apply()
+ $('csz').addEventListener('input',ev=>{T.csz=+ev.target.value;save()});
+ $('lensk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){T.lens=b.dataset.v;save()}});apply()
  let f=0,x=0,y=0;const set=(k,v)=>R.style.setProperty(k,v);
  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;x=e.clientX;y=e.clientY;if(!f)f=requestAnimationFrame(()=>{f=0;set('--mx',x+'px');set('--my',y+'px');set('--px',((.5-x/innerWidth)*24).toFixed(1)+'px');set('--py',((.5-y/innerHeight)*24).toFixed(1)+'px');R.classList.add('mo')})},{passive:true});
  document.addEventListener('mouseleave',()=>R.classList.remove('mo'));
@@ -1218,13 +1220,22 @@ else if(SUPABASE_URL&&SUPABASE_ANON_KEY){$('sbforget').hidden=BUILT;supabaseStor
 else local();
 }
 </script>
-<div id="glass" aria-hidden="true"></div>
+<div id="glass" aria-hidden="true"></div><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lens" x="0" y="0" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage id="lensmap" x="0" y="0" preserveAspectRatio="none" result="m"/><feDisplacementMap id="lensd" in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <script>
 // Glass cursor: eases toward the mouse each frame, so it lags a little behind.
 (()=>{const g=document.getElementById('glass');if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+ // Magnify: only Chromium can run an SVG filter on what is behind an element. A straight-line displacement map
+ // pulls every point toward the centre by the same share, which is a plain 1.6x zoom. Safari and Firefox keep Clear.
+ let fit=()=>{};
+ if(navigator.userAgentData){const N=128,c=document.createElement('canvas');c.width=c.height=N;const cx=c.getContext('2d'),im=cx.createImageData(N,N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=(j*N+i)*4;im.data[o]=128-((i+.5)/N*2-1)*127;im.data[o+1]=128-((j+.5)/N*2-1)*127;im.data[o+3]=255}
+  cx.putImageData(im,0,0);document.getElementById('lensmap').setAttribute('href',c.toDataURL());g.classList.add('lq');document.querySelector('.zm').hidden=false;
+  let sz=0;fit=()=>{const w=g.offsetWidth;if(!w||w===sz)return;sz=w;for(const el of [document.getElementById('lens'),document.getElementById('lensmap')]){el.setAttribute('width',w);el.setAttribute('height',w)}document.getElementById('lensd').setAttribute('scale',(w/2*(1-1/1.6)/.496).toFixed(1))}}
  const calm=matchMedia('(prefers-reduced-motion: reduce)');let x=0,y=0,tx=0,ty=0,raf=0,t0=0,sm=0;
  const tick=t=>{const k=calm.matches?1:1-.84**((t-(t0||t))/16.7);t0=t;x+=(tx-x)*k;y+=(ty-y)*k;g.style.translate=`${x}px ${y}px`;raf=Math.abs(tx-x)+Math.abs(ty-y)>.1?requestAnimationFrame(tick):(t0=0)};
- addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tx=e.clientX;ty=e.clientY;if(!g.classList.contains('on')){x=tx;y=ty;g.classList.add('on')}
+ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+  // Hidden over Settings and the day editor, where you read and type; it comes back on your pointer when you leave them.
+  if(e.target.closest?.('#setp,#sheet'))return g.classList.remove('on');fit();tx=e.clientX;ty=e.clientY;if(!g.classList.contains('on')){x=tx;y=ty;g.classList.add('on')}
   // Grows over buttons when Settings says so; shrinks only after a short pause, so crossing the gaps between calendar days doesn't make it pulse.
   if(e.target.closest?.('button,a,input,select,textarea,label,summary,[role=button],.d')){clearTimeout(sm);sm=0;g.classList.add('big')}else if(!sm&&g.classList.contains('big'))sm=setTimeout(()=>{sm=0;g.classList.remove('big')},200);
   raf||=requestAnimationFrame(tick)},{passive:true});
