@@ -16,8 +16,12 @@ document.getElementById('app').onload = () => {
   s = st('2026-12-21T21:00:00Z'); check('Monday 4:00 pm ET is closed', !s.open, s);
   check('before the open the text counts down', txt('2026-12-21T13:00:00Z') === 'NYSE opens in 1h 30m', txt('2026-12-21T13:00:00Z'));
   check('Sunday noon ET opens in 21h 30m', txt('2026-12-20T17:00:00Z') === 'NYSE opens in 21h 30m', txt('2026-12-20T17:00:00Z'));
-  check('Saturday says Monday', txt('2026-12-19T17:00:00Z') === 'NYSE opens Monday 9:30 am ET', txt('2026-12-19T17:00:00Z'));
-  check('Christmas (Friday) is a holiday, next open is Monday', txt('2026-12-25T15:00:00Z') === 'NYSE opens Monday 9:30 am ET', txt('2026-12-25T15:00:00Z'));
+  const local = iso => 'NYSE opens ' + new Intl.DateTimeFormat(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  s = st('2026-12-19T17:00:00Z'); check('Saturday: next open is Monday 14:30 UTC (9:30 am EST)', !s.open && s.at.toISOString() === '2026-12-21T14:30:00.000Z', s);
+  check('the text shows that moment in your own time zone', txt('2026-12-19T17:00:00Z') === local('2026-12-21T14:30:00Z'), txt('2026-12-19T17:00:00Z'));
+  s = st('2026-12-25T15:00:00Z'); check('Christmas (Friday) is a holiday: next open is Monday Dec 28, 14:30 UTC', !s.open && s.at.toISOString() === '2026-12-28T14:30:00.000Z', s);
+  s = st('2026-07-02T21:00:00Z'); check('summer time: after Thursday close the next open is Monday Jul 6 at 13:30 UTC (9:30 am EDT)', !s.open && s.at.toISOString() === '2026-07-06T13:30:00.000Z', s);
+  s = st('2027-03-12T22:00:00Z'); check('the weekend the clocks change: Friday evening to Monday 13:30 UTC', !s.open && s.at.toISOString() === '2027-03-15T13:30:00.000Z', s);
   s = st('2026-12-24T17:30:00Z'); check('Dec 24 2026 closes early at 1:00 pm ET (30 minutes left at 12:30)', s.open && s.mins === 30, s);
   s = st('2026-12-24T18:30:00Z'); check('Dec 24 2026 is closed after 1:00 pm ET', !s.open, s);
   s = st('2026-07-06T13:30:00Z'); check('summer time: Monday 9:30 am EDT is open', s.open && s.mins === 390, s);
