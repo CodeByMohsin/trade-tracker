@@ -23,6 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A typo in any inline script would publish a broken page with a green check, so stop here instead.
+      - name: Check the page's scripts for syntax errors
+        run: |
+          python3 - <<'EOF'
+          import re, subprocess, sys
+          html = open('docs/index.html').read()
+          bad = 0
+          for i, js in enumerate(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', html, re.S)):
+              open(f'/tmp/inline{i}.js', 'w').write(js)
+              r = subprocess.run(['node', '--check', f'/tmp/inline{i}.js'], capture_output=True, text=True)
+              if r.returncode:
+                  bad += 1
+                  print(f'::error::Syntax error in inline script {i}: {r.stderr.strip()[:400]}')
+          if bad:
+              sys.exit(1)
+          print('All inline scripts parse.')
+          EOF
+
       # Fills the Supabase project URL and anon key into the built page only; the repo keeps the placeholders.
       - name: Fill in Supabase details
         env:

@@ -4,7 +4,7 @@
 
 **Live:** https://codebymohsin.github.io/trade-tracker/
 
-One HTML file, no build step, no account needed. It runs in any browser (Mac, iPhone, Android) from [`docs/`](docs/index.html) on GitHub Pages.
+One HTML page and no build step, no account needed (the little candle buddy's three voice clips sit beside it in [`docs/voice/`](docs/voice)). It runs in any browser (Mac, iPhone, Android) from [`docs/`](docs/index.html) on GitHub Pages.
 
 ![The whole year: summary tiles, a heatmap of every month and the month calendar with mood stickers](screenshots/overview.png)
 
@@ -88,14 +88,16 @@ It's the same page. Open the live link in Safari and use **Share → Add to Home
 ## Supabase setup (optional, once)
 
 1. Create a free project at [supabase.com](https://supabase.com).
-2. In the **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It's safe to run again after updates, because it only adds what's missing. It creates:
+2. In the **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and click **Run**. It's safe to run again after updates, because it only adds what's missing. **Run it before you deploy a new version of the page**, because the page now relies on the database to stamp each save's time. It creates:
    - the `trades` table, including the followed-plan and market-mood columns
    - a private `media` bucket for voice notes and screenshots
    - rules so each user only sees their own rows and files
+   - a trigger that stamps each save with the server's time, so the account's copy is timed by one clock (an edit made offline is still timed by that device's own clock)
 3. Under **Authentication → URL Configuration**, set **Site URL** to `https://codebymohsin.github.io/trade-tracker/`.
 4. Turn on Google sign-in: in [Google Cloud](https://console.cloud.google.com/auth/clients), create an OAuth **Web application** client with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Then, under **Authentication → Sign In / Providers → Google** in Supabase, paste its Client ID and Client secret and click **Save**.
 5. In this GitHub repo, open **Settings → Secrets and variables → Actions** and add two repository secrets: `SUPABASE_URL` (the project URL) and `SUPABASE_ANON_KEY` (the `anon` public key from **Project Settings → API keys**). The deploy workflow fills them into the published page, so the repo never contains them. Set **Settings → Pages → Source** to **GitHub Actions**.
-6. Open the journal and click **Settings → Sign in with Google**.
+6. Open the journal and click **Settings → Sign in with Google** once, so your account exists.
+7. **Then close the door:** in Supabase, under **Authentication → Sign In / Providers**, turn off **Allow new users to sign up**. The page and its public key are visible to everyone, so otherwise any stranger with a Google account could sign in and use up your free storage. Keep the Google OAuth app in **Testing** with only your own email as a test user.
 
 Without the secrets, for example when you open `docs/index.html` yourself, **Settings → Sync** asks for the project URL and anon key instead, and keeps them in that browser.
 
@@ -103,7 +105,12 @@ Never use the `service_role` (secret) key. The page and the deploy both refuse i
 
 ## Tests
 
-The sync tests run the page against a fake Supabase in your browser. From the repo root run `python3 -m http.server 8000`, then open http://localhost:8000/tests/sync.html. The tab title says PASS or FAIL.
+The tests run the page in your browser against a fake Supabase, so they need no account. From the repo root run `python3 -m http.server 8000`, then open one of these (the tab title says PASS or FAIL):
+
+- http://localhost:8000/tests/sync.html: saving, syncing, sign-in and sign-out, backups, file types, CSV round trip.
+- http://localhost:8000/tests/buddy.html: the candle buddy's blinking, glancing, tricks, coin toss and hello wave, with buttons to try each by hand. Keep the tab visible while it runs.
+
+Both pages clear this site's saved journal on localhost, so don't run them on a copy you care about. Every deploy also checks that the page's scripts parse before publishing.
 
 ## Roadmap
 
