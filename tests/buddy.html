@@ -64,7 +64,9 @@ const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('bef
   b.classList.remove('blink', 'talk'); await wait(600);
   check('blush fades away again', blush() === 0, blush());
   b.click(); await wait(100); check('click starts the motto', b.classList.contains('talk'), b.className);
+  check('he sings while the song plays: sway, wide mouth, floating notes', b.classList.contains('sing') && names(part('.bb')).includes('bsway') && names(part('.bm')).includes('bsing') && names(part('.bn')).includes('bnote'), [b.className, names(part('.bb')), names(part('.bn'))]);
   b.click(); await wait(100); check('click again stops it', !b.classList.contains('talk'), b.className);
+  check('the singing stops with it', !b.classList.contains('sing') && names(part('.bn')).length === 0, b.className);
 
   const stalled = Math.max(maxGap, performance.now() - lastFrame), shaky = stalled > 600 || window.touched;
   out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
