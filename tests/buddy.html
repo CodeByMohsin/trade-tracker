@@ -23,7 +23,7 @@ const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('bef
 (async () => {
   const html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
   localStorage.clear(); localStorage.setItem('tt1intro', '1');
-  const stub = html.replace('<script>', '<script>{for(const t of [\'mousemove\',\'mousedown\',\'keydown\'])addEventListener(t,e=>{if(e.isTrusted)parent.touched=1},true);Object.defineProperty(document,\'hidden\',{get:()=>false,configurable:true})}');
+  const stub = html.replace('<head>', '<head><base href="../docs/">').replace('<script>', '<script>{for(const t of [\'mousemove\',\'mousedown\',\'keydown\'])addEventListener(t,e=>{if(e.isTrusted)parent.touched=1},true);Object.defineProperty(document,\'hidden\',{get:()=>false,configurable:true})}');
   frame.srcdoc = stub; await new Promise(r => frame.onload = r);
   const w = frame.contentWindow, b = w.document.getElementById('buddy'), names = el => [...el.getAnimations()].map(a => a.animationName);
   const part = c => b.querySelector(c), cs = (c, p) => w.getComputedStyle(part(c))[p];

@@ -4,7 +4,7 @@
 
 **Live:** https://codebymohsin.github.io/trade-tracker/
 
-One HTML page and no build step, no account needed (the little candle buddy's three voice clips sit beside it in [`docs/voice/`](docs/voice)). It runs in any browser (Mac, iPhone, Android) from [`docs/`](docs/index.html) on GitHub Pages.
+One HTML page and no build step, no account needed (the little candle buddy's song sits beside it in [`docs/voice/`](docs/voice)). It runs in any browser (Mac, iPhone, Android) from [`docs/`](docs/index.html) on GitHub Pages.
 
 ![The whole year: summary tiles, a heatmap of every month and the month calendar with mood stickers](screenshots/overview.png)
 
