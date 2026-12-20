@@ -130,7 +130,7 @@ button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparen
 button:hover{border-color:var(--mut)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pos{color:var(--p)}.neg{color:var(--l)}
-.top{position:sticky;top:0;z-index:8;margin:-20px calc(50% - 50vw + var(--sbw,0px)/2) 0;padding:22px calc(50vw - 50% - var(--sbw,0px)/2) 0;}.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(30% 130% at 8% 10%,rgb(255 255 255/.13),transparent 70%),radial-gradient(26% 120% at 36% 0%,rgb(255 255 255/.09),transparent 70%),radial-gradient(32% 140% at 66% 25%,rgb(255 255 255/.12),transparent 70%),radial-gradient(28% 130% at 96% 0%,rgb(255 255 255/.11),transparent 70%),linear-gradient(color-mix(in srgb,var(--bg) 74%,transparent),color-mix(in srgb,var(--bg) 46%,transparent));-webkit-backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);}.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 46%,transparent),transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.top header{padding-bottom:20px;margin-bottom:0}.top+*{margin-top:10px}
+.gb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:14px 0 6px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--cell) 72%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:14px;line-height:1.4}.gb .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--n)}.gb[data-s=open] .dot{background:var(--p)}.gb .gm{margin-left:auto;color:var(--mut)}.top{position:sticky;top:0;z-index:8;margin:-20px calc(50% - 50vw + var(--sbw,0px)/2) 0;padding:22px calc(50vw - 50% - var(--sbw,0px)/2) 0;}.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(30% 130% at 8% 10%,rgb(255 255 255/.13),transparent 70%),radial-gradient(26% 120% at 36% 0%,rgb(255 255 255/.09),transparent 70%),radial-gradient(32% 140% at 66% 25%,rgb(255 255 255/.12),transparent 70%),radial-gradient(28% 130% at 96% 0%,rgb(255 255 255/.11),transparent 70%),linear-gradient(color-mix(in srgb,var(--bg) 74%,transparent),color-mix(in srgb,var(--bg) 46%,transparent));-webkit-backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);}.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 46%,transparent),transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.top header{padding-bottom:20px;margin-bottom:0}.top+*{margin-top:10px}
 @media(max-width:600px){.yr strong{padding:0 8px}}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
 .stats div{display:flex;flex-direction:column;padding:14px 16px;background:var(--cell);border:1px solid var(--line);border-radius:14px}
@@ -371,6 +371,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 </div>
 </header>
 </div>
+<div class="gb" id="gb" hidden><span class="dot" aria-hidden="true"></span><span id="gt"></span><span id="gm" class="gm"></span></div>
 <section class="stats" id="stats" aria-label="Year summary"></section>
 <section aria-label="Year at a glance">
  <div class="hd"><h2>Year at a glance</h2></div>
@@ -463,6 +464,24 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 <script>/* Click: play the song (voice/song.mp3, about a minute); if it fails the browser voice says the motto; click again to stop. A clip that fails falls back to the browser voice. */{const b=document.getElementById('buddy'),S=window.speechSynthesis,t=b.querySelector('.btip'),/* [words, caption, pause in ms before the next part, bubble style when it starts a new bubble] */P=[['You will be the first millionaire in your family. I believe you can do it.','',0]],Q=[/natural/i,/^(Ava|Evan|Zoe|Nathan|Noelle|Joelle)\b.*premium/i,/premium/i,/enhanced/i,/^Google US English$/,/^(Ava|Samantha|Zoe|Allison|Serena|Daniel|Karen)\b/],pick=()=>{const v=S.getVoices().filter(x=>/^en([-_]|$)/i.test(x.lang));for(const r of Q){const f=v.find(x=>r.test(x.name));if(f)return f}return v.find(x=>x.default)||v[0]||null};let tm,run=0,A=[];const done=()=>{run++;clearTimeout(tm);A.forEach(a=>{a.pause();a.currentTime=0});S&&S.cancel();b.classList.remove('talk','hush','gap','sing')},say=k=>{const id=run,[w,c,gap,nb]=P[k];t.textContent=c;b.classList.remove('hush','gap');if(nb){b.classList.remove('b2','b3');b.classList.add(nb)}let fell=0;const next=()=>{if(id!==run)return;if(k+1<P.length){b.classList.add('hush');if(P[k+1][3])b.classList.add('gap');tm=setTimeout(()=>id===run&&say(k+1),gap)}else done()},fall=()=>{if(id!==run||fell++)return;if(!S)return next();const u=new SpeechSynthesisUtterance(w);u.voice=pick();u.rate=.92;u.pitch=1.03;u.onend=next;u.onerror=()=>{if(id===run)done()};S.speak(u)},a=A[k];a.onended=next;a.onerror=fall;a.currentTime=0;a.play().catch(fall)};const rm=matchMedia('(prefers-reduced-motion: reduce)'),bl=()=>{b.classList.remove('blink');void b.offsetWidth;b.classList.add('blink')},br=()=>{b.classList.remove('brow');void b.offsetWidth;b.classList.add('brow')};/* he stays still until hovered: then one blink and raised brows (the arm, blush and lift are CSS :hover) */b.addEventListener('pointerenter',()=>{if(!rm.matches&&!b.classList.contains('talk')){bl();br()}});/* while he speaks or is hovered he also blinks now and then; at rest the timer does nothing */const nb=()=>setTimeout(()=>{if((b.classList.contains('talk')||b.matches(':hover'))&&!rm.matches&&!document.hidden)bl();nb()},2200+Math.random()*2800);nb();b.querySelector('.bq').addEventListener('animationend',e=>{if(e.animationName==='brise')b.classList.remove('brow')});b.querySelector('.be').addEventListener('animationend',e=>{if(e.animationName==='bblink')b.classList.remove('blink')});
 b.addEventListener('click',()=>{delete b.dataset.t;if(b.classList.contains('talk')){done();return}if(!A.length)A=P.map((_,k)=>{const a=new Audio('voice/song.mp3');a.preload='auto';return a});run++;b.classList.remove('b2','b3');b.classList.add('talk','sing');say(0)})}</script>
 </main>
+<script>
+/* Greeting banner: hello by the hour, plus whether the NYSE is open. Hours are 9:30 am to 4:00 pm New York time, 1:00 pm on early-close days.
+   shortcut: holidays are listed for 2026 and 2027 only; later years treat every weekday as a trading day. Add the next year's dates then. */
+const NYSE_HOLIDAYS=new Set(['2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25','2027-01-01','2027-01-18','2027-02-15','2027-03-26','2027-05-31','2027-06-18','2027-07-05','2027-09-06','2027-11-25','2027-12-24']),NYSE_EARLY=new Set(['2026-11-27','2026-12-24','2027-11-26']);
+function nyParts(d){const o={};for(const p of new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',weekday:'long'}).formatToParts(d))o[p.type]=p.value;return{ymd:o.year+'-'+o.month+'-'+o.day,min:+o.hour*60+ +o.minute,wd:o.weekday}}
+function nyTradingDay(p){return p.wd!=='Saturday'&&p.wd!=='Sunday'&&!NYSE_HOLIDAYS.has(p.ymd)}
+/* {open, mins} = minutes until it closes; {open:false, mins, day} = minutes until the next open and that day's name */
+function marketStatus(d){const p=nyParts(d),op=570,cl=NYSE_EARLY.has(p.ymd)?780:960;
+ if(nyTradingDay(p)&&p.min>=op&&p.min<cl)return{open:true,mins:cl-p.min};
+ if(nyTradingDay(p)&&p.min<op)return{open:false,mins:op-p.min,day:p.wd};
+ for(let k=1;k<=10;k++){const q=nyParts(new Date(d.getTime()+k*864e5));if(nyTradingDay(q))return{open:false,mins:k*1440-p.min+op,day:q.wd}}
+ return{open:false,mins:0,day:''}}
+function marketText(s){const hm=m=>m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m';
+ return s.open?'NYSE open · closes in '+hm(s.mins):s.mins<1440?'NYSE opens in '+hm(s.mins):'NYSE opens '+s.day+' 9:30 am ET'}
+function gbUpdate(){const g=document.getElementById('gb');if(!g)return;const h=new Date().getHours(),nm=(()=>{try{return localStorage.getItem('tt1name')||''}catch{return''}})(),s=marketStatus(new Date());
+ document.getElementById('gt').textContent=(h<5||h>=17?'Good evening':h<12?'Good morning':'Good afternoon')+(nm?', '+nm:'');document.getElementById('gm').textContent=marketText(s);g.dataset.s=s.open?'open':'closed';g.hidden=false}
+gbUpdate();setInterval(()=>{if(!document.hidden)gbUpdate()},3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)gbUpdate()});
+</script>
 <script>
 // Supabase project settings (Dashboard → Project Settings → API). The anon key is public by design;
 // Row Level Security in supabase/schema.sql is what keeps each user's trades private.
@@ -1249,7 +1268,7 @@ async function supabaseStore(){
  const show=session=>{
   $('auth').hidden=!!session;$('who').hidden=$('out').hidden=!session;
   if(!session){remote=null;return say('')}
-  {const u=session.user,m=u.user_metadata||{},em=u.email||'',nm=String(m.full_name||m.name||'').trim(),pic=String(m.avatar_url||m.picture||''),av=$('av');$('whoname').textContent=nm||'Synced to';$('whoami').textContent=em;$('whoami').title=em;av.textContent=(nm||em||'?')[0];if(/^https:\/\//.test(pic)){const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onload=()=>av.replaceChildren(i);i.src=pic}}
+  {const u=session.user,m=u.user_metadata||{},em=u.email||'',nm=String(m.full_name||m.name||'').trim(),pic=String(m.avatar_url||m.picture||''),av=$('av');$('whoname').textContent=nm||'Synced to';try{localStorage.setItem('tt1name',nm.split(' ')[0]||'');window.gbUpdate&&gbUpdate()}catch{}$('whoami').textContent=em;$('whoami').title=em;av.textContent=(nm||em||'?')[0];if(/^https:\/\//.test(pic)){const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onload=()=>av.replaceChildren(i);i.src=pic}}
   remote={
    put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,followed_plan:e.pl==='y'?true:e.pl==='n'?false:null,mood:okMo(e.mo)?+e.mo:null,trades:e.tr||[],commission_per_order:e.tr?.length&&num(e.fee)&&!okCom(e.com)?e.fee:null,commissions:e.tr?.length&&okCom(e.com)?+e.com:null,media:e.media||[]},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
    del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error}),
@@ -1292,7 +1311,7 @@ async function supabaseStore(){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(ok=>setTimeout(ok,450));
   // A network that never answers would leave the button stuck, so give up after 5 seconds.
   const so=await within(sb.auth.signOut(),5000);if(!so||so.error)await sb.auth.signOut({scope:'local'});
-  for(const k of ['tt1','tt1un','tt1st'])localStorage.removeItem(k);await idb('readwrite',s=>s.clear(),'media').catch(()=>{});
+  for(const k of ['tt1','tt1un','tt1st','tt1name'])localStorage.removeItem(k);window.gbUpdate&&gbUpdate();await idb('readwrite',s=>s.clear(),'media').catch(()=>{});
   await idb('readwrite',s=>s.delete('bak')).catch(()=>{});// unlink the backup file, so the next backup asks where to save
   sessionStorage.setItem('tt1bye','1');location.reload();
  });

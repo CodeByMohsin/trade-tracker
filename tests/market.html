@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Market status tests</title>
+<style>body{font:14px/1.5 system-ui;margin:24px;background:#111;color:#eee}.p{color:#5c5}.f{color:#f66}</style></head>
+<body>
+<h1>Market status tests</h1>
+<p>Run from the repo root: <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/tests/market.html</code>. Checks the banner's NYSE open/closed times against known dates.</p>
+<ol id="out"></ol><iframe id="app" src="../docs/index.html" style="width:1px;height:1px;border:0"></iframe>
+<script>
+const out = document.getElementById('out'); let fails = 0;
+const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'p' : 'f'}">${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' (got ' + JSON.stringify(got) + ')'}</li>`); };
+document.getElementById('app').onload = () => {
+  const w = document.getElementById('app').contentWindow, st = iso => w.marketStatus(new Date(iso)), txt = iso => w.marketText(st(iso));
+  // All times are UTC; New York is UTC-5 in winter and UTC-4 in summer.
+  let s = st('2026-12-21T14:30:00Z'); check('Monday 9:30 am ET is open, closes in 6h 30m', s.open && s.mins === 390, s);
+  s = st('2026-12-21T14:29:00Z'); check('Monday 9:29 am ET is still closed, opens in 1m', !s.open && s.mins === 1, s);
+  s = st('2026-12-21T21:00:00Z'); check('Monday 4:00 pm ET is closed', !s.open, s);
+  check('before the open the text counts down', txt('2026-12-21T13:00:00Z') === 'NYSE opens in 1h 30m', txt('2026-12-21T13:00:00Z'));
+  check('Sunday noon ET opens in 21h 30m', txt('2026-12-20T17:00:00Z') === 'NYSE opens in 21h 30m', txt('2026-12-20T17:00:00Z'));
+  check('Saturday says Monday', txt('2026-12-19T17:00:00Z') === 'NYSE opens Monday 9:30 am ET', txt('2026-12-19T17:00:00Z'));
+  check('Christmas (Friday) is a holiday, next open is Monday', txt('2026-12-25T15:00:00Z') === 'NYSE opens Monday 9:30 am ET', txt('2026-12-25T15:00:00Z'));
+  s = st('2026-12-24T17:30:00Z'); check('Dec 24 2026 closes early at 1:00 pm ET (30 minutes left at 12:30)', s.open && s.mins === 30, s);
+  s = st('2026-12-24T18:30:00Z'); check('Dec 24 2026 is closed after 1:00 pm ET', !s.open, s);
+  s = st('2026-07-06T13:30:00Z'); check('summer time: Monday 9:30 am EDT is open', s.open && s.mins === 390, s);
+  s = st('2026-07-03T15:00:00Z'); check('Friday Jul 3 2026 (Independence Day observed) is closed', !s.open, s);
+  check('the banner shows a greeting and a status', !w.document.getElementById('gb').hidden && /^Good (morning|afternoon|evening)/.test(w.document.getElementById('gt').textContent) && /^NYSE/.test(w.document.getElementById('gm').textContent), [w.document.getElementById('gt').textContent, w.document.getElementById('gm').textContent]);
+  out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
+  document.title = fails ? 'FAIL' : 'PASS';
+};
+</script></body></html>

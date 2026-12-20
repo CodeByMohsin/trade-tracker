@@ -108,7 +108,8 @@ Never use the `service_role` (secret) key. The page and the deploy both refuse i
 The tests run the page in your browser against a fake Supabase, so they need no account. From the repo root run `python3 -m http.server 8000`, then open one of these (the tab title says PASS or FAIL):
 
 - http://localhost:8000/tests/sync.html: saving, syncing, sign-in and sign-out, backups, file types, CSV round trip.
-- http://localhost:8000/tests/buddy.html: the candle buddy's blinking, glancing, tricks, coin toss and hello wave, with buttons to try each by hand. Keep the tab visible while it runs.
+- http://localhost:8000/tests/buddy.html: the candle buddy stays still at rest, and blinks, waves and sings only on hover or when you click him. Keep the tab visible while it runs.
+- http://localhost:8000/tests/market.html: the greeting banner's NYSE open and closed times, including holidays, early closes and summer time.
 
 Both pages clear this site's saved journal on localhost, so don't run them on a copy you care about. Every deploy also checks that the page's scripts parse before publishing.
 
