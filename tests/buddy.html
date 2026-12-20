@@ -29,8 +29,8 @@ function buttons() {
 (async () => {
   let html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
   // The idle timer waits 8-20 s; let its first round run after 10 ms so the test does not sit around. The page also does one trick about 0.9 s after load.
-  html = html.replace('<script>', '<script>{const L={};window.__blinks=L;addEventListener(\'animationstart\',e=>{if(e.animationName===\'bblink\'){L.n=(L.n||0)+1;L.t0=performance.now()}},true);addEventListener(\'animationend\',e=>{if(e.animationName===\'bblink\')L.ms=performance.now()-L.t0},true)}<\/script><script>{const st=window.setTimeout;let once=1,once2=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("idle()")?(once=0,10):once2&&t>=3000&&t<8000&&String(f).includes("bl()")?(once2=0,10):t,...a)}<\/script><script>');
-  localStorage.clear();
+  html = html.replace('<script>', '<script>{window.__tricks=[];new MutationObserver(m=>m.forEach(x=>{const v=x.target.dataset&&x.target.dataset.t;if(v)window.__tricks.push(v)})).observe(document,{subtree:true,attributes:true,attributeFilter:[\'data-t\']})}<\/script><script>{const L={};window.__blinks=L;addEventListener(\'animationstart\',e=>{if(e.animationName===\'bblink\'){L.n=(L.n||0)+1;L.t0=performance.now()}},true);addEventListener(\'animationend\',e=>{if(e.animationName===\'bblink\')L.ms=performance.now()-L.t0},true)}<\/script><script>{const st=window.setTimeout;let once=1,once2=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("idle()")?(once=0,10):once2&&t>=3000&&t<8000&&String(f).includes("bl()")?(once2=0,10):t,...a)}<\/script><script>');
+  localStorage.clear(); localStorage.setItem('tt1intro', '1');
   frame.srcdoc = html; await new Promise(r => frame.onload = r);
   const w = frame.contentWindow, b = w.document.getElementById('buddy'), names = el => [...el.getAnimations()].map(a => a.animationName);
   const part = c => b.querySelector(c);
@@ -41,7 +41,7 @@ function buttons() {
   check('a blink is quick (under 0.4 s)', w.__blinks.ms > 0 && w.__blinks.ms < 400, w.__blinks.ms);
   const n0 = w.__blinks.n; await wait(900);
   check('it does not blink continuously', w.__blinks.n - n0 <= 2, w.__blinks.n - n0);
-  check('a random trick starts by itself', ['hop', 'tilt', 'wiggle', 'glance', 'wave', 'coin'].includes(b.dataset.t), b.dataset.t);
+  check('a random trick starts by itself', w.__tricks.some(x => ['hop', 'tilt', 'wiggle', 'glance', 'wave', 'coin'].includes(x)), w.__tricks);
   await wait(3000);
   check('the trick ends by itself', b.dataset.t === undefined, b.dataset.t);
   await wait(600);
@@ -94,6 +94,17 @@ function buttons() {
   b.dataset.t = 'wiggle'; b.click(); await wait(100);
   check('click cancels the trick', b.dataset.t === undefined, b.dataset.t);
   b.click(); await wait(100);
+
+  // The buddy waves hello when the loading screen ends: on a first visit, not on an ordinary load.
+  const helloWave = async () => {
+    frame.srcdoc = html; await new Promise(r => frame.onload = r);
+    const w2 = frame.contentWindow, b2 = w2.document.getElementById('buddy'), t0 = performance.now(); let hello = false;
+    new w2.MutationObserver(() => { if (b2.dataset.t === 'wave' && performance.now() - t0 > 1200) hello = true; }).observe(b2, { attributes: true, attributeFilter: ['data-t'] });
+    await wait(6000); return hello;
+  };
+  localStorage.removeItem('tt1intro');
+  check('waves hello once the loading screen ends (first visit)', await helloWave());
+  check('no hello wave on an ordinary load', !(await helloWave()));
 
   out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
   document.title = fails ? 'FAIL' : 'PASS';
