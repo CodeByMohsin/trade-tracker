@@ -17,8 +17,8 @@ const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('bef
 // Buttons to try the buddy by hand (they appear when the checks are done).
 function buttons() {
   const w = frame.contentWindow, b = w.document.getElementById('buddy'), box = document.getElementById('btns');
-  const T = ['hop', 'tilt', 'wiggle', 'glance', 'wave'];
-  const play = async t => { delete b.dataset.t; void b.offsetWidth; b.dataset.t = t; await wait(2100); if (b.dataset.t === t) delete b.dataset.t; };
+  const T = ['hop', 'tilt', 'wiggle', 'glance', 'wave', 'coin'], D = { coin: 2400 };
+  const play = async t => { delete b.dataset.t; void b.offsetWidth; b.dataset.t = t; await wait(D[t] || 2100); if (b.dataset.t === t) delete b.dataset.t; };
   const add = (label, f) => { const x = document.createElement('button'); x.textContent = label; x.onclick = f; box.append(x); };
   T.forEach(t => add(t, () => play(t)));
   let busy = 0;
@@ -29,7 +29,7 @@ function buttons() {
 (async () => {
   let html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
   // The idle timer waits 8-20 s; let its first round run after 10 ms so the test does not sit around. The page also does one trick about 0.9 s after load.
-  html = html.replace('<script>', '<script>{const st=window.setTimeout;let once=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("idle()")?(once=0,10):t,...a)}<\/script><script>');
+  html = html.replace('<script>', '<script>{const L={};window.__blinks=L;addEventListener(\'animationstart\',e=>{if(e.animationName===\'bblink\'){L.n=(L.n||0)+1;L.t0=performance.now()}},true);addEventListener(\'animationend\',e=>{if(e.animationName===\'bblink\')L.ms=performance.now()-L.t0},true)}<\/script><script>{const st=window.setTimeout;let once=1,once2=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("idle()")?(once=0,10):once2&&t>=3000&&t<8000&&String(f).includes("bl()")?(once2=0,10):t,...a)}<\/script><script>');
   localStorage.clear();
   frame.srcdoc = html; await new Promise(r => frame.onload = r);
   const w = frame.contentWindow, b = w.document.getElementById('buddy'), names = el => [...el.getAnimations()].map(a => a.animationName);
@@ -37,15 +37,18 @@ function buttons() {
 
   // 1. Idle: it blinks, the hand is hidden, and a random trick starts on its own.
   await wait(1200);
-  check('blinks while idle', names(part('.be')).includes('bblink'), names(part('.be')));
-  check('a random trick starts by itself', ['hop', 'tilt', 'wiggle', 'glance', 'wave'].includes(b.dataset.t), b.dataset.t);
-  await wait(2500);
+  check('blinks on its own', w.__blinks.n >= 1, w.__blinks);
+  check('a blink is quick (under 0.4 s)', w.__blinks.ms > 0 && w.__blinks.ms < 400, w.__blinks.ms);
+  const n0 = w.__blinks.n; await wait(900);
+  check('it does not blink continuously', w.__blinks.n - n0 <= 2, w.__blinks.n - n0);
+  check('a random trick starts by itself', ['hop', 'tilt', 'wiggle', 'glance', 'wave', 'coin'].includes(b.dataset.t), b.dataset.t);
+  await wait(3000);
   check('the trick ends by itself', b.dataset.t === undefined, b.dataset.t);
   await wait(600);
   check('hand hidden at rest', w.getComputedStyle(part('.ba')).opacity === '0', w.getComputedStyle(part('.ba')).opacity);
 
   // 2. Each trick plays its own animation; wave shows the hand.
-  const want = { hop: ['.bb', 'bhop'], tilt: ['.bb', 'btilt'], wiggle: ['.bb', 'bwig'], glance: ['.be', 'bglance'], wave: ['.ba', 'barm'] };
+  const want = { hop: ['.bb', 'bhop'], tilt: ['.bb', 'btilt'], wiggle: ['.bb', 'bwig'], glance: ['.be', 'bglance'], wave: ['.ba', 'barm'], coin: ['.ku', 'bku'] };
   for (const [t, [sel, anim]] of Object.entries(want)) {
     b.dataset.t = t; await wait(250);
     check(`${t} plays ${anim}`, names(part(sel)).includes(anim), names(part(sel)));
@@ -55,13 +58,24 @@ function buttons() {
   check('wave shows the hand', +w.getComputedStyle(part('.ba')).opacity > 0.9, w.getComputedStyle(part('.ba')).opacity);
   delete b.dataset.t;
 
+  // The coin shows heads or tails, and over many flicks both come up.
+  const faces = new Set();
+  for (let i = 0; i < 40; i++) { delete b.dataset.t; await wait(5); b.dataset.t = 'coin'; await wait(5); faces.add(part('.bc').textContent); }
+  delete b.dataset.t;
+  check('coin lands heads or tails, both come up', faces.has('H') && faces.has('T') && faces.size === 2, [...faces]);
+  b.dataset.t = 'coin'; await wait(700);
+  check('coin shows while flicking', w.getComputedStyle(part('.bk')).opacity === '1', w.getComputedStyle(part('.bk')).opacity);
+  delete b.dataset.t;
+
   // 3. The hand keeps waving while it fades, so it does not snap back.
   check('hand keeps waving while hidden', names(part('.ba')).includes('barm'), names(part('.ba')));
 
   // 4. Talking: no tricks, but it still blinks.
   b.classList.add('talk'); b.dataset.t = 'hop'; await wait(250);
   check('no trick while talking', !names(part('.bb')).includes('bhop'), names(part('.bb')));
+  b.classList.add('blink'); await wait(60);
   check('blinks while talking', names(part('.be')).includes('bblink'), names(part('.be')));
+  b.classList.remove('blink');
   b.classList.remove('talk'); delete b.dataset.t;
 
   // 5. Clicking the buddy cancels a trick.
