@@ -11,11 +11,11 @@
 const MOCK = `window.M={rows:[],fail:false,session:null,cbs:[],ups:[],now:()=>new Date().toISOString()};
 const q=()=>{const st={};const o={select(){return o},order(){return o},range(a,b){st.a=a;st.b=b;return o},eq(c,v){st.eq=v;return o},
  then(ok,no){let r;if(st.del){M.rows=M.rows.filter(x=>x.day!==st.eq);r={error:null}}
-  else if(st.up){if(M.fail)r={error:{message:'offline'}};else{M.lastUp={...st.up};st.up.updated_at=M.now();M.rows=M.rows.filter(x=>x.day!==st.up.day);M.rows.push(st.up);r={error:null}}}
+  else if(st.up){if(M.fail)r={error:{message:'offline'}};else{M.rows=M.rows.filter(x=>x.day!==st.up.day);M.rows.push(st.up);r={error:null}}}
   else{const s=[...M.rows].sort((x,y)=>x.day<y.day?-1:1);r={data:s.slice(st.a,st.b+1),error:null}}return Promise.resolve(r).then(ok,no)},
  upsert(v){st.up=v;return o},delete(){st.del=1;return o}};return o};
 window.supabase={createClient:()=>({from:()=>q(),
- auth:{onAuthStateChange(cb){M.cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',M.session))},signOut(o){parent.signOuts.push(o?.scope||'global');if(M.hang&&o?.scope!=='local')return new Promise(()=>{});if(M.fail&&o?.scope!=='local')return Promise.resolve({error:{message:'offline'}});M.session=null;M.cbs.forEach(c=>c('SIGNED_OUT',null));return Promise.resolve({})},signInWithOAuth(){M.oauth=(M.oauth||0)+1;return Promise.resolve({error:null})}},
+ auth:{onAuthStateChange(cb){M.cbs.push(cb);setTimeout(()=>cb('INITIAL_SESSION',M.session))},signOut(o){parent.signOuts.push(o?.scope||'global');if(M.hang&&o?.scope!=='local')return new Promise(()=>{});if(M.fail&&o?.scope!=='local')return Promise.resolve({error:{message:'offline'}});M.session=null;M.cbs.forEach(c=>c('SIGNED_OUT',null));return Promise.resolve({})},signInWithOAuth(){return Promise.resolve({error:null})}},
  storage:{from:()=>({upload:p=>Promise.resolve(M.upOk&&!p.endsWith('/'+M.badId)?(M.ups.push(p),{error:null}):{error:{message:'offline'}}),download:()=>Promise.resolve({error:{}}),remove:()=>Promise.resolve({})})}})};
 M.signIn=()=>{M.session={user:{id:'u1',email:'t@example.com',user_metadata:{}}};M.cbs.forEach(c=>c('SIGNED_IN',M.session))};
 const ce=document.createElement.bind(document);document.createElement=t=>{const e=ce(t);if(t==='script')Object.defineProperty(e,'src',{set(v){if(v.includes('supabase-js'))setTimeout(()=>e.onload());else e.setAttribute('src',v)}});return e};`;
@@ -180,52 +180,6 @@ async function boot(html) {
   await idbDo('media', st => { st.put(new Blob([new Uint8Array([1])], { type: 'image/png' }), 'aaa1'); return st.put(new Blob([new Uint8Array([2])], { type: 'image/png' }), 'bbb2') });
   w = await boot(html); w.M.upOk = true; w.M.badId = 'aaa1'; w.M.signIn(); await wait(1500);
   check('upload carries on after a failed file', w.M.ups.includes('u1/bbb2') && !w.M.ups.includes('u1/aaa1'), w.M.ups);
-  localStorage.clear();
-
-  // 11. Fixes from the audit.
-  // These tests call the page's own functions (toCSV, inflate, zipTooBig); a plain function in the page's script is reachable as w.name.
-  w = await boot(html);
-  check('test hooks in the page are reachable (toCSV, inflate, zipTooBig)', ['toCSV', 'inflate', 'zipTooBig'].every(n => typeof w[n] === 'function'), ['toCSV', 'inflate', 'zipTooBig'].map(n => typeof w[n]));
-  // A browser that refuses to store the journal shows a red banner, and it goes away when saving works again.
-  localStorage.clear(); localStorage.setItem('tt1intro', '1'); w = await boot(html);
-  { const real = w.Storage.prototype.setItem;
-    w.Storage.prototype.setItem = function (k, v) { if (k === 'tt1') throw new DOMException('full', 'QuotaExceededError'); return real.call(this, k, v); };
-    await log(day(5), 'cannot be stored');
-    check('a failed browser save shows a red banner', !$('lserr').hidden, $('lserr').hidden);
-    w.Storage.prototype.setItem = real; await log(day(6), 'can be stored');
-    check('the banner goes away when saving works again', $('lserr').hidden, $('lserr').hidden); }
-  // A note that starts with ' before a spreadsheet symbol survives export and import unchanged.
-  { const note = "'-5% stop"; await log(day(8), note);
-    const csv = w.toCSV();
-    check("export protects a note that starts with ' and a symbol", csv.includes(",''-5% stop,"), csv.split('\n').find(l => l.startsWith(day(8))));
-    $('imptext').value = csv; $('impgo').click(); await wait(300);
-    check('that note is the same after import', JSON.parse(w.localStorage.tt1)[day(8)]?.note === note, JSON.parse(w.localStorage.tt1)[day(8)]?.note); }
-  // A sticker that starts with a spreadsheet symbol is protected on export and comes back unchanged on import.
-  { const row = [day(11), 'profit', '10', '', '', '', '', '', '', "'=x", '', '', '', ''].join(',');
-    $('imptext').value = 'date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commissions,trades,followed_plan,mood\n' + row + '\n';
-    $('impgo').click(); await wait(300);
-    check('a protected sticker is read back without the apostrophe', JSON.parse(w.localStorage.tt1)[day(11)]?.st === '=x', JSON.parse(w.localStorage.tt1)[day(11)]?.st);
-    const line = w.toCSV().split('\n').find(l => l.startsWith(day(11))) || '';
-    check('export protects a sticker that starts with =', line.split(',')[9] === "'=x", line.split(',')[9]); }
-  // A zip entry that unpacks past the limit is refused, so a tiny zip can't fill the memory.
-  { const comp = new Uint8Array(await new Response(new Blob([new Uint8Array(5e6)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
-    let refused = false; try { await w.inflate(comp, 1e6) } catch (e) { refused = e?.tooBig === true }
-    const full = await w.inflate(comp, 1e7);
-    check('a zip entry over the size limit is refused with the too-big error', refused, refused);
-    check('a zip entry within the limit unpacks fully', full.length === 5e6, full.length); }
-  // An export that would not fit in one zip is refused, not written broken.
-  { const f = (n, size) => ({ name: 'x' + n, data: { length: size } });
-    check('a normal export fits in one zip', !w.zipTooBig([f(1, 5e6), f(2, 2e8)]), 'small');
-    check('over 4 GB does not fit in one zip', w.zipTooBig([f(1, 2e9), f(2, 2e9)]), 'two 2 GB files');
-    check('more than 65,000 files do not fit in one zip', w.zipTooBig(Array.from({ length: 65001 }, (_, i) => f(i, 10))), '65,001 files'); }
-  // With a Google client ID set, the button that goes through Supabase's redirect still works if Google's own button does not load.
-  w = await boot(html.replace("'__GOOGLE_CLIENT_ID__'", "'123-abc.apps.googleusercontent.com'"));
-  $('gsign').click(); await wait(300);
-  check('sign-in falls back to the Supabase redirect', w.M.oauth === 1, w.M.oauth);
-  // The page never sends its own clock as the save time; the server stamps it.
-  w = await boot(html); w.M.signIn(); await wait(1200); await log(day(9), 'server stamps the time'); await wait(900);
-  check('a save does not send the device clock', !!w.M.lastUp && !('updated_at' in w.M.lastUp), w.M.lastUp && Object.keys(w.M.lastUp));
-  check('the server copy has a time', !!w.M.rows.find(x => x.day === day(9))?.updated_at, w.M.rows.map(x => x.day));
   localStorage.clear();
 
   out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);

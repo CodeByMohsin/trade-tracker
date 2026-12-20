@@ -24,9 +24,8 @@ alter table public.trades add constraint trades_adjustment_reason_check
 alter table public.trades add column if not exists adjustment_note text not null default '' check (char_length(adjustment_note) <= 120);
 alter table public.trades add column if not exists sticker text;
 -- Stickers are your own emoji, so only their length is checked (replaces the earlier fixed list).
--- A day can carry several, space-separated in one string; 200 matches the page, so a day with many stickers still syncs.
 alter table public.trades drop constraint if exists trades_sticker_check;
-alter table public.trades add constraint trades_sticker_check check (char_length(sticker) <= 200);
+alter table public.trades add constraint trades_sticker_check check (char_length(sticker) <= 16);
 -- Trades within a day: [{s: symbol, b: buy orders, n: sell orders, pl: profit or loss before commissions}].
 alter table public.trades add column if not exists trades jsonb not null default '[]'::jsonb;
 alter table public.trades add column if not exists commission_per_order numeric check (commission_per_order >= 0);
@@ -79,15 +78,3 @@ create policy "own media delete" on storage.objects for delete to authenticated
 
 -- Market mood that day, 1 (awful) to 10 (great). null = not rated.
 alter table public.trades add column if not exists mood smallint check (mood between 1 and 10);
-
--- The server stamps every save, so the account's copy of a day is timed by one clock, not by whichever device saved it.
--- (The page still times an edit made offline by the device's own clock, so a device with a clock far ahead can win with an offline edit.)
--- Run this BEFORE you deploy a page version that stops sending updated_at: without the trigger, editing an existing day leaves its time unchanged.
-create or replace function public.touch_updated_at() returns trigger language plpgsql set search_path = '' as $$
-begin
-  new.updated_at := now();
-  return new;
-end $$;
-drop trigger if exists trades_touch_updated_at on public.trades;
-create trigger trades_touch_updated_at before insert or update on public.trades
-  for each row execute function public.touch_updated_at();
