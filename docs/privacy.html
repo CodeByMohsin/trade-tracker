@@ -1,15 +1,30 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy policy · Trading journal</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 3v58' stroke='%2300a862' stroke-width='4' stroke-linecap='round'/><rect x='15' y='10' width='34' height='44' rx='15' fill='%2300a862'/><circle cx='25.5' cy='29' r='4.3' fill='%2307130d'/><circle cx='38.5' cy='29' r='4.3' fill='%2307130d'/><circle cx='27' cy='27.5' r='1.5' fill='%23fff'/><circle cx='40' cy='27.5' r='1.5' fill='%23fff'/><g fill='none' stroke='%2307130d' stroke-linecap='round'><path d='M21 22.5q4-2.6 8-.7M35 21.8q4-1.9 8 .7' stroke-width='2'/><path d='M28.5 38.5q3.5 3.4 7 0' stroke-width='2.4'/></g></svg>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 3v58' stroke='%2300a862' stroke-width='4' stroke-linecap='round'/><rect x='15' y='10' width='34' height='44' rx='15' fill='%2300a862'/><circle cx='25.5' cy='29' r='4.3' fill='%2307130d'/><circle cx='38.5' cy='29' r='4.3' fill='%2307130d'/><circle cx='27' cy='27.5' r='1.5' fill='%23fff'/><circle cx='40' cy='27.5' r='1.5' fill='%23fff'/><g fill='none' stroke='%2307130d' stroke-linecap='round'><path d='M21 22.5q4-2.6 8-.7M35 21.8q4-1.9 8 .7' stroke-width='2'/><path d='M28.5 38.5q3.5 3.4 7 0' stroke-width='2.4'/></g></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--acc:light-dark(#127a4a,#3ddc97)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
-main{max-width:680px;margin:0 auto;padding:48px 22px 64px}
+/* Same colours as the journal: light/dark follows the device, and the tint follows the month mood and Flow palette picked in Settings. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#eef3f0);--mut:light-dark(#5d6570,#9aa8a0);--line:light-dark(#e3e6e9,#1d2e25);--n:light-dark(#8b95a1,#6b7780);--p:#00a862;--l:#e5484d;--acc:var(--n);--pstr:.36}
+:root[data-mood=l]{--bg:light-dark(#fcefef,#130507);--line:light-dark(#f0d6d6,#270f12);--acc:var(--l)}
+:root[data-mood=n]{--bg:light-dark(#fff,#000);--line:light-dark(#e3e6e9,#262626)}
+:root[data-mood=p]{--bg:light-dark(#eef8f2,#04100a);--line:light-dark(#d3ebdc,#0e2418);--acc:var(--p)}
+:root{--f1:light-dark(#7a6ff0,#8b7ff2);--f2:light-dark(#e8609f,#f27bb3);--f3:light-dark(#b9b2ff,#b8a6f5)}
+:root[data-fpal=classic]{--f1:light-dark(#8b95a1,#6b7780);--f2:light-dark(#4b5563,#c4ccd4);--f3:light-dark(#7c6cf0,#5b4fe0)}
+:root[data-mood=p]{--f1:light-dark(#2fd6a4,#4fe8bb);--f2:light-dark(#2a9fe0,#6fe0ff);--f3:light-dark(#4f6cf7,#4a5cff)}
+:root[data-mood=l]{--f1:light-dark(#ee5a5a,#f0645a);--f2:light-dark(#ff9478,#f7b49a);--f3:light-dark(#c04fd8,#b544d8)}
+:root[data-fpal=classic][data-mood=p]{--f1:light-dark(#00b46a,#00c070);--f2:light-dark(#00693d,#8ff0b8);--f3:light-dark(#f0a81c,#f5b82e)}
+:root[data-fpal=classic][data-mood=l]{--f1:light-dark(#ec3f45,#e5383e);--f2:light-dark(#ff8a4c,#ff8a3d);--f3:light-dark(#3b6cf6,#2f5bff)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;transition:background-color .4s}
+/* Flow behind the page: the same colours as the journal's background, following the mouse. */
+#flow{position:fixed;inset:0;z-index:0;pointer-events:none;display:none;opacity:min(1,calc(var(--pstr) + .52));background:radial-gradient(38vmax circle at var(--mx,75%) var(--my,30%),var(--f2),transparent 70%),radial-gradient(60% 80% at 20% 15%,var(--f1),transparent 70%),radial-gradient(60% 80% at 80% 25%,var(--f2),transparent 70%),radial-gradient(80% 90% at 50% 90%,var(--f3),transparent 72%),var(--bg)}
+:root[data-pat=flow] #flow{display:block}
+main{position:relative;z-index:1;max-width:680px;margin:32px auto;padding:36px 28px 40px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 18px 60px rgb(0 0 0/.25)}
+@media(max-width:720px){main{margin:12px;padding:26px 20px 30px}}
 h1{font:700 32px/1.2 "Space Grotesk",system-ui,sans-serif;margin:0 0 6px}h2{font:700 19px/1.3 "Space Grotesk",system-ui,sans-serif;margin:30px 0 6px}
-p,li{color:var(--mut)}a{color:var(--acc)}
+p,li{color:var(--mut)}a{color:var(--acc);text-underline-offset:3px}:root[data-mood=n] a,:root:not([data-mood]) a{color:var(--ink)}
 </style></head>
-<body><main>
+<body><div id="flow" aria-hidden="true"></div><main>
 <h1>Privacy policy</h1>
 <p>Trading journal · last updated December 19, 2026</p>
 
@@ -35,4 +50,11 @@ p,li{color:var(--mut)}a{color:var(--acc)}
 <p>Questions about this policy: <a href="https://github.com/CodeByMohsin/trade-tracker/issues">github.com/CodeByMohsin/trade-tracker/issues</a>.</p>
 
 <p><a href="./">← Back to the journal</a></p>
-</main></body></html>
+</main><script>
+/* Take the journal's theme (Settings → Theme) and month tint from this browser's storage; nothing is sent anywhere. */
+{const R=document.documentElement;let t={};try{t=JSON.parse(localStorage.getItem('tt1theme'))||{}}catch{}
+R.dataset.pat=t.pat||'flow';R.dataset.fpal=t.fpal||'aurora';R.style.setProperty('--pstr',((t.str??3)*.12).toFixed(2));
+try{const m=localStorage.getItem('tt1mood');if(m)R.dataset.mood=m}catch{}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){R.style.setProperty('--mx',e.clientX+'px');R.style.setProperty('--my',e.clientY+'px')}},{passive:true})}
+</script>
+</body></html>
