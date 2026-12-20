@@ -11,6 +11,12 @@
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const out = document.getElementById('out'), frame = document.getElementById('app');
 let fails = 0;
+// These checks need the tab to be drawn (animations stop in a hidden tab) and left alone (a hover or click changes what the buddy does).
+// If the tab stalls or someone touches it, a failure is reported as UNRELIABLE instead of FAIL: reload and keep the tab visible.
+let lastFrame = performance.now(), maxGap = 0;
+window.touched = 0; // set by this page and by the frame inside it
+(function tick(t) { maxGap = Math.max(maxGap, t - lastFrame); lastFrame = t; requestAnimationFrame(tick); })(lastFrame);
+for (const type of ['click', 'keydown']) addEventListener(type, e => { if (e.isTrusted) window.touched = 1; }, true);
 const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'p' : 'f'}">${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' (got ' + JSON.stringify(got) + ')'}</li>`); };
 
 
@@ -29,8 +35,9 @@ function buttons() {
 (async () => {
   let html = await (await fetch('../docs/index.html', { cache: 'no-store' })).text();
   // The page skips blinks and tricks while the tab is hidden, so the test frame always says it is visible.
-  // The idle timer waits 8-20 s; let its first round run after 10 ms so the test does not sit around. The page also does one trick about 0.9 s after load.
-  html = html.replace('<script>', '<script>{Object.defineProperty(document,\'hidden\',{get:()=>false,configurable:true});window.__tricks=[];new MutationObserver(m=>m.forEach(x=>{const v=x.target.dataset&&x.target.dataset.t;if(v)window.__tricks.push(v)})).observe(document,{subtree:true,attributes:true,attributeFilter:[\'data-t\']})}<\/script><script>{const L={};window.__blinks=L;addEventListener(\'animationstart\',e=>{if(e.animationName===\'bblink\'){L.n=(L.n||0)+1;L.t0=performance.now()}},true);addEventListener(\'animationend\',e=>{if(e.animationName===\'bblink\')L.ms=performance.now()-L.t0},true)}<\/script><script>{const st=window.setTimeout;let once=1,once2=1;window.setTimeout=(f,t,...a)=>st(f,once&&t>=8000&&String(f).includes("idle()")?(once=0,10):once2&&t>=3000&&t<8000&&String(f).includes("bl()")?(once2=0,10):t,...a)}<\/script><script>');
+  // The page's random loops (a trick every 8-20 s, a blink every 3-7 s, an eyebrow lift every 4-10 s) each run once, 10 ms after the page starts,
+  // then never again, so a random blink or trick can't land in the middle of a check. The checks drive everything else themselves.
+  html = html.replace('<script>', '<script>{for(const t of [\'mousemove\',\'mousedown\',\'keydown\'])addEventListener(t,e=>{if(e.isTrusted)parent.touched=1},true);Object.defineProperty(document,\'hidden\',{get:()=>false,configurable:true});window.__tricks=[];new MutationObserver(m=>m.forEach(x=>{const v=x.target.dataset&&x.target.dataset.t;if(v)window.__tricks.push(v)})).observe(document,{subtree:true,attributes:true,attributeFilter:[\'data-t\']})}<\/script><script>{const L={};window.__blinks=L;addEventListener(\'animationstart\',e=>{if(e.animationName===\'bblink\'){L.n=(L.n||0)+1;L.t0=performance.now()}},true);addEventListener(\'animationend\',e=>{if(e.animationName===\'bblink\')L.ms=performance.now()-L.t0},true)}<\/script><script>{const st=window.setTimeout,used={};window.setTimeout=(f,t,...a)=>{const m=t>=3000&&/\\b(idle|bl|br)\\(\\)/.exec(String(f));if(m)t=used[m[1]]?1e9:(used[m[1]]=1,10);return st(f,t,...a)}}<\/script><script>');
   localStorage.clear(); localStorage.setItem('tt1intro', '1');
   frame.srcdoc = html; await new Promise(r => frame.onload = r);
   const w = frame.contentWindow, b = w.document.getElementById('buddy'), names = el => [...el.getAnimations()].map(a => a.animationName);
@@ -80,6 +87,11 @@ function buttons() {
   check('eyebrows follow the blink', names(part('.bd')).includes('bbd'), names(part('.bd'))); b.classList.remove('blink');
   b.classList.add('brow'); await wait(200);
   check('eyebrows lift now and then', names(part('.bq')).includes('brise'), names(part('.bq'))); b.classList.remove('brow');
+
+  // A blink that lands in the middle of a glance still happens (the glance must not swallow it).
+  b.dataset.t = 'glance'; b.classList.add('blink'); await wait(60);
+  check('a blink still plays during a glance', names(part('.be')).includes('bblink') && names(part('.be')).includes('bglance'), names(part('.be')));
+  b.classList.remove('blink'); delete b.dataset.t; await wait(100);
 
   // The glance looks to one side (random), holds, and comes back; it never sweeps across to the other side.
   const sides = new Set();
@@ -136,8 +148,10 @@ function buttons() {
   check('waves hello once the loading screen ends (first visit)', await helloWave());
   check('no hello wave on an ordinary load', !(await helloWave()));
 
+  const stalled = Math.max(maxGap, performance.now() - lastFrame), shaky = stalled > 600 || window.touched;
   out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
-  document.title = fails ? 'FAIL' : 'PASS';
+  if (fails && shaky) out.insertAdjacentHTML('beforeend', `<li class="f"><b>UNRELIABLE:</b> ${window.touched ? 'the tab was touched during the run' : 'the tab was not drawn for ' + Math.round(stalled) + ' ms'}. Keep this tab visible, leave it alone, and reload to run again.</li>`);
+  document.title = fails ? (shaky ? 'UNRELIABLE' : 'FAIL') : 'PASS';
   buttons();
 })().catch(e => { out.insertAdjacentHTML('beforeend', `<li class="f">ERROR ${e}</li>`); document.title = 'FAIL'; });
 </script>
