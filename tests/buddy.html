@@ -57,7 +57,10 @@ const check = (name, ok, got) => { if (!ok) fails++; out.insertAdjacentHTML('bef
   check('blush while speaking', blush() > 0.9, blush());
   check('eyebrows bob while speaking', names(part('.bq path')).includes('bqt'), names(part('.bq path')));
   b.classList.add('blink'); await wait(60);
-  check('blinks while talking', names(part('.be')).includes('bblink'), names(part('.be')));
+  check('eyes open wider just before the blink', names(part('.be')).includes('bwide') && names(part('.be')).includes('bblink'), names(part('.be')));
+  b.classList.remove('blink'); let sawBlink = 0;
+  for (let i = 0; i < 70 && !sawBlink; i++) { await wait(100); sawBlink = b.classList.contains('blink'); }
+  check('he blinks by himself while speaking', sawBlink);
   b.classList.remove('blink', 'talk'); await wait(600);
   check('blush fades away again', blush() === 0, blush());
   b.click(); await wait(100); check('click starts the motto', b.classList.contains('talk'), b.className);
