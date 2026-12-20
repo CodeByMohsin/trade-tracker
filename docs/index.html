@@ -1308,8 +1308,8 @@ else local();
 <script>
 // Flow background: a slow, smooth colour field drawn by a shader at half resolution (the soft look hides it).
 // A still, one-step dither stops visible colour bands. The cursor pulls and swirls the colours near it; moving faster stirs harder. Glows sets the speed.
-(()=>{const cv=document.getElementById('flow'),R=document.documentElement,gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'});if(!gl){R.classList.add('nogl');return}/* no WebGL (GPU off or blocked): CSS gradient stands in */
- const sh=(k,src)=>{const o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);return o},pr=gl.createProgram();
+(()=>{const cv=document.getElementById('flow'),R=document.documentElement,gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'})||cv.getContext('webgl')||cv.getContext('experimental-webgl');if(!gl){R.classList.add('nogl');R.dataset.flow='no WebGL context';return}cv.addEventListener('webglcontextlost',e=>{e.preventDefault();R.classList.add('nogl');R.dataset.flow='context lost'});/* no WebGL (GPU off or blocked): CSS gradient stands in */
+ const sh=(k,src)=>{const o=gl.createShader(k);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))R.dataset.flow='shader: '+gl.getShaderInfoLog(o);return o},pr=gl.createProgram();
  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 uR;uniform float uT;uniform vec3 uM,uA,uB,uH,uC;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -1321,7 +1321,7 @@ void main(){vec2 p=gl_FragCoord.xy/uR.y,d=p-uM.xy;float w=exp(-dot(d,d)*5.)*(.3+
  float g=fb(p-q.yx*1.4+vec2(9.1,3.7)-uT*.025);
  vec3 c=mix(uB,uA,smoothstep(.3,.42,f));c=mix(c,uC,smoothstep(.46,.58,g)*.9);c=mix(c,uH,smoothstep(.42,.52,f)*.85);
  gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1);}`));
- gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){R.classList.add('nogl');return}gl.useProgram(pr);
+ gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){R.classList.add('nogl');R.dataset.flow=R.dataset.flow||'link failed';return}gl.useProgram(pr);
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
  const U=k=>gl.getUniformLocation(pr,k),uR=U('uR'),uT=U('uT'),uM=U('uM'),uA=U('uA'),uB=U('uB'),uH=U('uH'),uC=U('uC');
  const calm=matchMedia('(prefers-reduced-motion: reduce)'),rgb=v=>(v.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(x=>x/255);
