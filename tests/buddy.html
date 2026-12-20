@@ -67,6 +67,18 @@ function buttons() {
   check('coin shows while flicking', w.getComputedStyle(part('.bk')).opacity === '1', w.getComputedStyle(part('.bk')).opacity);
   delete b.dataset.t;
 
+  // Blush shows only while waving, hand-waving or speaking.
+  const blush = () => +w.getComputedStyle(part('.bh')).opacity;
+  await wait(600); check('no blush at rest', blush() === 0, blush());
+  b.dataset.t = 'wave'; await wait(700); check('blush while waving', blush() > 0.9, blush()); delete b.dataset.t;
+  b.classList.add('talk'); await wait(700); check('blush while speaking', blush() > 0.9, blush());
+  check('eyebrows bob while speaking', names(part('.bq path')).includes('bqt'), names(part('.bq path'))); b.classList.remove('talk');
+  await wait(600); check('blush fades away again', blush() === 0, blush());
+  b.classList.add('blink'); await wait(60);
+  check('eyebrows follow the blink', names(part('.bd')).includes('bbd'), names(part('.bd'))); b.classList.remove('blink');
+  b.classList.add('brow'); await wait(200);
+  check('eyebrows lift now and then', names(part('.bq')).includes('brise'), names(part('.bq'))); b.classList.remove('brow');
+
   // 3. The hand keeps waving while it fades, so it does not snap back.
   check('hand keeps waving while hidden', names(part('.ba')).includes('barm'), names(part('.ba')));
 
