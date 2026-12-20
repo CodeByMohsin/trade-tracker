@@ -74,6 +74,16 @@ function buttons() {
   check('coin lands heads or tails, both come up', faces.has('H') && faces.has('T') && faces.size === 2, [...faces]);
   b.dataset.t = 'coin'; await wait(700);
   check('coin shows while flicking', +w.getComputedStyle(part('.bk')).opacity > 0.95, w.getComputedStyle(part('.bk')).opacity);
+
+  // The big 3D coin in the middle of the page flips whenever the buddy tosses his small one, and lands on the same side.
+  { const cs = w.document.querySelector('.coinst'), cen = r => [r.left + r.width / 2, r.top + r.height / 2];
+    b.dataset.t = 'coin'; await wait(400);
+    const cr = cs.querySelector('.coin3').getBoundingClientRect(), mid = [w.innerWidth / 2, w.innerHeight / 2];
+    check('a big coin is in the middle of the page', cr.width >= 120 && Math.abs(cen(cr)[0] - mid[0]) < 25, [Math.round(cr.width), cen(cr).map(Math.round), mid]);
+    check('the big coin flips while the buddy tosses', +w.getComputedStyle(cs).opacity > 0.9 && names(cs.querySelector('.cup')).includes('bcup') && names(cs.querySelector('.coin3')).includes('bcspin'), [w.getComputedStyle(cs).opacity, names(cs.querySelector('.cup'))]);
+    check('the big and the small coin land on the same side', ['H', 'T'].includes(cs.dataset.face) && cs.dataset.face === part('.bc').textContent, [cs.dataset.face, part('.bc').textContent]);
+    delete b.dataset.t; await wait(500);
+    check('the big coin goes away when the toss ends', +w.getComputedStyle(cs).opacity === 0 && cs.dataset.on === undefined, [w.getComputedStyle(cs).opacity, cs.dataset.on]); }
   delete b.dataset.t;
 
   // Blush shows only while waving, hand-waving or speaking.
@@ -124,6 +134,7 @@ function buttons() {
   {
     const tb = w.document.getElementById('toss'), lab = () => tb.querySelector('span').textContent;
     check('toss button asks to toss a coin', lab() === 'Toss a coin' && !tb.disabled, lab());
+    check('the toss bubble has no coin picture in it', tb.children.length === 1 && tb.firstElementChild.tagName === 'SPAN', [...tb.children].map(x => x.tagName));
     const bb = b.getBoundingClientRect(), tr = tb.getBoundingClientRect();
     check('the toss bubble sits just under the buddy, easy to reach', tr.top - bb.bottom < 24 && tr.top > bb.bottom - 4 && tb.parentElement === b.parentElement && tb.parentElement.matches('.bwr'), [Math.round(tr.top - bb.bottom), tb.parentElement.className]);
     check('the toss bubble is hidden until you hover the buddy', +w.getComputedStyle(tb).opacity === 0 && w.getComputedStyle(tb).pointerEvents === 'none', [w.getComputedStyle(tb).opacity, w.getComputedStyle(tb).pointerEvents]);
