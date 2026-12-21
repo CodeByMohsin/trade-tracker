@@ -26,6 +26,18 @@ document.getElementById('app').onload = () => {
   s = st('2026-12-24T18:30:00Z'); check('Dec 24 2026 is closed after 1:00 pm ET', !s.open, s);
   s = st('2026-07-06T13:30:00Z'); check('summer time: Monday 9:30 am EDT is open', s.open && s.mins === 390, s);
   s = st('2026-07-03T15:00:00Z'); check('Friday Jul 3 2026 (Independence Day observed) is closed', !s.open, s);
+  s = st('2028-07-04T15:00:00Z'); check('Tuesday Jul 4 2028 is closed', !s.open, s);
+  s = st('2028-07-03T16:30:00Z'); check('Monday Jul 3 2028 closes early (30 minutes left at 12:30 pm ET)', s.open && s.mins === 30, s);
+  s = st('2027-12-31T15:00:00Z'); check('Friday Dec 31 2027 is open (New Year 2028 is a Saturday, so no day off)', s.open, s);
+  s = st('2028-04-14T15:00:00Z'); check('Good Friday 2028 is closed', !s.open, s);
+  s = st('2029-03-30T15:00:00Z'); check('Good Friday 2029 is closed', !s.open, s);
+  s = st('2029-12-24T18:30:00Z'); check('Monday Dec 24 2029 is closed after 1:00 pm ET', !s.open, s);
+  s = st('2030-01-01T15:00:00Z'); check('New Year 2030 is closed', !s.open, s);
+  s = st('2030-11-29T18:30:00Z'); check('Friday after Thanksgiving 2030 is closed after 1:00 pm ET', !s.open, s);
+  s = st('2032-12-31T15:00:00Z'); check('Friday Dec 31 2032 is open (New Year 2033 is a Saturday)', s.open, s);
+  s = st('2033-06-20T15:00:00Z'); check('Monday Jun 20 2033 (Juneteenth observed) is closed', !s.open, s);
+  s = st('2034-01-02T15:00:00Z'); check('Monday Jan 2 2034 (New Year observed) is closed', !s.open, s);
+  s = st('2035-03-23T15:00:00Z'); check('Good Friday 2035 is closed', !s.open, s);
   check('the banner shows a greeting and a status', !w.document.getElementById('gb').hidden && /^Good (morning|afternoon|evening)/.test(w.document.getElementById('gt').textContent) && /^NYSE/.test(w.document.getElementById('gm').textContent), [w.document.getElementById('gt').textContent, w.document.getElementById('gm').textContent]);
   out.insertAdjacentHTML('beforeend', `<li class="${fails ? 'f' : 'p'}"><b>${fails ? fails + ' failed' : 'All passed'}</b></li>`);
   document.title = fails ? 'FAIL' : 'PASS';
