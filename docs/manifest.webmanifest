@@ -3,7 +3,7 @@
   "short_name": "Journal",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "minimal-ui",
   "background_color": "#07130d",
   "theme_color": "#07130d",
   "icons": [
