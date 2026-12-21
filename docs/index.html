@@ -319,7 +319,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 #intro .iui{position:absolute;left:50%;top:0;width:min(780px,84vw);translate:-50% 0;font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
 #intro .ibar{height:1px;background:color-mix(in srgb,var(--ink) 14%,transparent)}#intro .ibar i{display:block;height:100%;width:0;background:currentColor}
 #intro .itx{display:flex;justify-content:space-between;gap:16px;margin-top:10px}#intro .itx span{white-space:nowrap}#intro .itx span:first-child{flex:none}#intro .itx span:first-child b{display:inline-block;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}#intro .itx span:last-child{min-width:0;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-</style></head><body>
+#balbox[hidden],#adjbox[hidden],#trbox[hidden]{display:none}</style></head><body>
 <script>/* Intro on a first visit or a hard reload. A plain reload that already got "not modified" skips it here, so it never flashes; the intro script below makes the final call. */try{var nv=performance.getEntriesByType('navigation')[0];if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!localStorage.getItem('tt1intro')||nv&&nv.type==='reload'&&!(nv.transferSize>0&&nv.transferSize<=nv.encodedBodySize)))document.documentElement.classList.add('intro')}catch(e){}</script>
 <div id="intro" aria-hidden="true"><div class="ih it"><p class="imot">Every trade, one step closer to my first million.</p></div><div class="ih ib"><div class="iui"><div class="ibar"><i></i></div><div class="itx"><span>&#9656;&#9656; Loading - <b>0</b>%</span><span>codebymohsin.github.io/trade-tracker/journal/<b class="iyr"></b></span></div></div></div></div>
 <canvas id="flow" aria-hidden="true"></canvas>
@@ -390,7 +390,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
   <div class="hd"><h2 id="dlabel">Pick a day</h2><div class="hdr"><button type="button" id="clear" class="ghost">Clear day</button><button type="button" id="xclose" class="ic ghost" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div></div>
   <div id="view" hidden></div>
   <div id="form">
-  <div class="bal">
+  <div class="bal" id="balbox">
    <label class="f amt">Start balance<span>$</span><input type="number" step="0.01" min="0" id="sb" inputmode="decimal" placeholder="0.00"></label>
    <label class="f amt">End balance<span>$</span><input type="number" step="0.01" min="0" id="eb" inputmode="decimal" placeholder="0.00"></label>
   </div>
@@ -622,16 +622,17 @@ function editor(){
  renderTr(e);
  const sg=JSON.stringify(stk),pb=$('stk');if(pb.dataset.sig!==sg){pb.dataset.sig=sg;pb.innerHTML=stk.map(x=>`<button type="button" data-s="${x.e}" aria-label="${esc(x.n||'Sticker '+x.e)}" title="${esc(x.n)}">${x.e}</button>`).join('')+`<button type="button" class="stke" aria-label="Edit stickers" title="Edit stickers"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`}
  for(const b of pb.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',stL(e.st).includes(b.dataset.s));
- $('amtf').hidden=e.r==='n';$('amt').readOnly=both||trOn;$('balhint').hidden=!both;
+ const nt=e.r==='n';/* No trading: balances, money not traded, trades and the plan question are hidden (kept, not erased) */for(const id of['balbox','adjbox','trbox'])$(id).hidden=nt;$('plbox').parentElement.hidden=nt;
+ $('amtf').hidden=nt;$('amt').readOnly=both||trOn;$('balhint').hidden=!both||nt;
  const adjOn=num(e.adj)&&+e.adj>0;if(adjOn&&AR[e.adjr])adjPick=e.adjr==='x'||e.adjr==='o'?'o':e.adjr==='t'?'t':'m';const ar=adjPick;
  for(const x of document.querySelectorAll('[name=adjr]'))x.checked=x.value===ar;
  for(const x of document.querySelectorAll('[name=pl]'))x.checked=x.value===e.pl;
  for(const x of document.querySelectorAll('[name=mo]'))x.checked=+x.value===e.mo;
  if(document.activeElement!==$('adj'))$('adj').value=adjOn?e.adj:'';
  if(document.activeElement!==$('adjn'))$('adjn').value=adjOn?e.adjn||'':'';
- $('adjhint').hidden=!adjOn||both;
+ $('adjhint').hidden=!adjOn||both||nt;
  $('balhint').textContent=adjOn&&both?`Profit or loss = end − start + ${cash(e.adj)} (${AL[ar]}${e.adjn?': '+e.adjn:''}).`:'Profit or loss is worked out from your balances.';
- $('carry').hidden=!pk;if(pk)$('carry').textContent='Start from last close: '+cash(data[pk].end);
+ $('carry').hidden=!pk||nt;if(pk)$('carry').textContent='Start from last close: '+cash(data[pk].end);
  for(const[id,f]of[['sb','start'],['eb','end']])if(document.activeElement!==$(id))$(id).value=e[f]??'';
  // Profit and loss show the amount without a sign: the ticked result carries it.
  const a=e.amt===''||e.amt==null?'':e.r==='p'||e.r==='l'?Math.abs(e.amt):e.amt;
