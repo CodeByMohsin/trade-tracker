@@ -723,7 +723,7 @@ function review(ys){
   /* same method as the Net result pill: each day's result over that day's start balance, compounded up to the peak day */const pkp=(()=>{let t=1,n=0;for(const[k,e]of tr)if(k<=best.k&&num(e.start)&&+e.start>0){t*=1+ +e.amt/+e.start;n++}return n?(t-1)*100:null})();
   const tile=(t,v,c,sub)=>`<div><small>${t}</small><strong class="${c}">${v}</strong><em>${sub}</em></div>`;
   $('cstat').innerHTML=tile('Now',money(now),cls(now),'since '+dayLbl(pts[0].k))+tile('Peak',money(best.v),cls(best.v),`${pkp!=null?(pkp<0?'−':'+')+Math.abs(pkp).toFixed(1)+'% of your account ':''}on ${dayLbl(best.k)}`)
-   +tile('Biggest drop',dd?money(-dd):'None',dd?'neg':'',dd?`${ddp!=null?'−'+ddp.toFixed(1)+'% of your account · ':''}${ddFrom?dayLbl(ddFrom):'start'} → ${dayLbl(ddTo)}`:'no day fell below a peak');
+   +tile('Biggest drop',dd?money(-dd):'None',dd?'neg':'',dd?`${ddp!=null?'−'+ddp.toFixed(1)+'% of your account ':''}from ${ddFrom?dayLbl(ddFrom):'the start'} to ${dayLbl(ddTo)}`:'no day fell below a peak');
   $('crange').textContent=dayLbl(pts[0].k)+' – '+dayLbl(pts[pts.length-1].k)+', '+pts[0].k.slice(0,4);
   const P=cc('var(--p)'),L=cc('var(--l)'),INK=cc('var(--ink)'),MUT=cc('var(--mut)'),BG=cc('var(--bg)'),DAY=864e5,
    tt=pts.map(p=>parse(p.k).getTime()),x0=tt[0]-DAY,x1=tt[tt.length-1];
