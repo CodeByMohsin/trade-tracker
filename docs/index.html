@@ -283,6 +283,7 @@ table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric
 .mt td button[data-k],.mt td button[data-k]:hover{color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-decoration:none}.mt td button[data-k]{transition:color .12s}.mt td button.pos:hover,.mt .pos button[data-k]:hover{color:color-mix(in srgb,var(--p) 45%,#fff)}.mt td button.neg:hover,.mt .neg button[data-k]:hover{color:color-mix(in srgb,var(--l) 45%,#fff)}
 .mt tbody tr.cur{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .mt .pos{color:var(--p)}.mt .neg{color:var(--l)}.mt .mu{color:var(--mut)}
+.sh{display:inline-flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap;cursor:pointer;transition:color .12s}.sh:hover{color:var(--ink)}.sh .ar{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.5)}.sh .ar.on{opacity:1;color:var(--ink);transform:rotate(var(--r));animation:arin .18s ease-out}@keyframes arin{from{opacity:0;transform:rotate(var(--r)) scale(.4)}}@media(prefers-reduced-motion:reduce){.sh .ar.on{animation:none}}.sh:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 .mt .bw{display:none}.mt td button.pos{color:var(--p)}.mt td button.neg{color:var(--l)}.mt td.bw button,.mt td.bw span{display:block;margin-left:auto}
 @media(max-width:560px){.curve{height:190px;padding-left:48px}.curve .yl{width:36px}.mt .hb{display:none}.mt .bw{display:table-cell}.mt th,.mt td{padding:9px 6px}.mt th{font-size:11px;letter-spacing:.02em}.mt .wl{display:block;font-size:12px}}
 textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--cell);color:var(--ink);resize:vertical}
@@ -662,6 +663,12 @@ function editor(){
 // Year review: a running total of every logged result, day by day, and a table of the months you traded.
 const dayLbl=k=>parse(k).toLocaleDateString(undefined,{month:'short',day:'numeric'});
 let curvePts=[];
+// Sortable table headers: click once for high to low, again for low to high, a third time for the default order.
+// An arrow (up = low to high, down = high to low) shows only on the column being sorted; it sits before the label (after it on the left-aligned Month column).
+const SORT={},shTh=(id,c,label,cls='',after=false)=>{const S=SORT[id],on=S&&S.c===c,ar=`<svg class="ar${on?' on':''}" style="--r:${on&&S.d===-1?'180deg':'0deg'}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 10.5V2M6 2 2.5 5.5M6 2l3.5 3.5"/></svg>`;
+ return`<th scope="col"${cls?` class="${cls}"`:''} aria-sort="${on?S.d===1?'ascending':'descending':'none'}"><button type="button" class="sh" data-c="${c}">${after?label+ar:ar+label}</button></th>`};
+for(const id of['mtab','pltab','sttab','motab'])document.getElementById(id).addEventListener('click',ev=>{const b=ev.target.closest('.sh');if(!b)return;const c=b.dataset.c,S=SORT[id];
+ if(!S||S.c!==c)SORT[id]={c,d:-1};else if(S.d===-1)S.d=1;else delete SORT[id];render();document.getElementById(id).querySelector(`.sh[data-c="${c}"]`)?.focus()});
 function review(ys){
  const pts=[],tr=ys.filter(([,e])=>num(e.amt)&&(e.r==='p'||e.r==='l')).sort((a,b)=>a[0]<b[0]?-1:1);
  let run=0,peak=0,pk=null,dd=0,ddFrom=null,ddTo=null;
@@ -723,7 +730,8 @@ ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l
  }
  // By plan and by sticker: profit or loss days grouped, with net, win rate and the average day.
  {const pd=ys.filter(([,e])=>(e.r==='p'||e.r==='l')&&num(e.amt)).map(([,e])=>e),cl=v=>v<0?'neg':v>0?'pos':'mu';
-  const tab=(id,list,empty)=>{$(id).innerHTML=list.length?`<thead><tr><th></th><th>Net</th><th>Days</th><th>Win rate</th><th>Avg day</th></tr></thead><tbody>${list.map(([lab,es])=>{const net=r2(es.reduce((a,e)=>a+ +e.amt,0)),w=es.filter(e=>e.r==='p').length;
+  const tab=(id,list,empty)=>{const S=SORT[id];if(S){const nt=es=>es.reduce((a,e)=>a+ +e.amt,0),f=[nt,es=>es.length,es=>es.filter(e=>e.r==='p').length/es.length,es=>nt(es)/es.length][+S.c];list=[...list].sort((a,b)=>S.d*(f(a[1])-f(b[1])))}
+   $(id).innerHTML=list.length?`<thead><tr><th></th>${shTh(id,'0','Net')}${shTh(id,'1','Days')}${shTh(id,'2','Win rate')}${shTh(id,'3','Avg day')}</tr></thead><tbody>${list.map(([lab,es])=>{const net=r2(es.reduce((a,e)=>a+ +e.amt,0)),w=es.filter(e=>e.r==='p').length;
    return`<tr><td>${lab}</td><td class="${cl(net)}">${money(net)}</td><td>${es.length} <span class="mu wl">(${w}W ${es.length-w}L)</span></td><td>${Math.round(w/es.length*100)}%</td><td class="${cl(net)}">${money(r2(net/es.length))}</td></tr>`}).join('')}</tbody>`:`<tbody><tr><td class="mu" style="text-align:center;padding:18px">${empty}</td></tr></tbody>`};
   tab('pltab',pd.some(e=>e.pl)?[['Followed plan',pd.filter(e=>e.pl==='y')],['Broke plan',pd.filter(e=>e.pl==='n')],['Not marked',pd.filter(e=>!e.pl)]].filter(([,x])=>x.length):[],'Mark “Followed my plan?” on your days to compare them.');
   $('sttp').innerHTML=stk.map(x=>`<button type="button" data-s="${x.e}" aria-pressed="${!STX.has(x.e)}" aria-label="${esc(x.n||'Sticker '+x.e)}"${x.n?` data-n="${esc(x.n)}"`:''}>${x.e}</button>`).join('');
@@ -737,10 +745,11 @@ ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l
   return{i,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,bk,wk,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
  const T=$('mtab');
  if(!rows.length){T.innerHTML='<tbody><tr><td class="mu" style="text-align:center;padding:18px">Months you trade show up here.</td></tr></tbody>';return}
+ {const S=SORT.mtab;if(S){const f={m:x=>x.i,net:x=>x.net,days:x=>x.days,wr:x=>x.w+x.l?x.w/(x.w+x.l):null,best:x=>x.best,worst:x=>x.worst,com:x=>x.com}[S.c];rows.sort((a,b)=>{const p=f(a),q=f(b);return p==null||q==null?(p==null)-(q==null):S.d*(p-q)})}}
  const c=v=>v<0?'neg':v>0?'pos':'mu',wr=x=>x.w+x.l?Math.round(x.w/(x.w+x.l)*100)+'%':'—';
  const sum=rows.reduce((a,x)=>({net:r2(a.net+x.net),days:a.days+x.days,w:a.w+x.w,l:a.l+x.l,com:r2(a.com+x.com),...(x.best!=null&&(a.best==null||x.best>a.best)?{best:x.best,bk:x.bk}:{best:a.best,bk:a.bk}),...(x.worst!=null&&(a.worst==null||x.worst<a.worst)?{worst:x.worst,wk:x.wk}:{worst:a.worst,wk:a.wk})}),{net:0,days:0,w:0,l:0,com:0,best:null,worst:null,bk:null,wk:null});
  const bw=(v,k,n)=>v==null?'<span class="mu">—</span>':`<button type="button" class="${c(v)}" data-k="${k}" aria-label="Open ${n} day, ${dayLbl(k)}">${money(v)}</button>`,cells=x=>`<td>${x.days} <span class="mu wl">(${x.w}W ${x.l}L)</span></td><td>${wr(x)}</td><td class="bw">${bw(x.best,x.bk,'best')}${bw(x.worst,x.wk,'worst')}</td><td class="hb ${x.best==null?'mu':c(x.best)}">${x.best==null?'—':`<button type="button" data-k="${x.bk}" aria-label="Open best day, ${dayLbl(x.bk)}">${money(x.best)}</button>`}</td><td class="hb ${x.worst==null?'mu':c(x.worst)}">${x.worst==null?'—':`<button type="button" data-k="${x.wk}" aria-label="Open worst day, ${dayLbl(x.wk)}">${money(x.worst)}</button>`}</td><td class="${x.com?'':'mu'}">${x.com?cash(x.com):'—'}</td>`;
- T.innerHTML=`<thead><tr><th scope="col">Month</th><th scope="col">Net</th><th scope="col">Days</th><th scope="col">Win<span class="hb"> rate</span></th><th scope="col" class="bw">Best/worst</th><th scope="col" class="hb">Best day</th><th scope="col" class="hb">Worst day</th><th scope="col">Fees</th></tr></thead>
+ T.innerHTML=`<thead><tr>${shTh('mtab','m','Month','',true)}${shTh('mtab','net','Net')}${shTh('mtab','days','Days')}${shTh('mtab','wr','Win<span class="hb">&nbsp;rate</span>')}<th scope="col" class="bw">Best/worst</th>${shTh('mtab','best','Best day','hb')}${shTh('mtab','worst','Worst day','hb')}${shTh('mtab','com','Fees')}</tr></thead>
 <tbody>${rows.map(x=>`<tr${x.i===vm?' class="cur"':''}><td><button type="button" data-m="${x.i}" aria-label="Show ${MN[x.i]} in the calendar">${MN[x.i]}</button></td><td><span class="${c(x.net)}">${money(x.net)}</span></td>${cells(x)}</tr>`).join('')}</tbody>
 ${rows.length>1?`<tfoot><tr><td>Total</td><td class="${c(sum.net)}">${money(sum.net)}</td>${cells(sum)}</tr></tfoot>`:''}`;
 }
