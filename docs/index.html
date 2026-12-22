@@ -594,7 +594,7 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0);
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
- const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=ys.reduce((s,[,e])=>s+(num(e.adj)?+e.adj:0),0),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
+ const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=ys.reduce((s,[,e])=>s+(num(e.adj)&&num(e.start)&&num(e.end)?+e.adj:0),0),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
  const base=firstStart?(firstStart-moved>0?firstStart-moved:firstStart):0;
  const cum=[0];for(const[,e]of ys.filter(([,e])=>num(e.amt)).sort((a,b)=>a[0]<b[0]?-1:1))cum.push(r2(cum[cum.length-1]+ +e.amt));
  const lo=Math.min(...cum),hi=Math.max(...cum),sp=cum.length>2?`<svg class="nsp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cum.map((v,i)=>`${(i/(cum.length-1)*100).toFixed(1)},${(hi===lo?15:27-(v-lo)/(hi-lo)*24).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`:'',
