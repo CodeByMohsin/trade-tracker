@@ -523,7 +523,13 @@ let STX=new Set((()=>{try{const l=JSON.parse(localStorage.getItem('tt1stx'));ret
 const stL=v=>typeof v==='string'?v.split(' ').filter(Boolean):[],okSts=v=>typeof v==='string'&&v.length<=200&&stL(v).length>0&&stL(v).every(okSt);
 const stHit=e=>stL(e?.st).some(x=>stf.has(x)),rf=new Set(),lvl=e=>{const a=Math.abs(+e?.amt||0);return !e?.r?'e':e.r==='n'?'hn':e.r+(a&&MX?Math.max(1,Math.ceil(a/MX*4)):2)},hit=e=>(!stf.size||stHit(e))&&(!rf.size||rf.has(lvl(e)))&&(!ovf||over(e||{}));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isArray(l))return l.filter(x=>okSt(x?.e)).map(x=>({e:x.e,n:String(x.n||'').slice(0,24)}))}catch{}return[['🎯','Clean setup'],['🐢','Patient'],['💪','Discipline'],['🧘','Calm'],['📰','News'],['💡','Idea'],['😤','Tilt'],['👀','FOMO'],['🎲','Gamble'],['🛑','No stop']].map(([e,n])=>({e,n}))})();
+let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isArray(l))return l.filter(x=>okSt(x?.e)).map(x=>({e:x.e,n:String(x.n||'').slice(0,24)}))}catch{}
+ // No saved list. A first visit (or a browser just signed out) starts with the new set; a browser that already used the app keeps the set it has been showing.
+ // Either way the list is saved now, so it never changes under anyone who has started.
+ const NEW=[['📌','Pin'],['🚀','TP set'],['😔','No TP'],['👮🏻‍♂️','SL set'],['🛑','No SL'],['🎯','Followed my setup'],['🐢','Waited for entry'],['💪','Stuck to my rules'],['🧘','Stayed calm'],['📰','News day'],['💡','Idea to test'],['👿','Revenge trade'],['👀','FOMO'],['🎰','Gamble']],
+  OLD=[['🎯','Clean setup'],['🐢','Patient'],['💪','Discipline'],['🧘','Calm'],['📰','News'],['💡','Idea'],['😤','Tilt'],['👀','FOMO'],['🎲','Gamble'],['🛑','No stop']];
+ let fresh=true;try{fresh=!localStorage.getItem('tt1intro')||!!localStorage.getItem('tt1fresh')}catch{}
+ const d=(fresh?NEW:OLD).map(([e,n])=>({e,n}));try{localStorage.setItem('tt1st',JSON.stringify(d));localStorage.removeItem('tt1fresh')}catch{}return d})();
 const stName=v=>stk.find(x=>x.e===v)?.n||'sticker',saveStk=()=>{try{localStorage.setItem('tt1st',JSON.stringify(stk))}catch{}};
 function syncStk(){let add=false;for(const e of Object.values(saved()))for(const v of stL(e.st))if(okSt(v)&&!stk.some(x=>x.e===v)){stk.push({e:v,n:''});add=true}if(add)saveStk()}
 const isEmpty=e=>!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st&&!e.tr?.length&&!e.pl&&!e.mo;
@@ -721,7 +727,7 @@ ${ticks.map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--l
    return`<tr><td>${lab}</td><td class="${cl(net)}">${money(net)}</td><td>${es.length} <span class="mu wl">(${w}W ${es.length-w}L)</span></td><td>${Math.round(w/es.length*100)}%</td><td class="${cl(net)}">${money(r2(net/es.length))}</td></tr>`}).join('')}</tbody>`:`<tbody><tr><td class="mu" style="text-align:center;padding:18px">${empty}</td></tr></tbody>`};
   tab('pltab',pd.some(e=>e.pl)?[['Followed plan',pd.filter(e=>e.pl==='y')],['Broke plan',pd.filter(e=>e.pl==='n')],['Not marked',pd.filter(e=>!e.pl)]].filter(([,x])=>x.length):[],'Mark “Followed my plan?” on your days to compare them.');
   $('sttp').innerHTML=stk.map(x=>`<button type="button" data-s="${x.e}" aria-pressed="${!STX.has(x.e)}" aria-label="${esc(x.n||'Sticker '+x.e)}"${x.n?` data-n="${esc(x.n)}"`:''}>${x.e}</button>`).join('');
-  tab('sttab',stk.filter(x=>!STX.has(x.e)).map(x=>[`<span class="stl"><i class="em">${x.e}</i>${x.n?`<span>${esc(x.n)}</span>`:''}</span>`,pd.filter(e=>stL(e.st).includes(x.e))]).filter(([,x])=>x.length).sort((a,b)=>a[1].reduce((t,e)=>t+ +e.amt,0)-b[1].reduce((t,e)=>t+ +e.amt,0)),stk.length&&stk.every(x=>STX.has(x.e))?'Every sticker is left out. Tap the three dots to track some.':'Put stickers on your days (like a “chased” one) to see which ones cost you most.');
+  tab('sttab',stk.filter(x=>!STX.has(x.e)).map(x=>[`<span class="stl"><i class="em">${x.e}</i>${x.n?`<span>${esc(x.n)}</span>`:''}</span>`,pd.filter(e=>stL(e.st).includes(x.e))]).filter(([,x])=>x.length),stk.length&&stk.every(x=>STX.has(x.e))?'Every sticker is left out. Tap the three dots to track some.':'Put stickers on your days (like a “chased” one) to see which ones cost you most.');
   tab('motab',pd.some(e=>e.mo)?[['Low mood (1–3)',pd.filter(e=>e.mo>=1&&e.mo<=3)],['Okay mood (4–7)',pd.filter(e=>e.mo>=4&&e.mo<=7)],['High mood (8–10)',pd.filter(e=>e.mo>=8)],['Not rated',pd.filter(e=>!e.mo)]].filter(([,x])=>x.length):[],'Rate your market mood on your days to compare them.');
   }
  // Month table: only months with logged days
@@ -1362,7 +1368,7 @@ async function supabaseStore(){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(ok=>setTimeout(ok,450));
   // A network that never answers would leave the button stuck, so give up after 5 seconds.
   const so=await within(sb.auth.signOut(),5000);if(!so||so.error)await sb.auth.signOut({scope:'local'});
-  for(const k of ['tt1','tt1un','tt1st','tt1name'])localStorage.removeItem(k);window.gbUpdate&&gbUpdate();await idb('readwrite',s=>s.clear(),'media').catch(()=>{});
+  for(const k of ['tt1','tt1un','tt1st','tt1name'])localStorage.removeItem(k);localStorage.setItem('tt1fresh','1');window.gbUpdate&&gbUpdate();await idb('readwrite',s=>s.clear(),'media').catch(()=>{});
   await idb('readwrite',s=>s.delete('bak')).catch(()=>{});// unlink the backup file, so the next backup asks where to save
   sessionStorage.setItem('tt1bye','1');location.reload();
  });
