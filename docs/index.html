@@ -404,12 +404,11 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
   <p class="note" id="balhint" hidden>Profit or loss is worked out from your balances.</p>
   <fieldset class="adj" id="adjbox">
    <legend>Money not traded</legend>
-   <p class="note">Balance lower because money is in open positions or you moved it? Add it here: it is added back, not counted as a loss. Balance higher because you put money in? Pick Money added: it is taken off, not counted as a profit.</p>
+   <p class="note">Balance lower because money is in open positions or you moved it? Add it here: it is added back, not counted as a loss.</p>
    <div class="chips" role="radiogroup" aria-label="Reason">
     <label><input type="radio" name="adjr" value="o">Open positions</label>
     <label><input type="radio" name="adjr" value="m">Moved money</label>
     <label><input type="radio" name="adjr" value="t">Other</label>
-    <label><input type="radio" name="adjr" value="a">Money added</label>
    </div>
    <div class="bal">
     <label class="f amt">Amount<span>$</span><input type="number" step="0.01" min="0" id="adj" inputmode="decimal" placeholder="0.00"></label>
@@ -515,10 +514,9 @@ const money=v=>(v<0?'-':v>0?'+':'')+'$'+fmt(Math.abs(v));
 // R is what the CSV and database store; RL is what the page shows.
 const R={p:'profit',l:'loss',n:'neutral'},RR={profit:'p',loss:'l',neutral:'n','no trading':'n'},RL={p:'profit',l:'loss',n:'no trading'};
 // Money that left the balance without being a trading result: still in open positions or options, withdrawn, or moved elsewhere.
-const AR={o:'open positions',x:'options',w:'withdrawal',m:'moved elsewhere',t:'other',a:'money added'},ARR={'open positions':'o',options:'x',withdrawal:'w','moved elsewhere':'m',other:'t','money added':'a'};
-const AL={o:'open positions',m:'moved money',t:'other',a:'money added'};
-// Signed effect of a day's not-traded amount: money taken out counts +, money added counts − (its balance rise is not a profit).
-const adjV=e=>num(e.adj)?(e.adjr==='a'?-1:1)*+e.adj:0;
+const AR={o:'open positions',x:'options',w:'withdrawal',m:'moved elsewhere',t:'other'},ARR={'open positions':'o',options:'x',withdrawal:'w','moved elsewhere':'m',other:'t'};
+const AL={o:'open positions',m:'moved money',t:'other'};
+const adjV=e=>num(e.adj)?+e.adj:0;
 // With both balances, the day's result is end minus start, plus any money that left for one of those reasons (to the cent).
 // Your stickers, an emoji and a name each, kept in this browser. A sticker found on a synced day joins the list.
 // shortcut: only the emoji syncs with a day, so names stay in this browser; move the list into the account if names must sync.
@@ -597,7 +595,7 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0);
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
- const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=r2((()=>{let m=0,pe=null;for(const k of bk){const e=data[k];if(!(num(e.start)&&num(e.end)))continue;/* money parked one day and back the next shows as a higher start than the last end: take it off */if(pe!=null&&+e.start>pe)m-=+e.start-pe;m+=adjV(e);pe=+e.end}return m})()),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
+ const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,/* money that left (+) or came in (−) outside trading: whatever the balances changed beyond the results, so no entries are needed */moved=firstStart!=null&&lastEnd!=null?r2(firstStart+net-lastEnd):0,ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
  const base=firstStart?(firstStart-moved>0?firstStart-moved:firstStart):0;
  const cum=[0];for(const[,e]of ys.filter(([,e])=>num(e.amt)).sort((a,b)=>a[0]<b[0]?-1:1))cum.push(r2(cum[cum.length-1]+ +e.amt));
  const lo=Math.min(...cum),hi=Math.max(...cum),sp=cum.length>2?`<svg class="nsp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cum.map((v,i)=>`${(i/(cum.length-1)*100).toFixed(1)},${(hi===lo?15:27-(v-lo)/(hi-lo)*24).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`:'',
@@ -609,7 +607,7 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
   tdays=!cur?fullY:firstD?tcount(firstD,t0):0,
   tleft=year<t0.getFullYear()?0:tcount(year>t0.getFullYear()?new Date(year,0,1):new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),yEnd),
   since=firstD?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(firstD):'';
- $('stats').innerHTML=`<div class="${nc}"><span class="nh"><small>Net result</small>${base&&net?`<span class="pc" title="Net result ÷ ${cash(base)}${moved>0?' (start balance minus money moved out)':moved<0?' (start balance plus money added)':' (start balance)'}">${net<0?'▼':'▲'} ${Math.abs(net/base*100).toFixed(1)}%</span>`:''}</span><span class="big ${nc}">${money(net)}</span>${sp}</div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':`<span class="sub">Started at ${cash(firstStart)}${moved>0?` · ${cash(moved)} moved out`:moved<0?` · ${cash(-moved)} added`:''}</span><span class="pw" tabindex="0" data-tip="Difference ${money(r2(lastEnd+moved-firstStart))}"><span class="pbar"><i style="width:${Math.max(2,Math.min(100,(lastEnd+moved)/firstStart*100)).toFixed(1)}%;background:var(${ret<0?'--l':'--p'})"></i></span></span>`}</div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${!cur?`of ${tdays} trading days in ${year}`:firstD?`of ${tdays} trading days since ${since}`:'Log your first day'}</span><span class="pw" ${P+L+N?`tabindex="0" data-tip="${(cur?tleft:Math.max(0,tdays-(P+L+N)))+' trading days left'}"`:''}><span class="pbar"><i style="width:${Math.min(100,tdays?(P+L+N)/tdays*100:0).toFixed(1)}%"></i></span></span></div>`;
+ $('stats').innerHTML=`<div class="${nc}"><span class="nh"><small>Net result</small>${base&&net?`<span class="pc" title="Net result ÷ ${cash(base)}${moved>0?' (start balance minus money moved out)':moved<0?' (start balance plus money put in)':' (start balance)'}">${net<0?'▼':'▲'} ${Math.abs(net/base*100).toFixed(1)}%</span>`:''}</span><span class="big ${nc}">${money(net)}</span>${sp}</div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':`<span class="sub">Started at ${cash(firstStart)}${moved>0?` · ${cash(moved)} moved out`:moved<0?` · ${cash(-moved)} added`:''}</span><span class="pw" tabindex="0" data-tip="Difference ${money(r2(lastEnd+moved-firstStart))}"><span class="pbar"><i style="width:${Math.max(2,Math.min(100,(lastEnd+moved)/firstStart*100)).toFixed(1)}%;background:var(${ret<0?'--l':'--p'})"></i></span></span>`}</div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub">${!cur?`of ${tdays} trading days in ${year}`:firstD?`of ${tdays} trading days since ${since}`:'Log your first day'}</span><span class="pw" ${P+L+N?`tabindex="0" data-tip="${(cur?tleft:Math.max(0,tdays-(P+L+N)))+' trading days left'}"`:''}><span class="pbar"><i style="width:${Math.min(100,tdays?(P+L+N)/tdays*100:0).toFixed(1)}%"></i></span></span></div>`;
  {const n=ys.filter(([,e])=>over(e)).length;if(!n&&ovf){ovf=false;stfLabel();document.body.classList.toggle('filt',!!(rf.size||stf.size))}
   $('limn').textContent=LOFF?'Off: no warnings.':LIM?`${n} day${n===1?'':'s'} in ${year} lost more than ${cash(LIM)}.`:'Days that lose more than this get a warning. Saved in this browser only.';
   $('limsw').setAttribute('aria-checked',!LOFF);$('lim').disabled=LOFF;$('limsh').hidden=!n;$('limsh').textContent=ovf?'Show all days':'Show these days in the calendar'}
@@ -659,14 +657,14 @@ function editor(){
  const nt=e.r==='n';/* No trading: balances, money not traded, trades and the plan question are hidden (kept, not erased) */for(const id of['balbox','adjbox','trbox'])$(id).hidden=nt;$('plbox').parentElement.hidden=nt;
  {const w=$('llw'),o=over(e);w.hidden=!o;if(o)w.textContent=`This loss is ${cash(Math.abs(+e.amt)-LIM)} over your ${cash(LIM)} daily limit.`}
  $('amtf').hidden=nt;$('amt').readOnly=both||trOn;$('balhint').hidden=!both||nt;
- const adjOn=num(e.adj)&&+e.adj>0;if(adjOn&&AR[e.adjr])adjPick=e.adjr==='x'||e.adjr==='o'?'o':e.adjr==='t'?'t':e.adjr==='a'?'a':'m';const ar=adjPick;
+ const adjOn=num(e.adj)&&+e.adj>0;if(adjOn&&AR[e.adjr])adjPick=e.adjr==='x'||e.adjr==='o'?'o':e.adjr==='t'?'t':'m';const ar=adjPick;
  for(const x of document.querySelectorAll('[name=adjr]'))x.checked=x.value===ar;
  for(const x of document.querySelectorAll('[name=pl]'))x.checked=x.value===e.pl;
  for(const x of document.querySelectorAll('[name=mo]'))x.checked=+x.value===e.mo;
  if(document.activeElement!==$('adj'))$('adj').value=adjOn?e.adj:'';
  if(document.activeElement!==$('adjn'))$('adjn').value=adjOn?e.adjn||'':'';
  $('adjhint').hidden=!adjOn||both||nt;
- $('balhint').textContent=adjOn&&both?`Profit or loss = end − start ${ar==='a'?'−':'+'} ${cash(e.adj)} (${AL[ar]}${e.adjn?': '+e.adjn:''}).`:'Profit or loss is worked out from your balances.';
+ $('balhint').textContent=adjOn&&both?`Profit or loss = end − start + ${cash(e.adj)} (${AL[ar]}${e.adjn?': '+e.adjn:''}).`:'Profit or loss is worked out from your balances.';
  $('carry').hidden=!pk||nt;if(pk)$('carry').textContent='Start from last close: '+cash(data[pk].end);
  for(const[id,f]of[['sb','start'],['eb','end']])if(document.activeElement!==$(id))$(id).value=e[f]??'';
  // Profit and loss show the amount without a sign: the ticked result carries it.
@@ -806,7 +804,7 @@ function renderView(e){
  if(e.mo)h+=`<div class="vsec"><h3>Market mood</h3><p class="vtxt vmo">${moSt(e.mo)}<span class="sr">${e.mo} out of 10</span></p></div>`;
  if(e.pl)h+=`<div class="vsec"><h3>Plan</h3><p class="vtxt">${e.pl==='y'?'Followed my plan':'Broke my plan'}</p></div>`;
  if(num(e.start)||num(e.end))h+=`<div class="vsec"><h3>Balance</h3><div class="vbal"><div><small>Start</small><strong>${num(e.start)?cash(e.start):'—'}</strong></div><span aria-label="to">→</span><div><small>End</small><strong>${num(e.end)?cash(e.end):'—'}</strong></div></div></div>`;
- if(num(e.adj)&&+e.adj){const ar=AL[e.adjr]?e.adjr:{x:'o',w:'m'}[e.adjr]||'o';h+=`<div class="vsec"><h3>${ar==='a'?'Money added':'Money not traded'}</h3><p class="vtxt">${cash(e.adj)} · ${cap(AL[ar])}${e.adjn?' · '+esc(e.adjn):''}</p></div>`}
+ if(num(e.adj)&&+e.adj){const ar=AL[e.adjr]?e.adjr:{x:'o',w:'m'}[e.adjr]||'o';h+=`<div class="vsec"><h3>Money not traded</h3><p class="vtxt">${cash(e.adj)} · ${cap(AL[ar])}${e.adjn?' · '+esc(e.adjn):''}</p></div>`}
  if(e.tr?.length){const ts=trSum(e);h+=`<div class="vsec"><h3>Trades</h3><div class="vtr">${e.tr.map(x=>`<div><b>${esc(x.s||'Trade')}</b><em class="${+x.pl>0?'pos':+x.pl<0?'neg':''}">${num(x.pl)?money(+x.pl):'—'}</em></div>`).join('')}</div>${ts?`<div id="trsumv">${ts}</div>`:''}</div>`}
  if(e.note)h+=`<div class="vsec"><h3>Notes</h3><p class="vtxt">${esc(e.note)}</p></div>`;
  if(e.media?.length)h+=`<div class="vsec"><h3>Voice notes and screenshots</h3><div id="vmedia"></div></div>`;
