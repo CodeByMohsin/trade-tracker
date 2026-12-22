@@ -227,7 +227,7 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .vres small{display:block;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .vres b{display:block;font:700 30px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;margin-top:2px}
 .vres b.pos{color:var(--p)}.vres b.neg{color:var(--l)}
-.vres>div{flex:none}.vsts{flex:1 1 160px;min-width:0;margin-inline-start:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.vst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
+.vres>div{flex:none}.vsts{display:flex;flex-wrap:wrap;gap:8px}.vst{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:600;font-size:14px;white-space:nowrap}
 .vsec h3{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 .vbal{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
 .vbal div{padding:12px 14px;border-radius:12px;background:var(--card)}.vbal small{display:block;color:var(--mut);font-size:13px}.vbal strong{font-size:18px;font-variant-numeric:tabular-nums}
@@ -761,7 +761,8 @@ function renderView(e){
  const v=$('view'),sg=JSON.stringify([sel,e,stk,LIM]);if(v.dataset.sig===sg)return;v.dataset.sig=sg;
  const[lab,cl]=e.r==='p'?['Profit','pos']:e.r==='l'?['Loss','neg']:e.r==='n'?['No trading','']:['No result yet',''];
  const cap=t=>t[0].toUpperCase()+t.slice(1);
- let h=`<div class="vres"><div><small>${lab}</small><b class="${cl}">${e.r!=='n'&&num(e.amt)?money(+e.amt):'—'}</b></div>${e.st?`<span class="vsts">${stL(e.st).map(v=>{const n=stk.find(x=>x.e===v)?.n;return`<span class="vst">${v}${n?' '+esc(n):''}</span>`}).join('')}</span>`:''}</div>`;
+ let h=`<div class="vres"><div><small>${lab}</small><b class="${cl}">${e.r!=='n'&&num(e.amt)?money(+e.amt):'—'}</b></div></div>`;
+ if(e.st)h+=`<div class="vsec"><h3>Stickers</h3><div class="vsts">${stL(e.st).map(v=>{const n=stk.find(x=>x.e===v)?.n;return`<span class="vst">${v}${n?' '+esc(n):''}</span>`}).join('')}</div></div>`;
  if(over(e))h+=`<p class="note neg">Over your ${cash(LIM)} daily limit by ${cash(Math.abs(+e.amt)-LIM)}.</p>`;
  if(e.mo)h+=`<div class="vsec"><h3>Market mood</h3><p class="vtxt vmo">${moSt(e.mo)}<span class="sr">${e.mo} out of 10</span></p></div>`;
  if(e.pl)h+=`<div class="vsec"><h3>Plan</h3><p class="vtxt">${e.pl==='y'?'Followed my plan':'Broke my plan'}</p></div>`;
