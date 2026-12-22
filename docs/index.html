@@ -151,7 +151,7 @@ button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);fo
 .hg{display:grid;grid-template-columns:repeat(7,var(--c));grid-auto-rows:var(--c);gap:2px}
 .h,.hk i{width:var(--c,10px);height:var(--c,10px);border-radius:2px;background:var(--hc);box-shadow:inset 0 0 0 1px var(--he);border:0;padding:0;min-height:0}
 .h{cursor:pointer;padding:0;display:grid;place-items:center;font-size:calc(var(--c)*.72);line-height:1}.h:hover{box-shadow:inset 0 0 0 1px var(--mut)}
-.h.sel{outline:2px solid var(--ink);outline-offset:1px}
+.h.sel{outline:2px solid var(--ink);outline-offset:1px}.sw{flex:none;position:relative;width:46px;height:26px;min-height:0;padding:0;border-radius:13px;border:1px solid var(--line);background:var(--cell);cursor:pointer;transition:background .15s}.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:transform .15s,background .15s}.sw[aria-checked=true]{background:var(--p)}.sw[aria-checked=true]::after{transform:translateX(20px);background:#fff}#lim:disabled{opacity:.5}
 .h.today,.h.today:hover{box-shadow:inset 0 0 0 1px #fde68a}
 .hk{display:flex;gap:3px;align-items:center;justify-content:flex-end;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}.hk i{display:inline-block;--c:10px}.hk .rkw{margin-inline:2px}
 @media(max-width:600px){.hk{justify-content:center}}
@@ -361,7 +361,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div class="throw cur"><span>Cursor</span><div class="seg" id="grow" role="group" aria-label="Glass cursor"><button type="button" data-v="off" aria-pressed="false">Fixed</button><button type="button" data-v="on" aria-pressed="false">Grows</button><button type="button" data-v="none" aria-pressed="false">Off</button></div></div>
  <div class="throw cur gopt zm" hidden><span>Glass</span><div class="seg" id="lensk" role="group" aria-label="Glass cursor style"><button type="button" data-v="clear" aria-pressed="false">Clear</button><button type="button" data-v="zoom" aria-pressed="false">Magnify</button></div></div>
  <label class="throw cur gopt"><span>Size</span><input type="range" id="csz" min="80" max="240" step="20" value="160" aria-label="Glass cursor size"></label></div>
-<div class="setsec" aria-labelledby="slim"><h3 id="slim">Daily loss limit</h3><label class="f amt">Most I will lose in a day<span>$</span><input type="number" id="lim" step="1" min="0" inputmode="decimal" placeholder="Off"></label><p class="note" id="limn" aria-live="polite">Days that lose more than this get a warning. Saved in this browser only.</p></div>
+<div class="setsec" aria-labelledby="slim"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px"><h3 id="slim" style="margin:0">Daily loss limit</h3><button type="button" class="sw" id="limsw" role="switch" aria-checked="true" aria-labelledby="slim"></button></div><label class="f amt">Most I will lose in a day<span>$</span><input type="number" id="lim" step="1" min="0" inputmode="decimal" placeholder="Off"></label><p class="note" id="limn" aria-live="polite">Days that lose more than this get a warning. Saved in this browser only.</p><button type="button" class="link" id="limsh" hidden style="margin-top:6px">Show these days in the calendar</button></div>
 <div class="setsec" id="syncbox">
  <p class="note" id="status"></p>
  <div id="auth" class="setbtns" hidden><span class="authic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.657 18c-2.572 0-4.657-2.007-4.657-4.483 0-2.475 2.085-4.482 4.657-4.482.393-1.762 1.794-3.2 3.675-3.773 1.88-.572 3.956-.193 5.444 1 1.488 1.19 2.162 3.007 1.77 4.769h.99c1.913 0 3.464 1.56 3.464 3.486 0 1.927-1.551 3.487-3.465 3.487H6.657"/></svg></span><p class="note authn">Sign in to keep your journal on every device.</p><div class="gwrap"><button type="button" id="gsign" class="ghost"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.6 9.2c0-.6-.1-1.2-.2-1.8H9v3.4h4.8a4.1 4.1 0 0 1-1.8 2.7v2.2h2.9c1.7-1.6 2.7-3.9 2.7-6.5Z"/><path fill="#34A853" d="M9 18c2.4 0 4.5-.8 5.9-2.2L12 13.6c-.8.5-1.8.9-3 .9-2.3 0-4.3-1.6-5-3.7H1v2.3A9 9 0 0 0 9 18Z"/><path fill="#FBBC05" d="M4 10.7a5.4 5.4 0 0 1 0-3.4V5H1a9 9 0 0 0 0 8l3-2.3Z"/><path fill="#EA4335" d="M9 3.6c1.3 0 2.5.5 3.4 1.3L15 2.4A9 9 0 0 0 1 5l3 2.3c.7-2.1 2.7-3.7 5-3.7Z"/></svg>Sign in with Google</button><div id="gbtn"></div></div></div>
@@ -518,9 +518,9 @@ const AL={o:'open positions',m:'moved money',t:'other'};
 // shortcut: only the emoji syncs with a day, so names stay in this browser; move the list into the account if names must sync.
 const okSt=v=>typeof v==='string'&&!!v&&v.length<=16&&!/[\s<>&"'`\\,]/.test(v);
 // A day's stickers are one string, space-separated, so CSV and the Supabase text column keep working.
-let LIM=(()=>{try{return Math.max(0,+localStorage.getItem('tt1lim')||0)}catch{return 0}})();const over=e=>LIM>0&&e.r==='l'&&num(e.amt)&&Math.abs(+e.amt)>LIM;
+let ovf=false,LOFF=(()=>{try{return localStorage.getItem('tt1limoff')==='1'}catch{return false}})(),LIM=(()=>{try{return Math.max(0,+localStorage.getItem('tt1lim')||0)}catch{return 0}})();const over=e=>LIM>0&&!LOFF&&e.r==='l'&&num(e.amt)&&Math.abs(+e.amt)>LIM;
 const stL=v=>typeof v==='string'?v.split(' ').filter(Boolean):[],okSts=v=>typeof v==='string'&&v.length<=200&&stL(v).length>0&&stL(v).every(okSt);
-const stHit=e=>stL(e?.st).some(x=>stf.has(x)),rf=new Set(),lvl=e=>{const a=Math.abs(+e?.amt||0);return !e?.r?'e':e.r==='n'?'hn':e.r+(a&&MX?Math.max(1,Math.ceil(a/MX*4)):2)},hit=e=>(!stf.size||stHit(e))&&(!rf.size||rf.has(lvl(e)));
+const stHit=e=>stL(e?.st).some(x=>stf.has(x)),rf=new Set(),lvl=e=>{const a=Math.abs(+e?.amt||0);return !e?.r?'e':e.r==='n'?'hn':e.r+(a&&MX?Math.max(1,Math.ceil(a/MX*4)):2)},hit=e=>(!stf.size||stHit(e))&&(!rf.size||rf.has(lvl(e)))&&(!ovf||over(e||{}));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isArray(l))return l.filter(x=>okSt(x?.e)).map(x=>({e:x.e,n:String(x.n||'').slice(0,24)}))}catch{}return[['🎯','Clean setup'],['🐢','Patient'],['💪','Discipline'],['🧘','Calm'],['📰','News'],['💡','Idea'],['😤','Tilt'],['👀','FOMO'],['🎲','Gamble'],['🛑','No stop']].map(([e,n])=>({e,n}))})();
 const stName=v=>stk.find(x=>x.e===v)?.n||'sticker',saveStk=()=>{try{localStorage.setItem('tt1st',JSON.stringify(stk))}catch{}};
@@ -576,7 +576,7 @@ const short=v=>{const a=Math.abs(v),s=v>0?'+':v<0?'-':'';return s+(a>=1e6?(a/1e6
 
 // Typing calls set() on every key; redraw at most once per frame.
 let rq=0;const later=()=>{rq||=requestAnimationFrame(()=>{rq=0;render()})};
-function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
+function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ovf));
  syncStk();
  $('year').textContent=year;
  const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));MX=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
@@ -586,6 +586,9 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
  const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=ys.reduce((s,[,e])=>s+(num(e.adj)?+e.adj:0),0),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
  $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':''}</div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub br">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub br">${N} no trading</span></div>`;
+ {const n=ys.filter(([,e])=>over(e)).length;if(!n&&ovf){ovf=false;stfLabel();document.body.classList.toggle('filt',!!(rf.size||stf.size))}
+  $('limn').textContent=LOFF?'Off: no warnings.':LIM?`${n} day${n===1?'':'s'} in ${year} lost more than ${cash(LIM)}.`:'Days that lose more than this get a warning. Saved in this browser only.';
+  $('limsw').setAttribute('aria-checked',!LOFF);$('lim').disabled=LOFF;$('limsh').hidden=!n;$('limsh').textContent=ovf?'Show all days':'Show these days in the calendar'}
  // Month view
  const short=v=>{const a=Math.abs(v);return(v<0?'-':'')+'$'+(a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(2))};
  const first=new Date(year,vm,1),days=new Date(year,vm+1,0).getDate(),off=(first.getDay()+6)%7;
@@ -593,7 +596,7 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
  let c='<i>Mon</i><i>Tue</i><i>Wed</i><i>Thu</i><i>Fri</i><i>Sat</i><i>Sun</i>'+'<span></span>'.repeat(off);
  for(let d=1;d<=days;d++){
   const k=year+'-'+pad(vm+1)+'-'+pad(d),e=data[k],has=e&&e.amt!==''&&e.amt!=null;
-  c+=`<button class="d${e?.r?' '+e.r:''}${hit(e)?'':' off'}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}${okMo(e?.mo)?', mood '+e.mo+' of 10':''}"><b>${d}</b>${okMo(e?.mo)?moSt(e.mo,'dmo'):''}${e?.r==='n'&&!+e.amt?'<small class="nt">No trade</small>':has?`<small>${short(+e.amt)}</small>`:''}${e?.tr?.length?`<em>${e.tr.length} trade${e.tr.length===1?'':'s'}</em>`:''}</button>`;
+  c+=`<button class="d${e?.r?' '+e.r:''}${hit(e)?'':' off'}${k===tk?' today':''}${k===sel?' sel':''}" data-k="${k}" aria-label="${MN[vm]} ${d}${e?.r?', '+RL[e.r]:''}${has?' '+money(+e.amt):''}${e&&over(e)?', over your daily limit':''}${e?.st?', '+esc(stL(e.st).map(stName).join(', ')):''}${okMo(e?.mo)?', mood '+e.mo+' of 10':''}"><b>${d}</b>${okMo(e?.mo)?moSt(e.mo,'dmo'):''}${e?.r==='n'&&!+e.amt?'<small class="nt">No trade</small>':has?`<small>${short(+e.amt)}</small>`:''}${e?.tr?.length?`<em>${e.tr.length} trade${e.tr.length===1?'':'s'}</em>`:''}</button>`;
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
@@ -601,7 +604,6 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size));
  // Page tint follows the month on screen in the calendar.
  document.documentElement.dataset.mood=mon[vm]>0?'p':mon[vm]<0?'l':'n';try{localStorage.setItem('tt1mood',document.documentElement.dataset.mood)}catch{}/* the privacy page reads this to match the tint */
  review(ys);
- {const n=ys.filter(([,e])=>over(e)).length;$('limn').textContent=LIM?`${n} day${n===1?'':'s'} in ${year} lost more than ${cash(LIM)}.`:'Days that lose more than this get a warning. Saved in this browser only.'}
  heat(ys);
  editor();
 }
@@ -615,7 +617,7 @@ function heat(ys){
    const k=year+'-'+pad(mi+1)+'-'+pad(d),e=data[k],j=d-1+off,a=Math.abs(+e?.amt||0);
    const cls=!e?.r?'':e.r==='n'?'hn':e.r+(a&&mx?Math.max(1,Math.ceil(a/mx*4)):2);
    const lbl=`${m} ${d}`+(e?.r?`: ${RL[e.r]}${num(e.amt)?' '+money(+e.amt):''}`:'')+(e?.st?' '+e.st:'');
-   c+=`<button class="h ${cls}${hit(e)?'':' off'}${k===td?' today':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}" aria-label="${lbl}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
+   c+=`<button class="h ${cls}${hit(e)?'':' off'}${k===td?' today':''}${k===sel?' sel':''}" data-k="${k}" style="grid-area:${(j/7|0)+1}/${j%7+1}" title="${lbl}${e&&over(e)?' · over your daily limit':''}" aria-label="${lbl}${e&&over(e)?', over your daily limit':''}">${stf.size?stL(e?.st).find(x=>stf.has(x))||'':''}</button>`;
   }
   return `<div class="hm"><span>${m}</span><div class="hg">${c}</div></div>`;
  }).join('');
@@ -835,6 +837,8 @@ $('adjbox').addEventListener('change',ev=>{if(ev.target.name!=='adjr')return;adj
 $('mobox').innerHTML=Array.from({length:10},(_,i)=>`<label style="color:${MC[i]}"><input type="checkbox" name="mo" value="${i+1}" aria-label="Mood ${i+1}">${moSt(i+1)}</label>`).join('');
 $('mobox').addEventListener('change',ev=>{if(ev.target.name==='mo')set({mo:ev.target.checked?+ev.target.value:''})});
 $('lim').value=LIM||'';$('lim').addEventListener('input',ev=>{LIM=Math.max(0,+ev.target.value||0);try{LIM?localStorage.setItem('tt1lim',LIM):localStorage.removeItem('tt1lim')}catch{}render()});
+$('limsw').addEventListener('click',()=>{LOFF=!LOFF;ovf=false;stfLabel();try{LOFF?localStorage.setItem('tt1limoff','1'):localStorage.removeItem('tt1limoff')}catch{}render()});
+$('limsh').addEventListener('click',()=>{ovf=!ovf;stfLabel();if(ovf){$('setx').click();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})}render()});
 $('plbox').addEventListener('change',ev=>{if(ev.target.name==='pl')set({pl:ev.target.checked?ev.target.value:''})});
 $('adj').addEventListener('input',ev=>{const v=ev.target.value;set(v===''||!+v?{adj:'',adjr:'',adjn:''}:{adj:Math.abs(+v),adjr:adjPick,adjn:$('adjn').value.trim()})});
 $('stk').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.classList.contains('stke'))return openStk();{const h=new Set(stL(data[sel]?.st));h.has(b.dataset.s)?h.delete(b.dataset.s):h.add(b.dataset.s);set({st:stk.map(x=>x.e).filter(v=>h.has(v)).concat([...h].filter(v=>!stk.some(x=>x.e===v))).join(' ')})}});
@@ -859,25 +863,26 @@ mobile.addEventListener('change',()=>{close();render()});
 // Sticker filter: dims every day without the chosen sticker, in the month and the year view.
 // The filter holds any number of stickers; a day shows when it has one of them.
 const stf=new Set();let ddI=0;
-const stOpts=()=>[['','All days'],...stk.map(x=>[x.e,x.n||'No name'])],dB=$('stfb'),dM=$('stfm');let STO=stOpts();
+const ovN=()=>Object.entries(saved()).filter(([k,e])=>k.startsWith(year+'-')&&over(e)).length,stSel=v=>v==='!ov'?ovf:stf.has(v),stOpts=()=>[['','All days'],...(ovN()>1||ovf?[['!ov','Over limit']]:[]),...stk.map(x=>[x.e,x.n||'No name'])],dB=$('stfb'),dM=$('stfm');let STO=stOpts();
 const ICO={grid:'<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',ck:'<svg class="ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.4 5.8 10 11 4.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
 function ddMark(){[...dM.children].forEach((li,i)=>li.classList.toggle('act',i===ddI));dM.setAttribute('aria-activedescendant','stfo'+ddI);dM.children[ddI]?.scrollIntoView({block:'nearest'})}
 function ddOpen(){
  const n={};for(const[k,e]of Object.entries(saved()))if(k.startsWith(year+'-'))for(const v of stL(e.st))n[v]=(n[v]||0)+1;
- STO=stOpts();dM.innerHTML=STO.map(([v,t],i)=>`<li role="option" id="stfo${i}" data-i="${i}" aria-selected="${v?stf.has(v):!stf.size}"><span class="e">${v||ICO.grid}</span><span>${esc(t)}</span><small>${v?(n[v]||0)+(n[v]===1?' day':' days'):''}</small>${ICO.ck}</li>`).join('');
- ddI=Math.max(0,STO.findIndex(o=>stf.has(o[0])));dM.hidden=false;dB.setAttribute('aria-expanded','true');ddMark();dM.focus();
+ n['!ov']=ovN();
+ STO=stOpts();dM.innerHTML=STO.map(([v,t],i)=>`<li role="option" id="stfo${i}" data-i="${i}" aria-selected="${v?stSel(v):!(stf.size||ovf)}"><span class="e">${v==="!ov"?"⚠️":v||ICO.grid}</span><span>${esc(t)}</span><small>${v?(n[v]||0)+(n[v]===1?' day':' days'):''}</small>${ICO.ck}</li>`).join('');
+ ddI=Math.max(0,STO.findIndex(o=>o[0]&&stSel(o[0])));dM.hidden=false;dB.setAttribute('aria-expanded','true');ddMark();dM.focus();
 }
 function ddClose(focus=true){if(dM.hidden)return;dM.hidden=true;dB.setAttribute('aria-expanded','false');if(focus)dB.focus()}
-function stfLabel(){const a=[...stf];$('stfx').hidden=!a.length;$('stfx').setAttribute('aria-label',`Clear all ${a.length} stickers from the filter`);
- $('stfc').innerHTML=a.map(v=>{const n=stk.find(x=>x.e===v)?.n||'';return `<button type="button" class="chip" data-v="${v}" aria-label="Remove ${esc(n||v)} from the filter" title="Click to remove">${v}${n?`<span>${esc(n)}</span>`:''}</button>`}).join('');
+function stfLabel(){const a=[...(ovf?['!ov']:[]),...stf],nm=v=>v==='!ov'?'Over limit':stk.find(x=>x.e===v)?.n||'';$('stfx').hidden=!a.length;$('stfx').setAttribute('aria-label',`Clear all ${a.length} stickers from the filter`);
+ $('stfc').innerHTML=a.map(v=>{const n=nm(v);return `<button type="button" class="chip" data-v="${v}" aria-label="Remove ${esc(n||v)} from the filter" title="Click to remove">${v==='!ov'?'⚠️':v}${n?`<span>${esc(n)}</span>`:''}</button>`}).join('');
  $('stfl').textContent=a.length?'':'All days';$('stfbox').classList.toggle('on',!!a.length);
- dB.setAttribute('aria-label','Show days with stickers: '+(a.length?a.map(v=>stk.find(x=>x.e===v)?.n||v).join(', ')+'. Add more':'All days'))}
+ dB.setAttribute('aria-label','Show days with stickers: '+(a.length?a.map(v=>nm(v)||v).join(', ')+'. Add more':'All days'))}
 // Picking a sticker ticks or unticks it and keeps the menu open; All days clears every pick and closes it.
-function ddPick(i){const v=STO[i][0];if(!v){stf.clear();ddClose()}else{stf.has(v)?stf.delete(v):stf.add(v);[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stf.has(STO[j][0]):!stf.size))}stfLabel();render()}
+function ddPick(i){const v=STO[i][0];if(!v){stf.clear();ovf=false;ddClose()}else{if(v==='!ov')ovf=!ovf;else stf.has(v)?stf.delete(v):stf.add(v);[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stSel(STO[j][0]):!(stf.size||ovf)))}stfLabel();render()}
 // Clicking a pill takes just that sticker out of the filter.
-$('stfx').addEventListener('click',()=>{stf.clear();if(!dM.hidden)ddClose();stfLabel();render();dB.focus()});
-$('stfc').addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c)return;const nx=c.nextElementSibling?.dataset.v;stf.delete(c.dataset.v);stfLabel();render();
- if(!dM.hidden)[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stf.has(STO[j][0]):!stf.size));(nx&&$('stfc').querySelector(`[data-v="${nx}"]`)||dB).focus()});
+$('stfx').addEventListener('click',()=>{stf.clear();ovf=false;if(!dM.hidden)ddClose();stfLabel();render();dB.focus()});
+$('stfc').addEventListener('click',ev=>{const c=ev.target.closest('.chip');if(!c)return;const nx=c.nextElementSibling?.dataset.v;c.dataset.v==='!ov'?ovf=false:stf.delete(c.dataset.v);stfLabel();render();
+ if(!dM.hidden)[...dM.children].forEach((li,j)=>li.setAttribute('aria-selected',j?stSel(STO[j][0]):!(stf.size||ovf)));(nx&&$('stfc').querySelector(`[data-v="${nx}"]`)||dB).focus()});
 dB.addEventListener('click',()=>dM.hidden?ddOpen():ddClose());
 $('stfbox').addEventListener('click',ev=>{if(ev.target.closest('button'))return;dM.hidden?ddOpen():ddClose()});
 dB.addEventListener('keydown',ev=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(ev.key)){ev.preventDefault();ddOpen()}});
