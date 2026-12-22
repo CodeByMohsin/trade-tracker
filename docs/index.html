@@ -132,16 +132,16 @@ button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparen
 button:hover{border-color:var(--mut)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pos{color:var(--p)}.neg{color:var(--l)}
-.gb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:14px 0 24px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--cell);font-size:14px;line-height:1.4}.gb .gm{margin-left:auto;color:var(--mut)}.gb[data-s=open] .gm{color:var(--p)}.top{position:sticky;top:0;z-index:8;margin:-20px calc(50% - 50vw + var(--sbw,0px)/2) 0;padding:22px calc(50vw - 50% - var(--sbw,0px)/2) 0;}.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(30% 130% at 8% 10%,rgb(255 255 255/.13),transparent 70%),radial-gradient(26% 120% at 36% 0%,rgb(255 255 255/.09),transparent 70%),radial-gradient(32% 140% at 66% 25%,rgb(255 255 255/.12),transparent 70%),radial-gradient(28% 130% at 96% 0%,rgb(255 255 255/.11),transparent 70%),linear-gradient(color-mix(in srgb,var(--bg) 74%,transparent),color-mix(in srgb,var(--bg) 46%,transparent));-webkit-backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);}.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 46%,transparent),transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.top header{padding-bottom:20px;margin-bottom:0}.top+*{margin-top:10px}
+.gb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 24px;padding:9px 14px;border:1px solid var(--line);border-radius:14px;background:var(--cell);font-size:14px;line-height:1.4}.gb .gm{margin-left:auto;color:var(--mut)}.gb[data-s=open] .gm{color:var(--p)}.top{position:sticky;top:0;z-index:8;margin:-20px calc(50% - 50vw + var(--sbw,0px)/2) 0;padding:22px calc(50vw - 50% - var(--sbw,0px)/2) 0;}.top::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(30% 130% at 8% 10%,rgb(255 255 255/.13),transparent 70%),radial-gradient(26% 120% at 36% 0%,rgb(255 255 255/.09),transparent 70%),radial-gradient(32% 140% at 66% 25%,rgb(255 255 255/.12),transparent 70%),radial-gradient(28% 130% at 96% 0%,rgb(255 255 255/.11),transparent 70%),linear-gradient(color-mix(in srgb,var(--bg) 74%,transparent),color-mix(in srgb,var(--bg) 46%,transparent));-webkit-backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);backdrop-filter:blur(40px) saturate(1.6) brightness(1.08);}.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:44px;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) 46%,transparent),transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}.top header{padding-bottom:20px;margin-bottom:0}.top+*{margin-top:10px}
 @media(max-width:600px){.yr strong{padding:0 8px}}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px}
 .stats div{display:flex;flex-direction:column;padding:14px 16px;background:var(--cell);border:1px solid var(--line);border-radius:14px}
-.stats .br{margin-top:auto;align-self:flex-end;text-align:right}@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats .br{margin-top:auto;align-self:flex-end;text-align:right}@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:last-child:nth-child(odd){grid-column:1/-1}}
 .bal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 button.link{background:none;border:0;min-height:36px;padding:0;color:var(--p);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .opts input:disabled+*,.opts label:has(:disabled){cursor:default}
 .stats small{color:var(--mut);font-size:13px;display:block}.big{font-size:clamp(22px,4.5vw,34px);display:block;margin-top:2px}
-.sub{font-size:13px;color:var(--mut);margin-top:4px;display:block}
+.sub{font-size:13px;color:var(--mut);margin-top:4px;display:block}.stats .nh{display:flex;align-items:center;justify-content:space-between;gap:8px}.pc{padding:2px 8px;border-radius:999px;font-weight:700;font-size:12px;background:color-mix(in srgb,currentColor 16%,transparent)}.stats .neg{color:var(--l)}.stats .pos{color:var(--p)}.stats .nh small{color:var(--mut)}.nsp{display:block;width:100%;height:30px;margin-top:10px}
 /* Year heatmap, styled after GitHub's contribution graph: small 2px-round squares, GitHub's greens (reds for loss),
    a faint edge on each square, legend under the graph. Each month is a small calendar: days run left to right, Mon to Sun. */
 :root{--hc:light-dark(#ebedf0,#161b22);--he:light-dark(#1f23280f,#ffffff0d);--g1:light-dark(#9be9a8,#0e4429);--g2:light-dark(#40c463,#006d32);--g3:light-dark(#30a14e,#26a641);--g4:light-dark(#216e39,#39d353);--r1:light-dark(#ffcecb,#5d0f12);--r2:light-dark(#ff8182,#8e1519);--r3:light-dark(#e5534b,#da3633);--r4:light-dark(#b62324,#f85149)}
@@ -271,8 +271,8 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 #dirty{margin:0;font-size:13px}#done.on,#stkd [type=submit],#bakover{background:var(--p);border-color:var(--p);color:#fff;font-weight:700}
 .cstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:2px 0 12px}.cstat>div{display:grid;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--cell)}.cstat small{font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.cstat strong{font:700 clamp(19px,2.6vw,24px)/1.2 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}.cstat em{font-style:normal;font-size:13px;color:var(--mut)}@media(max-width:560px){.cstat{grid-template-columns:repeat(2,minmax(0,1fr))}.cstat>div:last-child:nth-child(odd){grid-column:1/-1}}.crange{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums;margin-inline-start:auto}.cstat .pos{color:var(--p)}.cstat .neg{color:var(--l)}
 .curve{position:relative;height:220px;border:1px solid var(--line);border-radius:14px;background:var(--cell);padding:10px 10px 6px 4px;touch-action:pan-y}
-.curve.sm{height:150px}.avg{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--cell)}.wlv{margin:0;justify-self:start;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px;background:color-mix(in srgb,currentColor 14%,transparent)}.wlv.pos{color:var(--p)}.wlv.neg{color:var(--l)}.wlg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.wlg div{display:grid;gap:2px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.wlg span{font-size:12px;color:var(--mut)}.wlg strong{font:700 clamp(17px,2.2vw,22px)/1.2 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.wlg strong.pos{color:var(--p)}.wlg strong.neg{color:var(--l)}.wlg em{font-style:normal;font-size:12px;color:var(--mut)}@media(max-width:560px){.wlg{grid-template-columns:repeat(2,minmax(0,1fr))}}.csub{margin:18px 0 8px;font-size:14px;font-weight:600}.csub span{margin-inline-start:6px;font-weight:400;color:var(--mut)}.curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:0}
-.curve canvas{display:block;width:100%!important;height:100%!important}
+.curve.sm{height:150px}.avg{display:grid;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--cell)}.wlv{margin:0;justify-self:start;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px;background:color-mix(in srgb,currentColor 14%,transparent)}.wlv.pos{color:var(--p)}.wlv.neg{color:var(--l)}.wlg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wlg div{display:grid;gap:2px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 4%,transparent)}.wlg span{font-size:12px;color:var(--mut)}.wlg strong{font:700 clamp(17px,2.2vw,22px)/1.2 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.wlg strong.pos{color:var(--p)}.wlg strong.neg{color:var(--l)}.wlg em{font-style:normal;font-size:12px;color:var(--mut)}@media(max-width:560px){.wlg{grid-template-columns:repeat(2,minmax(0,1fr))}}.csub{margin:18px 0 8px;font-size:14px;font-weight:600}.csub span{margin-inline-start:6px;font-weight:400;color:var(--mut)}.curve svg{display:block;width:100%;height:100%;overflow:visible}.curve .em{display:grid;place-items:center;height:100%;color:var(--mut);font-size:14px;margin-left:0}
+.curve .em{text-align:center;padding:0 10px}.curve canvas{display:block;width:100%!important;height:100%!important}.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:-18px 0 10px}.duo[hidden]{display:none}.duo:has(#awb[hidden]){grid-template-columns:minmax(0,1fr)}.sqb .avg{flex:1;min-height:0;display:flex;flex-direction:column;border:0;background:none;padding:0;gap:12px}.avg .wlg{flex:1;grid-auto-rows:1fr}.sqb .avg .wlv{justify-self:start;margin:2px 0 0}.twb{display:grid;gap:12px}.tw p{margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.tw span{color:var(--mut)}.tw strong{font:700 18px 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums}.tw strong.pos{color:var(--p)}.tw strong.neg{color:var(--l)}.tw u{display:block;height:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.tw u i{display:block;height:100%;border-radius:99px;background:var(--p)}.tw u.neg i{background:var(--l)}.tw small{display:block;margin-top:5px;font-size:12px;color:var(--mut)}.twf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}.twf>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}.twf span{font-size:12px;color:var(--mut)}.twf strong{font:700 18px 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums}.twf strong.pos{color:var(--p)}.twf strong.neg{color:var(--l)}.twf em{font-style:normal;font-size:12px;color:var(--mut)}.sqb{position:relative;display:flex;flex-direction:column;height:336px;padding:12px 14px 12px;border:1px solid var(--line);border-radius:14px;background:var(--cell)}.sqn{padding-top:6px}.sqb .csub{margin:0 0 2px;font-size:14px;-webkit-user-select:none;user-select:none}.sqb canvas{-webkit-user-select:none;user-select:none}.lgd{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding:0;font:600 13px Inter,sans-serif}.lgd button{min-height:0;padding:2px 6px;border:0;border-radius:7px;background:none;font:inherit;cursor:pointer;transition:opacity .15s,background .15s}.lgd button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}.lgd button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}.lgd button.off{opacity:.38;text-decoration:line-through}.lgd b{color:var(--ink);font-weight:700}.sqb .curve{flex:1;min-height:0;height:auto;border:0;background:none;padding:0;border-radius:0}.sqb .curve.sq{margin-bottom:18px}@media(max-width:700px){.lgd{font-size:11px;right:6px;bottom:6px}.duo{grid-template-columns:minmax(0,1fr);gap:10px}.duo .csub span{display:none}.sqb{height:290px;padding:10px 12px 4px}#awb{height:auto;padding-bottom:12px}}
 .hd.mt{margin-top:24px}.mtw{overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:14px;background:var(--cell)}
 table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .mt th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -377,6 +377,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
 </header>
 </div>
 <section class="stats" id="stats" aria-label="Year summary"></section>
+<section class="duo" id="duo" aria-label="Average win vs loss and win rate"><div class="sqb"><h3 class="csub">Win rate</h3><div class="curve sq" id="dgn"></div><div class="lgd" id="dglg"></div></div><div class="sqb" id="awb"><h3 class="csub">Average win vs loss</h3><div class="avg" id="avgwl"></div></div></section>
 <div class="gb" id="gb" hidden><span id="gt"></span><span id="gm" class="gm"></span></div>
 <section aria-label="Year at a glance">
  <div class="hd"><h2>Year at a glance</h2></div>
@@ -456,8 +457,7 @@ textarea{display:block;width:100%;margin-top:10px;font:13px/1.5 ui-monospace,SFM
  <div class="cstat" id="cstat"></div>
  <div class="curve" id="curve"></div>
  <div id="xch"><h3 class="csub">Drawdown</h3><div class="curve sm" id="ddc"></div>
- <h3 class="csub">Daily P&amp;L</h3><div class="curve sm" id="dpl"></div>
- <h3 class="csub">Average win vs loss</h3><div class="avg" id="avgwl"></div></div>
+ </div>
  <div class="hd mt"><h2>By month</h2></div>
  <div class="mtw"><table class="mt" id="mtab"></table></div>
  <div class="hd mt"><h2>By plan</h2></div>
@@ -590,10 +590,13 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
  const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));MX=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
  document.body.classList.toggle('nodata',!ys.some(([,e])=>!isEmpty(e)));// hide charts and tables until this year has a logged day
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
- const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0),wr=P+L?Math.round(P/(P+L)*100):0;
+ const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0);
  const bk=ys.map(([k])=>k).sort(),fs=bk.find(k=>num(data[k].start)),le=[...bk].reverse().find(k=>num(data[k].end));
  const firstStart=fs?+data[fs].start:null,lastEnd=le?+data[le].end:null,moved=ys.reduce((s,[,e])=>s+(num(e.adj)?+e.adj:0),0),ret=firstStart&&lastEnd!=null?(lastEnd+moved-firstStart)/firstStart*100:null;
- $('stats').innerHTML=`<div><small>Net result</small><span class="big ${net<0?'neg':net>0?'pos':''}">${money(net)}</span></div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':''}</div><div><small>Win rate</small><span class="big">${wr}%</span><span class="sub br">${P} win${P===1?'':'s'}<br>${L} loss${L===1?'':'es'}</span></div><div><small>Days logged</small><span class="big">${P+L+N}</span><span class="sub br">${N} no trading</span></div>`;
+ const cum=[0];for(const[,e]of ys.filter(([,e])=>num(e.amt)).sort((a,b)=>a[0]<b[0]?-1:1))cum.push(r2(cum[cum.length-1]+ +e.amt));
+ const lo=Math.min(...cum),hi=Math.max(...cum),sp=cum.length>2?`<svg class="nsp" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${cum.map((v,i)=>`${(i/(cum.length-1)*100).toFixed(1)},${(hi===lo?15:27-(v-lo)/(hi-lo)*24).toFixed(1)}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`:'',
+  nc=net<0?'neg':net>0?'pos':'';
+ $('stats').innerHTML=`<div class="${nc}"><span class="nh"><small>Net result</small>${ret!=null&&ret?`<span class="pc">${ret<0?'▼':'▲'} ${Math.abs(ret).toFixed(1)}%</span>`:''}</span><span class="big ${nc}">${money(net)}</span>${sp}</div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':''}</div><div><small>Days logged</small><span class="big">${P+L+N}</span></div>`;
  {const n=ys.filter(([,e])=>over(e)).length;if(!n&&ovf){ovf=false;stfLabel();document.body.classList.toggle('filt',!!(rf.size||stf.size))}
   $('limn').textContent=LOFF?'Off: no warnings.':LIM?`${n} day${n===1?'':'s'} in ${year} lost more than ${cash(LIM)}.`:'Days that lose more than this get a warning. Saved in this browser only.';
   $('limsw').setAttribute('aria-checked',!LOFF);$('lim').disabled=LOFF;$('limsh').hidden=!n;$('limsh').textContent=ovf?'Show all days':'Show these days in the calendar'}
@@ -671,15 +674,23 @@ for(const id of['mtab','pltab','sttab','motab'])document.getElementById(id).addE
 // Charts: Chart.js (saved in vendor/, so nothing loads from another site). Colours are read from the page theme each time.
 const CH={},cc=v=>{const p=document.createElement('i');p.style.color=v;document.body.append(p);const c=getComputedStyle(p).color;p.remove();return c},
  alpha=(c,a)=>{let[r,g,b]=(c.match(/-?[\d.]+/g)||[0,0,0]).map(Number);if(c.startsWith('color('))[r,g,b]=[r,g,b].map(v=>v*255);return`rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${a})`},
+ mix=(a,b,t)=>{const x=(a.match(/-?[\d.]+/g)||[0,0,0]).map(Number),y=(b.match(/-?[\d.]+/g)||[0,0,0]).map(Number);return`rgb(${[0,1,2].map(i=>Math.round(x[i]+(y[i]-x[i])*t)).join(',')})`},
+ toneF=(BG,INK,pick)=>({backgroundColor:t=>{const c=pick(t.tooltip&&t.tooltip.dataPoints&&t.tooltip.dataPoints[0]);return c?mix(BG,c,.36):mix(BG,INK,.2)},borderColor:t=>{const c=pick(t.tooltip&&t.tooltip.dataPoints&&t.tooltip.dataPoints[0]);return c?alpha(c,.95):alpha(INK,.4)}}),
  axisMoney=v=>{const a=Math.abs(v);return(v>0?'+':v<0?'-':'')+'$'+(a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(a>=1e4?0:1)+'K':a.toFixed(0))};
 if(window.Chart)Chart.defaults.font.family="Inter, system-ui, sans-serif";
 // Soft fills: green above the zero line fades out toward it, red below fades in away from it.
 const GR={id:'gr',beforeDatasetsUpdate(c){const o=c.options.plugins.gr,a=c.chartArea;if(!o||!a||!c.scales.y)return;const z=Math.min(a.bottom,Math.max(a.top,c.scales.y.getPixelForValue(0))),g=c.ctx,up=g.createLinearGradient(0,a.top,0,z),dn=g.createLinearGradient(0,z,0,a.bottom);
  up.addColorStop(0,o.up[0]);up.addColorStop(1,o.up[1]);dn.addColorStop(0,o.dn[0]);dn.addColorStop(1,o.dn[1]);c.data.datasets[0].fill={target:'origin',above:up,below:dn}}},
  XH={id:'xh',afterDatasetsDraw(c){const t=c.tooltip,o=c.options.plugins.xh;if(!t||!o||!t.getActiveElements().length)return;const x=t.getActiveElements()[0].element.x,g=c.ctx;g.save();g.beginPath();g.moveTo(x,c.chartArea.top);g.lineTo(x,c.chartArea.bottom);g.lineWidth=1;g.strokeStyle=o.color;g.setLineDash([3,3]);g.stroke();g.restore()}};
+// Extra room between a chart and its legend.
+const LG={id:'lg',beforeInit(c){const o=c.options.plugins.lg;if(!o||!c.legend)return;const f=c.legend.fit;c.legend.fit=function(){f.call(this);this.height+=o.gap}}};
+// Big number in the middle of a doughnut.
+const CT={id:'ct',afterDatasetsDraw(c){const o=c.options.plugins.ct,a=c.chartArea;if(!o||!a)return;const x=(a.left+a.right)/2,y=(a.top+a.bottom)/2,g=c.ctx;g.save();g.textAlign='center';g.textBaseline='middle';g.fillStyle=o.ink;const f=Math.max(17,Math.min(28,(a.right-a.left)/6.5));g.font=`700 ${f}px "Space Grotesk",Inter,sans-serif`;g.fillText(o.big,x,y-f*.28);g.fillStyle=o.mut;g.font=`${f>22?12:10}px Inter,sans-serif`;g.fillText(o.small,x,y+f*.62);g.restore()}};
+// Percent label at the end of each horizontal bar.
+const VL={id:'vl',afterDatasetsDraw(c){const o=c.options.plugins.vl;if(!o)return;const g=c.ctx;g.save();g.fillStyle=o.color;g.font='700 12px Inter,sans-serif';g.textBaseline='middle';c.getDatasetMeta(0).data.forEach((b,i)=>g.fillText(c.data.datasets[0].data[i]+'%',b.x+8,b.y));g.restore()}};
 function plot(id,type,data,options,label,sig){const C=$(id);if(!window.Chart){C.innerHTML='<div class="em">Charts could not load.</div>';return}
  let c=CH[id];if(c&&C.contains(c.canvas)&&C.dataset.sig===sig)return;
- if(!c||!C.contains(c.canvas)){c?.destroy();C.innerHTML='<canvas></canvas>';c=CH[id]=new Chart(C.firstChild,{type,data,options,plugins:[GR,XH]})}else{c.data=data;c.options=options;c.update()}
+ if(!c||!C.contains(c.canvas)){c?.destroy();C.innerHTML='<canvas></canvas>';c=CH[id]=new Chart(C.firstChild,{type,data,options,plugins:[GR,XH,CT,VL,LG]})}else{c.data=data;c.options=options;c.update()}
  C.dataset.sig=sig;c.canvas.setAttribute('role','img');c.canvas.setAttribute('aria-label',label)}
 const noChart=(id,msg)=>{CH[id]?.destroy();delete CH[id];delete $(id).dataset.sig;$(id).innerHTML=`<div class="em">${msg}</div>`};
 // A new theme (light or dark) redraws the charts in its colours.
@@ -689,7 +700,7 @@ function review(ys){
  let run=0,peak=0,pk=null,dd=0,ddFrom=null,ddTo=null;
  for(const[k,e]of tr){run=r2(run+ +e.amt);pts.push({k,v:run,d:+e.amt});if(run>peak){peak=run;pk=k}const fall=r2(peak-run);if(fall>dd){dd=fall;ddFrom=pk;ddTo=k}}
 
- $('xch').hidden=pts.length<2;
+ $('xch').hidden=pts.length<2;$('awb').hidden=pts.length<2;
  if(pts.length<2){$('cstat').innerHTML='';$('crange').textContent='';noChart('curve',pts.length?'Log one more profit or loss day to see the line.':'Your running total appears here once you log profit or loss days.')}
  else{
   const best=pts.reduce((a,b)=>b.v>a.v?b:a),now=pts[pts.length-1].v,cls=v=>v<0?'neg':v>0?'pos':'';
@@ -709,31 +720,37 @@ function review(ys){
   const xs=()=>({type:'linear',offset:false,min:x0-DAY/2,max:x1+DAY/2,grid:{display:false},border:{display:false},ticks:{color:MUT,font:{size:11},maxRotation:0,callback:v=>dayLbl(key(new Date(v)))},
    afterBuildTicks:s=>{const n=s.chart.width<420?3:5,out=[];for(let i=0;i<n;i++){const d=new Date(tt[0]+(x1-tt[0])*i/(n-1));d.setHours(0,0,0,0);out.push({value:d.getTime()})}s.ticks=out.filter((o,i,a)=>!i||o.value!==a[i-1].value)}}),
    yax=(vals,lo,hi)=>({min:lo,max:hi,grid:{color:c=>alpha(INK,c.tick.value===0?.34:.1),drawTicks:false},border:{display:false},ticks:{color:MUT,font:{size:11},padding:8,callback:axisMoney},afterBuildTicks:s=>{s.ticks=[...new Set(vals.filter(v=>v!=null))].map(value=>({value}))}}),
-   tip=lab=>({backgroundColor:alpha(BG,.97),borderColor:alpha(INK,.22),borderWidth:1,titleColor:MUT,bodyColor:INK,padding:{x:12,y:9},cornerRadius:10,displayColors:false,caretSize:6,titleFont:{size:11,weight:'600'},bodyFont:{size:13,weight:'600'},callbacks:{title:i=>dayLbl(key(new Date(i[0].parsed.x))),label:lab}}),
+   tip=(lab,pick=()=>null)=>({...toneF(BG,INK,pick),borderWidth:1,titleColor:MUT,bodyColor:INK,padding:{x:12,y:9},cornerRadius:10,displayColors:false,caretSize:6,titleFont:{size:11,weight:'600'},bodyFont:{size:13,weight:'600'},callbacks:{title:i=>dayLbl(key(new Date(i[0].parsed.x))),label:lab}}),
    opt=(x,y,tooltip,plug)=>({responsive:true,maintainAspectRatio:false,animation:{duration:600,easing:'easeOutQuart'},layout:{padding:{top:8,right:8}},interaction:{mode:'nearest',axis:'x',intersect:false},plugins:{legend:{display:false},tooltip,...plug},scales:{x,y}}),
    dot=col=>({borderWidth:2.4,pointRadius:0,pointHoverRadius:5.5,pointHoverBorderWidth:2.5,pointHoverBackgroundColor:BG,pointHoverBorderColor:col,tension:0,borderJoinStyle:'round'});
   const rl=Math.min(0,...pts.map(p=>p.v)),rh=Math.max(0,...pts.map(p=>p.v)),rp=((rh-rl)||1)*.1;
   plot('curve','line',{datasets:[{...dot(P),data:[{x:x0,y:0},...pts.map((p,i)=>({x:tt[i],y:p.v,d:p.d}))],fill:'origin',borderColor:P,pointHoverBorderColor:c=>c.parsed&&c.parsed.y<0?L:P,segment:{borderColor:c=>c.p1.parsed.y<0?L:P}}]},
-   opt(xs(),yax([rh>0?rh:null,0,rl<0?rl:null],rl-(rl<0?rp:0),rh+rp),tip(i=>i.raw.d==null?'Start '+money(0):['Day '+money(i.raw.d),'Total '+money(i.raw.y)]),{gr:{up:[alpha(P,.42),alpha(P,0)],dn:[alpha(L,0),alpha(L,.46)]},xh:{color:alpha(INK,.4)}}),
+   opt(xs(),yax([rh>0?rh:null,0,rl<0?rl:null],rl-(rl<0?rp:0),rh+rp),tip(i=>i.raw.d==null?'Start '+money(0):['Day '+money(i.raw.d),'Total '+money(i.raw.y)],i=>i&&i.raw.d!=null?(i.raw.d<0?L:P):null),{gr:{up:[alpha(P,.42),alpha(P,0)],dn:[alpha(L,0),alpha(L,.46)]},xh:{color:alpha(INK,.4)}}),
    `Running total from ${money(0)} to ${money(now)}, peak ${money(best.v)}${dd?', biggest drop '+money(-dd):''}`,sg);
   // Drawdown: how far the total sits below its highest point so far (0 at a new high).
   const ulo=Math.min(...pts.map(p=>p.u));
   if(ulo<0)plot('ddc','line',{datasets:[{...dot(L),data:[{x:x0,y:0},...pts.map((p,i)=>({x:tt[i],y:p.u}))],fill:'origin',borderColor:L}]},
-   opt(xs(),yax([0,ulo],ulo*1.12,-ulo*.07),tip(i=>i.raw.y<0?money(i.raw.y)+' below the peak':'At a peak'),{gr:{up:['transparent','transparent'],dn:[alpha(L,.04),alpha(L,.5)]},xh:{color:alpha(INK,.4)}}),`Drawdown, deepest ${money(ulo)}`,sg);
+   opt(xs(),yax([0,ulo],ulo*1.12,-ulo*.07),tip(i=>i.raw.y<0?money(i.raw.y)+' below the peak':'At a peak',()=>L),{gr:{up:['transparent','transparent'],dn:[alpha(L,.04),alpha(L,.5)]},xh:{color:alpha(INK,.4)}}),`Drawdown, deepest ${money(ulo)}`,sg);
   else noChart('ddc','No drawdown: every trading day set a new high.');
   // Average win vs loss: four big numbers and one short verdict, readable at a glance.
   {const w=pts.filter(p=>p.d>0),l=pts.filter(p=>p.d<0),aw=w.length?w.reduce((a,p)=>a+p.d,0)/w.length:0,al=l.length?-l.reduce((a,p)=>a+p.d,0)/l.length:0,
     ex=r2(pts.reduce((a,p)=>a+p.d,0)/pts.length),bl=l.length?Math.min(...l.map(p=>p.d)):0,cl=v=>v<0?'neg':v>0?'pos':'',n=c=>c+' day'+(c===1?'':'s'),
-    tile=(t,v,sub)=>`<div><span>${t}</span><strong class="${cl(v)}">${v?money(v):'—'}</strong><em>${sub}</em></div>`,
-    vd=aw&&al?(aw>=al?`<p class="wlv pos">Wins are ${(aw/al).toFixed(1)}× bigger than losses</p>`:`<p class="wlv neg">Losses are ${(al/aw).toFixed(1)}× bigger than wins</p>`):'';
+    vd=aw&&al?(aw>=al?`<p class="wlv pos">Wins are ${(aw/al).toFixed(1)}× bigger than losses</p>`:`<p class="wlv neg">Losses are ${(al/aw).toFixed(1)}× bigger than wins</p>`):'',
+    tile=(t,v,sub)=>`<div><span>${t}</span><strong class="${cl(v)}">${v?money(v):'—'}</strong><em>${sub}</em></div>`;
    $('avgwl').innerHTML=vd+`<div class="wlg">${tile('Avg win',r2(aw),n(w.length))}${tile('Avg loss',-r2(al),n(l.length))}${tile('Avg day',ex,'wins and losses together')}${tile('Biggest loss',bl,l.length>1?`${(-bl/al).toFixed(1)}× avg loss`:n(l.length))}</div>`}
-  // Daily P&L: one bar per trading day.
-  // One huge day would flatten the rest: when the biggest is over 3x the next, cap the scale (hover still shows the real amount).
-  const ab=pts.map(p=>Math.abs(p.d)).sort((x,y)=>y-x),cap=ab.length>=3&&ab[0]>3*ab[1]?r2(ab[1]*1.4):Infinity,
-   bh=Math.min(cap,Math.max(0,...pts.map(p=>p.d))),bl=Math.max(-cap,Math.min(0,...pts.map(p=>p.d))),bp=((bh-bl)||1)*.1;
-  plot('dpl','bar',{datasets:[{data:pts.map((p,i)=>({x:tt[i],y:p.d})),backgroundColor:c=>alpha(c.raw&&c.raw.y<0?L:P,.86),hoverBackgroundColor:c=>c.raw&&c.raw.y<0?L:P,borderRadius:5,borderSkipped:false,maxBarThickness:32,barPercentage:.8,categoryPercentage:1}]},
-   opt(xs(),yax([bh>0?bh:null,0,bl<0?bl:null],bl-(bl<0?bp:0),bh+bp),tip(i=>money(i.raw.y)),{xh:{color:alpha(INK,.28)}}),`Daily profit and loss, ${pts.length} days`,sg);
  }
+ // Win / loss split (doughnut), from your own days.
+ {const P=cc('var(--p)'),L=cc('var(--l)'),INK=cc('var(--ink)'),MUT=cc('var(--mut)'),BG=cc('var(--bg)'),cnt=r=>ys.filter(([,e])=>e.r===r).length,w=cnt('p'),l=cnt('l'),n=cnt('n'),tot=w+l+n,
+  sm=innerWidth<700,tp={borderWidth:1,titleColor:MUT,bodyColor:INK,padding:{x:12,y:9},cornerRadius:10,displayColors:false,caretSize:6,titleFont:{size:11,weight:'600'},bodyFont:{size:13,weight:'600'}},
+  common={responsive:true,maintainAspectRatio:false,animation:{duration:700,easing:'easeOutQuart'},layout:{padding:{top:sm?2:4,right:6,bottom:0,left:6}}};
+  $('duo').hidden=!tot;
+  const tcol=[mix(P,'rgb(255,255,255)',.1),mix(L,'rgb(255,255,255)',.12),'rgb(255,255,255)'],txt=t=>{const i=t.tooltip&&t.tooltip.dataPoints&&t.tooltip.dataPoints[0];return i?tcol[i.dataIndex]:'rgb(255,255,255)'};
+  if(tot)plot('dgn','doughnut',{labels:['Wins','Losses','No trading'],datasets:[{data:[w,l,n],backgroundColor:[P,L,alpha(MUT,.75)],borderWidth:0,spacing:3,borderRadius:7,hoverOffset:8}]},
+   {...common,cutout:'70%',plugins:{legend:{display:false},tooltip:{...tp,...toneF(BG,INK,i=>i?[P,L,alpha(INK,.55)][i.dataIndex]:null),titleColor:t=>txt(t),callbacks:{labelTextColor:i=>tcol[i.dataIndex],label:i=>`${i.raw} day${i.raw===1?'':'s'} · ${Math.round(i.raw/tot*100)}%`}},ct:{big:w+l?Math.round(w/(w+l)*100)+'%':'—',small:'win rate',ink:INK,mut:MUT}}},
+   `Wins ${w}, losses ${l}, no trading ${n}`,JSON.stringify([w,l,n,P,L,INK,MUT,BG,sm]));
+  // Legend: white count, coloured word. Each item is a button that hides or shows its slice.
+  {const c=CH.dgn;$('dglg').innerHTML=[['Wins',w,P],['Losses',l,L],['No trading',n,alpha(INK,.62)]].map(([t,k,col],i)=>`<button type="button" data-i="${i}" aria-pressed="${c?c.getDataVisibility(i):true}" aria-label="${t}: ${k} days. Click to hide or show"${c&&!c.getDataVisibility(i)?' class="off"':''} style="color:${col}"><b>${k}</b> ${t}</button>`).join('')}
+}
  // By plan and by sticker: profit or loss days grouped, with net, win rate and the average day.
  {const pd=ys.filter(([,e])=>(e.r==='p'||e.r==='l')&&num(e.amt)).map(([,e])=>e),cl=v=>v<0?'neg':v>0?'pos':'mu';
   const tab=(id,list,empty)=>{const S=SORT[id];if(S){const nt=es=>es.reduce((a,e)=>a+ +e.amt,0),f=[nt,es=>es.length,es=>es.filter(e=>e.r==='p').length/es.length,es=>nt(es)/es.length][+S.c];list=[...list].sort((a,b)=>S.d*(f(a[1])-f(b[1])))}
@@ -852,6 +869,7 @@ $('lim').value=LIM||'';$('lim').addEventListener('input',ev=>{LIM=Math.max(0,+ev
 $('limsw').addEventListener('click',()=>{LOFF=!LOFF;ovf=false;stfLabel();try{LOFF?localStorage.setItem('tt1limoff','1'):localStorage.removeItem('tt1limoff')}catch{}render()});
 $('limsh').addEventListener('click',()=>{ovf=!ovf;stfLabel();if(ovf){$('setx').click();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})}render()});
 const sttShow=o=>{$('sttw').hidden=!o;$('sttb').setAttribute('aria-expanded',o)};
+$('dglg').addEventListener('click',ev=>{const b=ev.target.closest('button'),c=CH.dgn;if(!b||!c)return;const i=+b.dataset.i;c.toggleDataVisibility(i);c.update();const on=c.getDataVisibility(i);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on)});
 $('sttb').addEventListener('click',()=>sttShow($('sttw').hidden));
 // Clicking anywhere else, or pressing Escape, closes the sticker picker.
 document.addEventListener('pointerdown',ev=>{if(!$('sttw').hidden&&!$('sttw').contains(ev.target)&&!$('sttb').contains(ev.target))sttShow(false)});
