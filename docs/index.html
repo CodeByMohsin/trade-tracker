@@ -199,6 +199,7 @@ body.filt .h:not(.off),body.filt .d:not(.off),.rk[aria-pressed=true] i{filter:br
 @media(prefers-reduced-motion:reduce){#stfm{animation:none}#stfb svg{transition:none}}
 #stfm li{position:relative;white-space:nowrap;display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer;font-weight:500;user-select:none}
 #stfm{max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain}#stfm li>span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}#stfm small{flex:none}#stfm .e{flex:none}
+@media(min-width:561px){#stfm{right:auto;width:max-content;min-width:max(230px,100%);max-width:min(90vw,420px)}}
 #stfm li:first-child{margin-bottom:9px}#stfm li:first-child::after{content:'';position:absolute;left:6px;right:6px;bottom:-5px;border-top:1px solid var(--line)}
 #stfm li.act{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 #stfm .e{width:22px;display:grid;place-items:center;font-size:17px;color:var(--mut)}
