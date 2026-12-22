@@ -20,7 +20,7 @@ alter table public.trades add column if not exists adjustment numeric check (adj
 alter table public.trades add column if not exists adjustment_reason text;
 alter table public.trades drop constraint if exists trades_adjustment_reason_check;
 alter table public.trades add constraint trades_adjustment_reason_check
-  check (adjustment_reason in ('open positions', 'options', 'withdrawal', 'moved elsewhere', 'other'));
+  check (adjustment_reason in ('open positions', 'options', 'withdrawal', 'moved elsewhere', 'other', 'money added'));
 alter table public.trades add column if not exists adjustment_note text not null default '' check (char_length(adjustment_note) <= 120);
 alter table public.trades add column if not exists sticker text;
 -- Stickers are your own emoji, so only their length is checked (replaces the earlier fixed list).
