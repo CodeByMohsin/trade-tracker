@@ -719,7 +719,7 @@ function review(ys){
   // Drawdown % of the account at the peak: first start balance + trading up to the peak - money moved out by then.
   // shortcut: trading days before the first start balance count as part of it; fine while the start is logged on day one.
   const fs=ys.map(([k])=>k).sort().find(k=>num(data[k].start)),pkV=ddFrom?pts.find(p=>p.k===ddFrom).v:0,
-   acct=fs?+data[fs].start+pkV-ys.reduce((s,[k,e])=>s+(num(e.adj)&&k<=(ddFrom||fs)?adjV(e):0),0):0,ddp=dd&&acct>0?dd/acct*100:null;
+   acct=(()=>{/* the account the drop actually hit: the start balance of its first day (money parked at the peak has come back by then) */const dk=tr.map(([k])=>k).find(k=>(!ddFrom||k>ddFrom)&&k<=ddTo&&num(data[k].start)&&+data[k].start>0);return dk?+data[dk].start:fs?+data[fs].start+pkV-ys.reduce((s,[k,e])=>s+(num(e.adj)&&k<=(ddFrom||fs)?adjV(e):0),0):0})(),ddp=dd&&acct>0?dd/acct*100:null;
   const tile=(t,v,c,sub)=>`<div><small>${t}</small><strong class="${c}">${v}</strong><em>${sub}</em></div>`;
   $('cstat').innerHTML=tile('Now',money(now),cls(now),'since '+dayLbl(pts[0].k))+tile('Peak',money(best.v),cls(best.v),'on '+dayLbl(best.k))
    +tile('Biggest drop',dd?money(-dd):'None',dd?'neg':'',dd?`${ddp!=null?'−'+ddp.toFixed(1)+'% of your account · ':''}${ddFrom?dayLbl(ddFrom):'start'} → ${dayLbl(ddTo)}`:'no day fell below a peak');
