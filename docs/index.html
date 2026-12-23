@@ -1624,7 +1624,7 @@ const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 $('bak').addEventListener('click',async()=>{const b=$('bak'),nw=bakNew;bakNew=false;if(b.dataset.run)return;
  // An empty journal would overwrite the linked backup with nothing.
- if(!Object.keys(saved()).length)return fsay('Nothing to export yet: log a day or restore an export first.');
+ await dLoaded;if(!Object.keys(saved()).length&&!DN.length)return fsay('Nothing to export yet: log a day, write a Scratchbook note or restore an export first.');
  if(canLink&&bh&&!bakOk&&!nw){$('bakn').textContent=bh.name;return $('bakd').showModal()}bakOk=false;
  // Chrome/Edge: the first backup picks a file; later ones overwrite that same file. The picker must open right after the click.
  let h=null;if(canLink){h=nw?null:bh;
