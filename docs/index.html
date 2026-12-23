@@ -1344,8 +1344,29 @@ const dmirror=()=>{try{localStorage.setItem(DK,JSON.stringify(DN))}catch{}},
     c.replaceWith(e)}else c.replaceWith(...c.childNodes)}};walk(b);return b.innerHTML},
  dnorm=n=>{if(!n||typeof n.id!=='string')return null;const h=dclean(n.html),t=document.createElement('div');t.innerHTML=h;
   return{id:n.id.slice(0,40),type:DT[n.type]?n.type:'note',html:h,text:(t.textContent||'').trim().slice(0,20000),at:+n.at||Date.now(),up:+n.up||+n.at||0,stickies:(Array.isArray(n.stickies)?n.stickies:[]).filter(x=>x&&typeof x.t==='string'&&(!x.kind||(/^(img|aud)$/.test(x.kind)&&/^[a-z0-9]{1,40}$/.test(String(x.id))))).slice(0,30).map(x=>({id:String(x.id||dnow()).slice(0,40),t:x.t.slice(0,300),...(x.kind?{kind:x.kind,mt:/^[a-z]+\/[a-z0-9.+-]+$/.test(String(x.mt||'').split(';')[0])?String(x.mt).split(';')[0]:''}:{}),...(typeof x.k==='number'&&x.k>=0&&x.k<6?{k:x.k|0}:{}),...(isFinite(x.x)&&isFinite(x.y)&&x.x!==null&&x.y!==null?{x:Math.min(1,Math.max(0,+x.x)),y:Math.min(3000,Math.max(0,+x.y))}:{})}))}},
- dsave=n=>{DN=DN.filter(x=>x.id!==n.id);DN.push(n);dmirror();return idb('readwrite',s=>s.put(n,n.id),'notes').catch(()=>{})},
- ddel=id=>{DN=DN.filter(x=>x.id!==id);dmirror();return idb('readwrite',s=>s.delete(id),'notes').catch(()=>{})};
+ dsave=(n,local)=>{DN=DN.filter(x=>x.id!==n.id);DN.push(n);dmirror();if(!local)dpush(n).catch(()=>{});return idb('readwrite',s=>s.put(n,n.id),'notes').catch(()=>{})},
+ ddel=(id,local)=>{DN=DN.filter(x=>x.id!==id);dmirror();if(!local&&remote?.ddel){if(dset('tt1dsy').has(id)){const q=dset('tt1ddl');q.add(id);dsetSave('tt1ddl',q)}remote.ddel(id).then(()=>{const q=dset('tt1ddl');q.delete(id);dsetSave('tt1ddl',q);const y=dset('tt1dsy');y.delete(id);dsetSave('tt1dsy',y)}).catch(()=>{})}return idb('readwrite',s=>s.delete(id),'notes').catch(()=>{})};
+// Cloud sync (only when you are signed in and the diary_notes table exists): notes go to the diary_notes table, photos and voice notes to the private media bucket as dn_<id>.
+// tt1dsy = notes known to be in the account, tt1dmu = attachments already uploaded, tt1ddl = deletions still to send.
+const dset=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch{return new Set()}},dsetSave=(k,v)=>{try{localStorage.setItem(k,JSON.stringify([...v]))}catch{}};
+let dsyncing=false,dsyncOk=false;
+async function dpush(n){if(!remote?.dput)return;
+ const up=dset('tt1dmu');for(const t of n.stickies)if(t.kind&&!up.has(t.id)){const b=await idb('readonly',x=>x.get('dn:'+t.id),'media').catch(()=>null);if(!(b instanceof Blob))continue;await remote.upload('dn_'+t.id,b);up.add(t.id);dsetSave('tt1dmu',up)}
+ await remote.dput(n);const y=dset('tt1dsy');y.add(n.id);dsetSave('tt1dsy',y)}
+async function dsyncRun(){if(dsyncing||!remote?.dlist)return;dsyncing=true;
+ try{await dLoaded;
+  const pend=dset('tt1ddl');for(const id of[...pend]){await remote.ddel(id);pend.delete(id)}dsetSave('tt1ddl',pend);
+  const rows=await remote.dlist(),syn=dset('tt1dsy');let changed=false;
+  const rm=new Map(rows.map(r=>[r.id,dnorm({id:r.id,type:r.kind,html:r.body,at:Date.parse(r.created_at),up:Date.parse(r.updated_at),stickies:r.stickies})]).filter(x=>x[1]));
+  for(const[id,rn]of rm){const ln=DN.find(x=>x.id===id);
+   if(!ln||rn.up>ln.up){await dsave(rn,true);changed=true;syn.add(id)}
+   else if(ln.up>rn.up){try{await dpush(ln)}catch{continue}}
+   syn.add(id)}
+  for(const ln of[...DN]){if(rm.has(ln.id))continue;
+   if(syn.has(ln.id)){dgone(ln);await ddel(ln.id,true);syn.delete(ln.id);changed=true}
+   else{try{await dpush(ln);syn.add(ln.id)}catch{}}}
+  dsetSave('tt1dsy',syn);dsyncOk=true;if(changed)drender()
+ }catch{dsyncOk=false}finally{dsyncing=false}}
 async function dload(){let a=[],b=[];try{a=await idb('readonly',s=>s.getAll(),'notes')||[]}catch{}try{b=JSON.parse(localStorage.getItem(DK)||'[]')}catch{}
  const m=new Map();for(const r of[...b,...a]){const n=dnorm(r);if(n&&(!m.has(n.id)||n.up>m.get(n.id).up))m.set(n.id,n)}
  DN=[...m.values()];dmirror();const have=new Set(a.map(n=>n&&n.id));for(const n of DN)if(!have.has(n.id))idb('readwrite',s=>s.put(n,n.id),'notes').catch(()=>{});drender()}
@@ -1355,7 +1376,7 @@ const diaryAll=async()=>{await dLoaded;return DN},
 const dfmt=t=>new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(new Date(t));
 function dcard(n){const[lab,ic,col]=DT[n.type];const r=((n.id.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)%25)/10-1.2).toFixed(1);return `<article class="sbc" style="--c:${col};--sat:${DT[n.type][3]};--r:${r}deg" data-id="${n.id}"><span class="sbk" title="${lab}" role="img" aria-label="${lab}">${ic}</span><header><time>${dfmt(n.at)}</time></header><div class="bd">${n.html}</div>${n.stickies.length?`<div class="sbss">${n.stickies.map(s=>`<div class="sbs${s.x!=null?' fl':''}${s.kind?' mm':''}${s.kind==='img'?' mi':''}" data-sid="${esc(s.id)}"${s.k!=null?` data-k="${s.k}"`:''}${s.x!=null?` style="left:${(s.x*100).toFixed(2)}%;top:${Math.round(s.y)}px"`:''} title="${s.kind?'Drag to move':'Click to edit, drag to move'}">${s.kind==='img'?`<img data-mid="${esc(s.id)}" alt="Attached image" draggable="false">`:s.kind==='aud'?`<audio data-mid="${esc(s.id)}" controls preload="metadata" aria-label="Voice note"></audio>`:`<span class="sbx" tabindex="0" role="button" aria-label="Edit sticky note">${esc(s.t)}</span>`}<span class="sbkc"><button type="button" data-sk="0" style="--s:#ffe97a" aria-label="Yellow sticky" title="Yellow"></button><button type="button" data-sk="1" style="--s:#ffd0e0" aria-label="Pink sticky" title="Pink"></button><button type="button" data-sk="2" style="--s:#d3f0ff" aria-label="Blue sticky" title="Blue"></button><button type="button" data-sk="3" style="--s:#c9f2d9" aria-label="Green sticky" title="Green"></button><button type="button" data-sk="4" style="--s:#ffd9a8" aria-label="Orange sticky" title="Orange"></button><button type="button" data-sk="5" style="--s:#e3d4ff" aria-label="Purple sticky" title="Purple"></button></span></div>`).join('')}</div>`:''}<footer><button type="button" data-a="ed">Edit</button><button type="button" data-a="dl">Delete</button></footer></article>`}
 // A note's tape sits above the note, so one barely in view at the edge of the list would show a lone strip: hide it then.
-async function dmedia(root){for(const e of(root||document.getElementById('sb2l')).querySelectorAll('[data-mid]')){const id=e.dataset.mid;let u=dUrl.get(id);if(!u){const b=await idb('readonly',s=>s.get('dn:'+id),'media').catch(()=>null);if(!(b instanceof Blob)){e.replaceWith(Object.assign(document.createElement('em'),{textContent:'Saved on another device'}));continue}u=URL.createObjectURL(safeB(b));dUrl.set(id,u)}if(e.tagName==='IMG')e.addEventListener('load',dfit,{once:true});e.src=u}if(!root)dfit()}
+async function dmedia(root){for(const e of(root||document.getElementById('sb2l')).querySelectorAll('[data-mid]')){const id=e.dataset.mid;let u=dUrl.get(id);if(!u){let b=await idb('readonly',s=>s.get('dn:'+id),'media').catch(()=>null);if(!(b instanceof Blob)&&remote?.download){b=await remote.download('dn_'+id).catch(()=>null);if(b instanceof Blob)idb('readwrite',s=>s.put(b,'dn:'+id),'media').catch(()=>{})}if(!(b instanceof Blob)){e.replaceWith(Object.assign(document.createElement('em'),{textContent:'Saved on another device'}));continue}u=URL.createObjectURL(safeB(b));dUrl.set(id,u)}if(e.tagName==='IMG')e.addEventListener('load',dfit,{once:true});e.src=u}if(!root)dfit()}
 function ddetail(id){const src=document.querySelector(`#sb2l .sbc[data-id="${id}"]`);if(!src)return;document.querySelector('.sbdt')?.remove();
  const was=src.classList.contains('col');src.classList.remove('col');const cw=src.offsetWidth,ch=src.offsetHeight,k=Math.max(1,Math.min((innerWidth-40)/cw,(innerHeight-120)/ch,3)),c=src.cloneNode(true);
  if(was)src.classList.add('col');c.querySelector('footer')?.remove();c.querySelector('.sbmore')?.remove();c.classList.remove('col');c.style.width=cw+'px';c.style.transform=`scale(${k})`;c.style.transformOrigin='0 0';c.style.position='absolute';c.style.left='0';c.style.top='0';c.querySelectorAll('[title]').forEach(e=>e.removeAttribute('title'));
@@ -1713,15 +1734,18 @@ async function supabaseStore(){
    // Voice notes and screenshots: private bucket "media", one folder per user.
    upload:(id,b)=>sb.storage.from('media').upload(session.user.id+'/'+id,b,{contentType:b.type||undefined,upsert:true}).then(r=>{if(r.error)throw r.error}),
    download:id=>sb.storage.from('media').download(session.user.id+'/'+id).then(r=>{if(r.error)throw r.error;return r.data}),
-   remove:id=>sb.storage.from('media').remove([session.user.id+'/'+id]).then(r=>{if(r.error)throw r.error})
+   remove:id=>sb.storage.from('media').remove([session.user.id+'/'+id]).then(r=>{if(r.error)throw r.error}),
+   dlist:async()=>{const out=[];for(let i=0;;i+=1000){const r=await sb.from('diary_notes').select('id,kind,body,stickies,created_at,updated_at').order('created_at').range(i,i+999);if(r.error)throw r.error;out.push(...r.data);if(r.data.length<1000)break}return out},
+   dput:n=>sb.from('diary_notes').upsert({id:n.id,kind:n.type,body:n.html,plain:n.text.slice(0,20000),stickies:n.stickies,created_at:new Date(n.at).toISOString(),updated_at:new Date(n.up||n.at).toISOString()}).then(r=>{if(r.error)throw r.error}),
+   ddel:id=>sb.from('diary_notes').delete().eq('id',id).then(r=>{if(r.error)throw r.error})
   };
-  load();
+  load();dsyncRun();
  };
  // Sign-in plays the welcome animation only when you are watching Settings.
  const play=(el,c,ms)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),ms)};
  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='TOKEN_REFRESHED')return;const was=$('who').hidden;show(session);if(!session&&bye){bye=false;play($('auth'),'hi',700)}if(session&&was&&ev==='SIGNED_IN'&&!$('setp').hidden)play($('who'),'hi',1100)});
  // Pick up changes made on another device when you come back to this tab.
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remote)load()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&remote){load();dsyncRun()}});
  $('gsign').addEventListener('click',async()=>{
   const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
   if(error)say('Could not start Google sign-in: '+error.message);
@@ -1742,14 +1766,15 @@ async function supabaseStore(){
  })().catch(()=>{});
  // Signing out removes the journal from this browser, so the next person on this device can't read it.
  $('out').addEventListener('click',async()=>{
-  const nf=Object.values(data).flatMap(e=>e.media||[]).filter(m=>!m.up).length,w=[un.size&&`${un.size} ${un.size===1?'day':'days'}`,nf&&`${nf} ${nf===1?'file':'files'}`].filter(Boolean).join(' and ');
+  const nf=Object.values(data).flatMap(e=>e.media||[]).filter(m=>!m.up).length,nn=dsyncOk?DN.filter(n=>!dset('tt1dsy').has(n.id)).length:0,w=[un.size&&`${un.size} ${un.size===1?'day':'days'}`,nf&&`${nf} ${nf===1?'file':'files'}`,nn&&`${nn} ${nn===1?'note':'notes'}`].filter(Boolean).join(' and ');
   if(w&&!confirm(`${w} not in your account yet will be removed from this browser. Sign out anyway?`))return;
   // Offline, Supabase keeps the login on error; then drop it on this device at least.
   const o=$('out');o.disabled=true;o.textContent='Signing out…';$('who').classList.add('bye');
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)await new Promise(ok=>setTimeout(ok,450));
   // A network that never answers would leave the button stuck, so give up after 5 seconds.
   const so=await within(sb.auth.signOut(),5000);if(!so||so.error)await sb.auth.signOut({scope:'local'});
-  for(const k of ['tt1','tt1un','tt1st','tt1name'])localStorage.removeItem(k);localStorage.setItem('tt1fresh','1');window.gbUpdate&&gbUpdate();for(const k of(await idb('readonly',s=>s.getAllKeys(),'media').catch(()=>[]))||[])if(!String(k).startsWith('dn:'))await idb('readwrite',s=>s.delete(k),'media').catch(()=>{});
+  for(const k of ['tt1','tt1un','tt1st','tt1name'])localStorage.removeItem(k);localStorage.setItem('tt1fresh','1');window.gbUpdate&&gbUpdate();if(dsyncOk){for(const k of['tt1diary','tt1dsy','tt1dmu','tt1ddl'])localStorage.removeItem(k);await idb('readwrite',s=>s.clear(),'notes').catch(()=>{});for(const k of(await idb('readonly',s=>s.getAllKeys(),'media').catch(()=>[]))||[])if(String(k).startsWith('dn:'))await idb('readwrite',s=>s.delete(k),'media').catch(()=>{})}
+  for(const k of(await idb('readonly',s=>s.getAllKeys(),'media').catch(()=>[]))||[])if(!String(k).startsWith('dn:'))await idb('readwrite',s=>s.delete(k),'media').catch(()=>{});
   await idb('readwrite',s=>s.delete('bak')).catch(()=>{});// unlink the backup file, so the next backup asks where to save
   sessionStorage.setItem('tt1bye','1');location.reload();
  });
