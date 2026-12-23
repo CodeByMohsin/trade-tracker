@@ -1480,7 +1480,7 @@ function drender(){$('sb2c').textContent=DN.length||'';$('sb2c').hidden=!DN.leng
   for(const o of ds.children){if(o===rd||o===ph)continue;const r=o.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const before=e.clientX<r.left+r.width/2;o.parentNode.insertBefore(ph,before?o:o.nextSibling);break}}});
  const rend=e=>{if(!st||(e&&e.pointerId!==st.pid))return;if(st.on&&rd){ph.replaceWith(rd);rd.classList.remove('dg');for(const k of['left','top','width','height'])rd.style.removeProperty(k)}st=null;rd=null;ph=null};
  ds.addEventListener('pointerup',rend);ds.addEventListener('pointercancel',rend)}
- ds.addEventListener('click',ev=>{const kb=ev.target.closest('.sbkc button');if(kb){kb.closest('.sbd').dataset.k=kb.dataset.sk;return}const b=ev.target.closest('button');if(b){const d=b.closest('.sbd');dBlob.delete(d.dataset.sid);d.remove()}});ds.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(ev.ctrlKey||ev.metaKey)save();else el.focus()}});
+ ds.addEventListener('click',ev=>{const kb=ev.target.closest('.sbkc button');if(kb){kb.closest('.sbd').dataset.k=kb.dataset.sk;return}const b=ev.target.closest('.sbd>button');if(b){const d=b.closest('.sbd');dBlob.delete(d.dataset.sid);d.remove()}});ds.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input[type=text]')){ev.preventDefault();if(ev.ctrlKey||ev.metaKey)save();else el.focus()}});
 
  // Attach an image or record a voice note: both become draggable stickies on the card.
  {const fi=$('sb2fi'),say=t=>{$('sb2h').textContent=t;setTimeout(()=>{$('sb2h').textContent='Ctrl or Cmd + Enter to save'},2600)};
