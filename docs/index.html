@@ -1501,7 +1501,11 @@ function drender(){$('sb2c').textContent=DN.length||'';$('sb2c').hidden=!DN.leng
    rec.start();vb.classList.add('on');const cap=setTimeout(()=>rec&&rec.stop(),5*60*1000);
    const show=()=>{const n=Math.round((Date.now()-t0)/1000);$('sb2h').textContent='Recording '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+' \u2022 click the mic to stop'};show();tick=setInterval(show,500)})}
  const reset=()=>{ds.innerHTML='';dBlob.clear();el.innerHTML='';dEdit=null;$('sb2x').hidden=true;$('sb2s').textContent='Save note';state()};
- const save=async()=>{const text=el.innerText.trim();if(!text&&!ds.children.length){el.focus();return}
+ const save=async()=>{const text=el.innerText.trim();
+  if(!text&&!ds.children.length){
+   // A note emptied out in edit mode has nothing to keep, so Update deletes it.
+   if(dEdit){const h=$('sb2h');const o=DN.find(x=>x.id===dEdit);if(o)dgone(o);await ddel(dEdit);reset();drender();h.textContent='Note deleted.';setTimeout(()=>{h.textContent='Ctrl or Cmd + Enter to save'},1800);return}
+   el.focus();return}
   const old=dEdit&&DN.find(x=>x.id===dEdit),n=dnorm({id:old?old.id:dnow(),type:dType,html:el.innerHTML,at:old?old.at:Date.now(),up:Date.now(),stickies:[...ds.querySelectorAll('.sbd:not(.ph)')].map(d=>({id:d.dataset.sid||dnow(),t:d.querySelector('input')?.value.trim()||'',...(d.dataset.kind?{kind:d.dataset.kind,mt:d.dataset.mt}:{}),k:d.dataset.k!=null?+d.dataset.k:undefined,x:d.dataset.x!=null?+d.dataset.x:undefined,y:d.dataset.y!=null?+d.dataset.y:undefined})).filter(x=>x.t||x.kind)});
   for(const t of n.stickies)if(t.kind&&dBlob.has(t.id)){try{await idb('readwrite',x=>x.put(dBlob.get(t.id),'dn:'+t.id),'media')}catch{$('sb2h').textContent='Could not save the attachment: browser storage may be full.';return}}
   if(old)dgone({stickies:old.stickies.filter(o=>o.kind&&!n.stickies.some(x=>x.id===o.id))});
