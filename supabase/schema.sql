@@ -91,3 +91,26 @@ end $$;
 drop trigger if exists trades_touch_updated_at on public.trades;
 create trigger trades_touch_updated_at before insert or update on public.trades
   for each row execute function public.touch_updated_at();
+
+
+-- OPTIONAL, not used by the page yet: a home in the cloud for Scratchbook notes, so they follow you to every device.
+-- The Scratchbook works without it (notes live in this browser and in the export .zip as diary.json).
+-- Run this only when you want cloud sync; each user can only see and change their own notes.
+create table if not exists public.diary_notes (
+  user_id    uuid not null default auth.uid() references auth.users on delete cascade,
+  id         text not null check (char_length(id) <= 40),
+  kind       text not null default 'note' check (kind in ('note', 'lesson', 'quote', 'idea')),
+  body       text not null default '' check (char_length(body) <= 60000),   -- simple HTML: bold, italic, strikethrough, highlight, lists
+  plain      text not null default '' check (char_length(plain) <= 20000),  -- the same note as plain text, for searching
+  stickies   jsonb not null default '[]'::jsonb,                            -- sticky-note annotations: [{id, t}]
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, id)
+);
+alter table public.diary_notes enable row level security;
+grant select, insert, update, delete on public.diary_notes to authenticated;
+drop policy if exists "own diary notes" on public.diary_notes;
+create policy "own diary notes" on public.diary_notes
+  for all to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
