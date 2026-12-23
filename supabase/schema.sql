@@ -102,11 +102,13 @@ create table if not exists public.diary_notes (
   kind       text not null default 'note' check (kind in ('note', 'lesson', 'quote', 'idea')),
   body       text not null default '' check (char_length(body) <= 60000),   -- simple HTML: bold, italic, strikethrough, highlight, lists
   plain      text not null default '' check (char_length(plain) <= 20000),  -- the same note as plain text, for searching
+  pin        integer,                                                       -- pinned notes stay on top, in this order (1 = first); null = not pinned
   stickies   jsonb not null default '[]'::jsonb,                            -- stickies: [{id, t, k, x, y, kind, mt}]; pictures and voice notes live in the media bucket as dn_<id>
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (user_id, id)
 );
+alter table public.diary_notes add column if not exists pin integer;  -- for tables created before pinning existed
 alter table public.diary_notes enable row level security;
 grant select, insert, update, delete on public.diary_notes to authenticated;
 drop policy if exists "own diary notes" on public.diary_notes;
