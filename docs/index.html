@@ -1656,15 +1656,17 @@ $('bak').addEventListener('click',async()=>{const b=$('bak'),nw=bakNew;bakNew=fa
 async function importZip(f){let z;try{z=await readZip(await f.arrayBuffer())}catch(e){return fsay(e?.tooBig?'A file inside that .zip is bigger than 500 MB, so nothing was imported.':'That .zip could not be read.')}
  const td=new TextDecoder(),csvName=Object.keys(z).find(n=>/(^|\/)trades\.csv$/i.test(n))||Object.keys(z).find(n=>/\.csv$/i.test(n));
  if(!csvName)return fsay('That .zip has no CSV in it. Choose an export saved from this page.');
- if(!importCSV(td.decode(z[csvName])))return;
- {const dj=Object.keys(z).find(n=>/(^|\/)diary\.json$/.test(n));if(dj){try{const dn=JSON.parse(td.decode(z[dj])).notes;for(const n of Array.isArray(dn)?dn:[])for(const t of Array.isArray(n?.stickies)?n.stickies:[]){const f=Object.keys(z).find(k=>/^[a-z0-9]{1,40}$/.test(String(t?.id))&&(k==='diary-media/'+t.id||k.endsWith('/diary-media/'+t.id)));if(f&&/^(img|aud)$/.test(t.kind)){const ty=safeT(t.mt)?t.mt:'';await idb('readwrite',x=>x.put(new Blob([z[f]],{type:ty}),'dn:'+t.id),'media').catch(()=>{})}}await diaryMerge(dn)}catch{}}}
+ const dj=Object.keys(z).find(n=>/(^|\/)diary\.json$/.test(n)),okCsv=importCSV(td.decode(z[csvName]));let nk=0;
+ if(!okCsv&&!dj)return;
+ {if(dj){try{const dn=JSON.parse(td.decode(z[dj])).notes;for(const n of Array.isArray(dn)?dn:[])for(const t of Array.isArray(n?.stickies)?n.stickies:[]){const f=Object.keys(z).find(k=>/^[a-z0-9]{1,40}$/.test(String(t?.id))&&(k==='diary-media/'+t.id||k.endsWith('/diary-media/'+t.id)));if(f&&/^(img|aud)$/.test(t.kind)){const ty=safeT(t.mt)?t.mt:'';await idb('readwrite',x=>x.put(new Blob([z[f]],{type:ty}),'dn:'+t.id),'media').catch(()=>{})}}nk=await diaryMerge(dn)}catch{}}}
+ if(nk){const tx=okCsv?$('filestat').textContent.replace(/\.$/,'')+', and ':'Imported ';fsay(`${tx}${nk} Scratchbook note${nk===1?'':'s'}.`)}
  let man;try{man=JSON.parse(td.decode(z[Object.keys(z).find(n=>/(^|\/)backup\.json$/.test(n))]||new Uint8Array()))}catch{}
  let n=0;for(const m of Array.isArray(man?.media)?man.media:[]){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(m?.day)||typeof m.id!=='string'||!/^[a-z0-9]{1,40}$/.test(m.id)||!(m.kind in MK)||!z[m.file])continue;
   const t=safeT(m.type)?m.type:'';try{await idb('readwrite',s=>s.put(new Blob([z[m.file]],{type:t}),m.id),'media')}catch{fsay('Days imported, but the browser storage is full: some screenshots and voice notes were not restored.');break}
   const e=data[m.day]||(data[m.day]={r:'',amt:'',note:'',start:'',end:''});if(!(e.media||[]).some(x=>x.id===m.id)){e.media=[...(e.media||[]),{id:m.id,kind:m.kind,at:+m.at||0}];persist(m.day)}n++}
  if(n){upMedia();render();fsay($('filestat').textContent.replace(/\.$/,'')+`, with ${n} screenshot${n===1?'':'s'} and voice note${n===1?'':'s'}.`)}
- return true}
+ return okCsv||nk>0}
 if(canLink){
  idb('readonly',s=>s.get('bak')).then(h=>{if(h){bh=h;showChg()}}).catch(()=>{});
  idb('readwrite',s=>s.delete('file')).catch(()=>{});
