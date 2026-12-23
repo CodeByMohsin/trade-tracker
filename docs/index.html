@@ -382,7 +382,7 @@ main .wrap:has(.hint){margin-bottom:0}/* the Scratchbook strip below already lea
 #sb2 .sbact .sbsave{background:var(--pink);color:#fff;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 70%,transparent)}#sb2 .sbact button:hover{transform:translateY(-1px)}#sb2 .sbact .sbsave:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 #sb2 .sbfl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 4px}#sb2 .sbfl .sbtypes{margin:0}
 #sb2 .sbfl input{flex:1 1 180px;min-width:0;height:38px;padding:0 15px;border:2px solid #2a2733;border-radius:99px;background:#fff;color:#2a2733;font:14px Inter,sans-serif}#sb2 .sbfl input:focus{outline:0;box-shadow:3px 3px 0 #ff9ec0}
-#sb2 .sbl{display:block}#sb2 .sbpg{position:absolute;left:10px;top:-13px;z-index:6;display:grid;place-items:center;width:30px;height:30px;border:2px solid #2a2733;border-radius:50%;background:#fff;color:#e11d48;box-shadow:2px 2px 0 #2a2733;rotate:-14deg;cursor:grab;touch-action:none}#sb2 .sbc.dg{z-index:70;scale:1.02;box-shadow:8px 10px 0 rgb(42 39 51/.6);transition:none}#sb2 .sbc.dg .sbpg{cursor:grabbing}#sb2 .sbc.ph{opacity:.3;outline:2px dashed #2a2733;outline-offset:-2px}
+#sb2 .sbt{display:none!important}#sb2 .sbl{display:block}#sb2 .sbpg{position:absolute;left:10px;top:-13px;z-index:6;display:grid;place-items:center;width:30px;height:30px;border:2px solid #2a2733;border-radius:50%;background:#fff;color:#e11d48;box-shadow:2px 2px 0 #2a2733;rotate:-14deg;cursor:grab;touch-action:none}#sb2 .sbc.dg{z-index:70;scale:1.02;box-shadow:8px 10px 0 rgb(42 39 51/.6);transition:none}#sb2 .sbc.dg .sbpg{cursor:grabbing}#sb2 .sbc.ph{opacity:.3;outline:2px dashed #2a2733;outline-offset:-2px}
 #sb2 .sbm{margin:6px 0;padding:18px;border:2px dashed #b9b3a0;border-radius:16px;text-align:center;color:#6b6676;font-size:14.5px;background:rgb(255 255 255/.55);column-span:all}#sb2 .sbm b{display:block;font-size:34px;margin-bottom:4px}
 #sb2 .sbc{display:flex;flex-direction:column;position:relative;break-inside:avoid;margin:0 0 20px;padding:18px 14px 8px;border:2px solid #2a2733;border-radius:6px;background:var(--c,#fff0a6);color:#2a2733;box-shadow:4px 4px 0 #2a2733;rotate:calc(var(--r,0deg)*.3);transition:rotate .15s,transform .15s}
 #sb2 .sbc.col{height:var(--cap,260px);min-height:0!important;clip-path:inset(-40px -30px 0 -30px);border-bottom-width:0}
@@ -1549,7 +1549,7 @@ function drender(){$('sb2c').textContent=DN.length||'';$('sb2c').hidden=!DN.leng
   const end=()=>{if(!g)return;const w=g;g=null;document.documentElement.style.userSelect='';w.gh?.remove();w.c.classList.remove('ph');if(w.on)dorder([...L.querySelectorAll('.sbc.pinned')].map(x=>x.dataset.id))};addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);addEventListener('blur',end);L.addEventListener('dragstart',e=>{if(g)e.preventDefault()})}
  {let raf=0;const again=()=>{raf||=requestAnimationFrame(()=>{raf=0;dtape()})};document.querySelector('#sb2 .sbscroll').addEventListener('scroll',again,{passive:true});addEventListener('resize',again)}
  let lay=()=>{};
- const tab=$('sb2t'),pan=$('sb2p'),show=v=>{tab.classList.toggle('rev',v);tab.toggleAttribute('inert',!v);if(!v)$('sb2k').classList.remove('go')},open=o=>{if(o)lay();pan.hidden=!o;tab.setAttribute('aria-expanded',o);if(o){show(true);drender();setTimeout(()=>{if(matchMedia('(min-width:561px)').matches)el.focus()},60)}};
+ const tab=$('sb2t'),pan=$('sb2p'),show=v=>{tab.classList.toggle('rev',v);tab.toggleAttribute('inert',!v);if(!v)$('sb2k').classList.remove('go')},open=o=>{if(o)lay();pan.hidden=!o;tab.setAttribute('aria-expanded',o);if(o){drender();setTimeout(()=>{if(matchMedia('(min-width:561px)').matches)el.focus()},60)}};
  tab.addEventListener('click',()=>open(pan.hidden));
 // Move the notebook by its title and change its height with the grip along its top edge; both are remembered.
  {const side={},LK='tt1sbl',st=(()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch{return{}}})(),hd=pan.querySelector('.sbh'),rz=document.createElement('div'),mob=()=>matchMedia('(max-width:560px)').matches,sv=()=>{try{localStorage.setItem(LK,JSON.stringify(st))}catch{}};
@@ -1563,11 +1563,11 @@ function drender(){$('sb2c').textContent=DN.length||'';$('sb2c').hidden=!DN.leng
   drag(side.r,e=>({px:e.clientX,w:pan.offsetWidth}),(e,g)=>{st.w=g.w+e.clientX-g.px;lay()});
   drag(side.l,e=>({px:e.clientX,w:pan.offsetWidth,x:st.x||0}),(e,g)=>{const dx=e.clientX-g.px,w=Math.max(320,g.w-dx);st.w=w;st.x=g.x+(g.w-w);lay()});
   hd.addEventListener('dblclick',reset);rz.addEventListener('dblclick',reset);addEventListener('resize',()=>{if(!pan.hidden)keep()})}
- show(false);$('sb2k').addEventListener('click',()=>{show(true);setTimeout(()=>tab.focus(),320)});
+ show(false);$('sb2k').addEventListener('click',()=>open(true));
  document.addEventListener('pointerdown',ev=>{if(pan.hidden&&tab.classList.contains('rev')&&!ev.target.closest('#sb2t,#sb2k'))show(false)});
  document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&pan.hidden&&tab.classList.contains('rev')){show(false);$('sb2k').focus()}});
  document.addEventListener('pointerdown',ev=>{if(!pan.hidden&&!ev.target.closest('#sb2,.sblb,.sbdt'))open(false)});/* a press anywhere outside the notebook closes it */
- $('sb2').addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!pan.hidden){ev.stopPropagation();open(false);tab.focus()}});
+ $('sb2').addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!pan.hidden){ev.stopPropagation();open(false);$('sb2k').focus()}});
  dLoaded=dload()}
 // Voice clips and screenshots: the files live in this browser (IndexedDB); the day keeps a list of them.
 // Signed in to Supabase, they are also uploaded to your account's private storage and downloaded on other devices.
