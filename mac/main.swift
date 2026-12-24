@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         let cfg = WKWebViewConfiguration()
         cfg.websiteDataStore = .default() // keeps your sign-in and notes between launches
         // Sign-in pages treat a bare web view as "not a real browser"; identify as Safari.
-        cfg.applicationNameForUserAgent = "Version/17.4 Safari/605.1.15"
+        cfg.applicationNameForUserAgent = "Version/17.4 Safari/605.1.15 TradingJournalMac/1.0" // the website hides its "Download the Mac app" link when it sees this
 
         web = WKWebView(frame: .zero, configuration: cfg)
         web.navigationDelegate = self

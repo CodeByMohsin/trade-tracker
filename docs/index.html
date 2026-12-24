@@ -529,6 +529,8 @@ main .wrap:has(.hint){margin-bottom:0}/* the Scratchbook strip below already lea
  <button type="button" id="sbopen" class="link" hidden>Sync across devices</button>
  <button type="button" id="sbforget" class="link" hidden>Disconnect this browser from Supabase</button>
  <button id="out" class="ghost" hidden>Sign out</button>
+ <a class="priv" id="macdl" href="https://github.com/CodeByMohsin/trade-tracker/releases/latest" target="_blank" rel="noopener" hidden>Download the Mac app</a>
+ <script>/* Offer the Mac app on Macs only: not on phones or iPads, and not inside the app itself. */(function(){var ua=navigator.userAgent;if(/Macintosh/.test(ua)&&!(navigator.maxTouchPoints>1)&&!/TradingJournalMac/.test(ua))document.getElementById('macdl').hidden=false})()</script>
  <a class="priv" href="privacy.html">Privacy policy</a>
 </div>
  </div></div>
