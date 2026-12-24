@@ -15,6 +15,14 @@ Because it loads the website, it updates itself whenever the site is updated.
 
 Works on Apple Silicon and Intel Macs running macOS 13 or later. It needs an internet connection.
 
+## Updates
+
+The journal itself updates on its own, because the app opens the live site. When a new version of the
+**app** is released, it asks to send you a notification, then shows a message with an
+**Update and Restart** button. One click downloads the new version, replaces the app and reopens it. You can
+also choose **Trading Journal > Check for Updates…** at any time. (Version 1.0 had no updater, so install 1.1
+or later by hand once.)
+
 ## Signing in
 
 Google does not allow sign-in inside app windows, so **Sign in with Google** opens your normal browser and

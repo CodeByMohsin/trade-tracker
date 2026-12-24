@@ -1,15 +1,22 @@
 import Cocoa
 import WebKit
+import UserNotifications
 
 // A thin native window around the live Trading Journal site. The website is not changed by this app.
 let siteURL = URL(string: "https://codebymohsin.github.io/trade-tracker/")!
 // Pages that may load inside the window (the site itself plus the sign-in and sync services).
+// Where new app versions are published (GitHub Releases whose tag starts with "mac-v").
+let feedURL = URL(string: "https://api.github.com/repos/CodeByMohsin/trade-tracker/releases?per_page=20")!
+let releasesPage = URL(string: "https://github.com/CodeByMohsin/trade-tracker/releases/latest")!
 let insideHosts = ["codebymohsin.github.io", "supabase.co", "google.com", "youtube.com", "gstatic.com", "googleapis.com", "googleusercontent.com", "recaptcha.net", "jsdelivr.net"]
 
 final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var downloadTarget: [ObjectIdentifier: URL] = [:]
+    var pending: (version: String, zip: URL)?
+    var checking = false, prompting = false, promptWhenActive = false
+    var updateTimer: Timer?
 
     func applicationDidFinishLaunching(_ note: Notification) {
         let cfg = WKWebViewConfiguration()
@@ -45,6 +52,135 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             }
         }
         NSApp.activate(ignoringOtherApps: true)
+        startUpdateChecks()
+    }
+
+    // MARK: updates
+    // Looks for a newer Mac app on GitHub at launch and every few hours. Asks once for permission to send a
+    // notification; when a new version exists it notifies you and offers "Update and Restart" (one click).
+    func startUpdateChecks() {
+        let env = ProcessInfo.processInfo.environment
+        if env["TJ_FEED_URL"] == nil { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.checkForUpdate(manual: false) }
+        updateTimer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in self.checkForUpdate(manual: false) }
+    }
+
+    @objc func checkNow() { checkForUpdate(manual: true) }
+
+    func newer(_ a: String, than b: String) -> Bool { a.compare(b, options: .numeric) == .orderedDescending }
+
+    func info(_ title: String, _ text: String) {
+        let a = NSAlert(); a.messageText = title; a.informativeText = text; a.runModal()
+    }
+
+    func checkForUpdate(manual: Bool) {
+        if checking { return }
+        checking = true
+        let url = ProcessInfo.processInfo.environment["TJ_FEED_URL"].flatMap(URL.init(string:)) ?? feedURL
+        var req = URLRequest(url: url, timeoutInterval: 20)
+        req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        req.setValue("TradingJournalMac", forHTTPHeaderField: "User-Agent")
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            DispatchQueue.main.async {
+                self.checking = false
+                guard let data = data, let list = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] else {
+                    if manual { self.info("Couldn't check for updates", "Check your internet connection and try again.") }
+                    return
+                }
+                var best: (String, URL)?
+                for r in list {
+                    guard let tag = r["tag_name"] as? String, tag.hasPrefix("mac-v"),
+                          (r["draft"] as? Bool) != true, (r["prerelease"] as? Bool) != true,
+                          let assets = r["assets"] as? [[String: Any]],
+                          let a = assets.first(where: { ($0["name"] as? String) == "TradingJournal-mac.zip" }),
+                          let s = a["browser_download_url"] as? String, let u = URL(string: s) else { continue }
+                    let v = String(tag.dropFirst(5))
+                    if best == nil || self.newer(v, than: best!.0) { best = (v, u) }
+                }
+                let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+                if let b = best, self.newer(b.0, than: current) {
+                    self.pending = (b.0, b.1)
+                    self.announce()
+                } else if manual {
+                    self.info("You're up to date", "Trading Journal \(current) is the latest version.")
+                }
+            }
+        }.resume()
+    }
+
+    func announce() {
+        guard let p = pending else { return }
+        if NSApp.isActive || ProcessInfo.processInfo.environment["TJ_AUTO_YES"] != nil { promptUpdate(); return }
+        let c = UNMutableNotificationContent()
+        c.title = "Trading Journal update"
+        c.body = "Version \(p.version) is ready. Open the app to update and restart."
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "tj-update", content: c, trigger: nil))
+        promptWhenActive = true
+    }
+
+    func applicationDidBecomeActive(_ note: Notification) {
+        if promptWhenActive { promptWhenActive = false; promptUpdate() }
+    }
+
+    func promptUpdate() {
+        guard let p = pending, !prompting else { return }
+        prompting = true
+        let a = NSAlert()
+        a.messageText = "A new version is available"
+        a.informativeText = "Trading Journal \(p.version) is ready. Click Update to download it and restart the app. Your journal and sign-in stay as they are."
+        a.addButton(withTitle: "Update and Restart")
+        a.addButton(withTitle: "Later")
+        let auto = ProcessInfo.processInfo.environment["TJ_AUTO_YES"] != nil // for testing only
+        let r: NSApplication.ModalResponse = auto ? .alertFirstButtonReturn : a.runModal()
+        prompting = false
+        if r == .alertFirstButtonReturn { install(p.zip) }
+    }
+
+    // Downloads the new app, then swaps it in after this one quits and opens it again.
+    func install(_ zip: URL) {
+        let dest = Bundle.main.bundleURL
+        let overridden = ProcessInfo.processInfo.environment["TJ_FEED_URL"] != nil
+        let hostOK = overridden || ["github.com", "githubusercontent.com"].contains { (zip.host ?? "").hasSuffix($0) }
+        guard hostOK else { return }
+        guard FileManager.default.isWritableFile(atPath: dest.deletingLastPathComponent().path), !dest.path.contains("/AppTranslocation/") else {
+            NSWorkspace.shared.open(releasesPage)
+            info("Move the app into Applications first", "The app can only update itself from the Applications folder. The download page is open in your browser.")
+            return
+        }
+        URLSession.shared.downloadTask(with: zip) { tmp, _, err in
+            // The temporary file is deleted when this handler returns, so keep it right away.
+            let kept = tmp.flatMap { t -> URL? in
+                let k = FileManager.default.temporaryDirectory.appendingPathComponent("tj-\(UUID().uuidString).zip")
+                return (try? FileManager.default.moveItem(at: t, to: k)) != nil ? k : nil
+            }
+            DispatchQueue.main.async {
+                guard let zipFile = kept, err == nil else { self.info("The update didn't finish", "Couldn't download it. Try again later."); return }
+                let fm = FileManager.default
+                let work = fm.temporaryDirectory.appendingPathComponent("tj-update-\(UUID().uuidString)")
+                do {
+                    try fm.createDirectory(at: work, withIntermediateDirectories: true)
+                    let unzip = Process()
+                    unzip.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+                    unzip.arguments = ["-x", "-k", zipFile.path, work.path]
+                    try unzip.run(); unzip.waitUntilExit()
+                    try? fm.removeItem(at: zipFile)
+                    guard unzip.terminationStatus == 0,
+                          let app = try fm.contentsOfDirectory(atPath: work.path).first(where: { $0.hasSuffix(".app") }),
+                          fm.fileExists(atPath: work.appendingPathComponent(app + "/Contents/MacOS").path) else { throw NSError(domain: "tj", code: 1) }
+                    let sh = Process()
+                    sh.executableURL = URL(fileURLWithPath: "/bin/sh")
+                    sh.arguments = ["-c", "while kill -0 \(getpid()) 2>/dev/null; do sleep 0.2; done; rm -rf \"$1\" && mv \"$2\" \"$1\" && open \"$1\"; rm -rf \"$3\"",
+                                    "sh", dest.path, work.appendingPathComponent(app).path, work.path]
+                    sh.standardOutput = FileHandle.nullDevice
+                    sh.standardError = FileHandle.nullDevice
+                    try sh.run()
+                    NSApp.terminate(nil)
+                } catch {
+                    self.info("The update didn't finish", "The download couldn't be installed. You can download it from the releases page instead.")
+                    NSWorkspace.shared.open(releasesPage)
+                }
+            }
+        }.resume()
     }
 
     // The browser finished signing in and came back as tradetracker://auth?...#...: hand the result to the page.
@@ -83,6 +219,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         }
         add("Trading Journal", [
             item("About Trading Journal", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
+            item("Check for Updates…", #selector(checkNow), target: self),
             .separator(),
             item("Hide Trading Journal", #selector(NSApplication.hide(_:)), "h"),
             item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", [.command, .option]),

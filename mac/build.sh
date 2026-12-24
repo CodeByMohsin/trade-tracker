@@ -8,7 +8,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 # One app for both Apple Silicon and Intel Macs.
 for ARCH in arm64 x86_64; do
-  swiftc -O -target "$ARCH-apple-macos13.0" -o "build-$ARCH" main.swift -framework Cocoa -framework WebKit
+  swiftc -O -target "$ARCH-apple-macos13.0" -o "build-$ARCH" main.swift -swift-version 5 -framework Cocoa -framework WebKit -framework UserNotifications
 done
 lipo -create build-arm64 build-x86_64 -output "$APP/Contents/MacOS/TradeTracker"
 rm -f build-arm64 build-x86_64
