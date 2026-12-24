@@ -1,0 +1,5 @@
+*.app
+*.zip
+*.iconset
+AppIcon.icns
+build-*
