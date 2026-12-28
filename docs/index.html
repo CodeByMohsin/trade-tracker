@@ -1625,7 +1625,7 @@ function drender(){$('sb2c').textContent=DN.length||'';$('sb2c').hidden=!DN.leng
   hd.addEventListener('dblclick',reset);rz.addEventListener('dblclick',reset);addEventListener('resize',()=>{if(!pan.hidden)keep()})}
  show(false);$('sbo').addEventListener('click',()=>{$('setx').click();open(true)});
  // Quick open without a button on the page: press N, or swipe in from the right edge on a touch screen.
- const quick=()=>{if(!pan.hidden||document.documentElement.classList.contains('intro')||document.querySelector('.sblb,.sbdt,dialog[open]'))return;if(!$('setp').hidden)$('sbo').click();else open(true)};
+ const quick=()=>{if(document.documentElement.classList.contains('intro')||document.querySelector('.sblb,.sbdt,dialog[open]'))return;if(!pan.hidden){if($('sb2m').hidden)$('sb2n').click();return}if(!$('setp').hidden)$('sbo').click();else open(true)};
  document.addEventListener('keydown',ev=>{if(ev.key.toLowerCase()!=='n'||ev.metaKey||ev.ctrlKey||ev.altKey||ev.target.closest('input,textarea,select,[contenteditable]'))return;ev.preventDefault();quick()});
  let sw=null;addEventListener('touchstart',ev=>{const t=ev.touches[0];sw=ev.touches.length===1&&t.clientX>innerWidth-18?{x:t.clientX,y:t.clientY}:null},{passive:true});
  addEventListener('touchend',ev=>{if(!sw)return;const t=ev.changedTouches[0];if(sw.x-t.clientX>70&&Math.abs(t.clientY-sw.y)<60)quick();sw=null},{passive:true});
