@@ -127,6 +127,9 @@ header{display:flex;align-items:center;gap:12px;justify-content:space-between;ma
 @media(prefers-reduced-motion:reduce){.setp,#who .avr,#who .avr::before,#who .aw,#whobg,#auth{animation:none!important}#setb svg{transition:none}}
 
 .yr{display:flex;gap:2px;align-items:center;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.yr strong{font:700 24px "Space Grotesk",Inter,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch;padding:0 16px;text-align:center}
+.yw{display:flex;align-items:center;gap:8px}.allb{align-self:stretch;padding:0 16px;border:0;border-radius:14px;background:var(--bg);color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s}.allb:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,var(--bg))}.allb[aria-pressed=true]{background:var(--ink);color:var(--bg)}.allb:focus,.allb:focus-visible{outline:none}.allb:focus-visible{background:color-mix(in srgb,var(--ink) 14%,var(--bg))}.allb[aria-pressed=true]:focus-visible{background:var(--ink)}.yr strong.dim{opacity:.35}
+.yr button.ic:disabled{opacity:.35;pointer-events:none}
+body.allm section[aria-label="Year at a glance"],body.allm section[aria-label=Month]{display:none}
 .yr button.ic{display:grid;place-items:center;width:40px;height:40px;min-height:0;border:0;border-radius:10px;color:var(--mut);transition:background .15s,color .15s}.yr button.ic:hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 button{font:inherit;color:inherit;background:var(--cell);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
 button.ic{width:44px;padding:0;font-size:20px}button.ghost{background:transparent}
@@ -463,9 +466,10 @@ main .wrap:has(.hint){margin-bottom:0}/* the Scratchbook strip below already lea
 #glass.on{opacity:1}:root[data-grow=on] #glass.big{scale:1.25}:root[data-grow=none] #glass,:root[data-grow=none] .gopt{display:none}:root[data-lens=zoom] #glass.lq{backdrop-filter:url(#lens) brightness(1.08) saturate(1.15)}body:has(dialog[open]) #glass{opacity:0}}
 @media not ((hover:hover) and (pointer:fine) and (min-width:768px)){.throw.cur{display:none}}
 /* Intro: a first-visit loading screen. The head script turns it on only for a first visit or a reload; the intro script then drops a plain reload. */
-#ld{position:fixed;inset:0;z-index:2147482999;display:grid;place-content:center;gap:14px;justify-items:center;background:var(--bg);color:var(--ink);pointer-events:none;animation:ldout .35s ease .75s forwards}
-#ld b{font:500 20px "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}#ld i{display:block;width:120px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}#ld i::after{content:"";display:block;height:100%;background:currentColor;animation:ldbar .7s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes ldbar{from{width:0}to{width:100%}}@keyframes ldout{to{opacity:0;visibility:hidden}}
+#ld{position:fixed;inset:0;z-index:2147482999;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--bg);color:var(--ink);pointer-events:none;animation:ldout .35s ease .75s forwards}
+#ld b{font:500 30px "Space Grotesk",Inter,sans-serif;letter-spacing:-.015em}#ld .ldc{position:relative;width:56px;height:56px}#ld .ldc svg{position:absolute;inset:0;width:100%;height:100%}#ld .ldc .on{animation:ldfill .7s cubic-bezier(.4,0,.2,1) both}#ld .ldk{display:flex;align-items:flex-end;gap:10px;height:100px;margin-top:6px}#ld .ldk i{position:relative;display:block;width:18px;height:var(--h);border-radius:6px;background:#66d98f;transform-origin:bottom;animation:ldgrow .3s cubic-bezier(.3,1.3,.5,1) both;animation-delay:calc(var(--i)*35ms)}#ld .ldk i.r{background:#f06b6b}#ld .ldk i::before{content:"";position:absolute;left:8px;width:2px;top:-12px;bottom:-10px;border-radius:2px;background:inherit;z-index:-1}#ld .ldp{font:500 20px "Space Grotesk",Inter,sans-serif;color:var(--mut);font-variant-numeric:tabular-nums;animation:ldnum .7s cubic-bezier(.4,0,.2,1) both;counter-reset:ldn var(--ldn)}#ld .ldp::after{content:counter(ldn) "%"}
+@property --ldn{syntax:"<integer>";initial-value:0;inherits:true}@keyframes ldnum{from{--ldn:0}to{--ldn:100}}@keyframes ldgrow{from{transform:scaleY(0)}}@keyframes ldfill{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}@keyframes ldout{to{opacity:0;visibility:hidden}}
+html:not(.intro):has(#ld){overflow:hidden;scrollbar-gutter:stable}html:not(.intro) #ld{right:auto;width:100vw}/* no page scrollbar while the quick loading screen shows; its space stays reserved so nothing jumps */
 :root.intro #ld{display:none}@media(prefers-reduced-motion:reduce){#ld{display:none}}
 #intro{display:none;position:fixed;inset:0;z-index:2147483000;color:var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none}
 :root.intro #intro{display:block}
@@ -503,7 +507,7 @@ main .wrap:has(.hint){margin-bottom:0}/* the Scratchbook strip below already lea
 @keyframes sblbin{from{opacity:0}to{opacity:1}}
 </style></head><body>
 <script>/* Intro on a first visit or a hard reload. A plain reload that already got "not modified" skips it here, so it never flashes; the intro script below makes the final call. */try{var nv=performance.getEntriesByType('navigation')[0];if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(!localStorage.getItem('tt1intro')||nv&&nv.type==='reload'&&!(nv.transferSize>0&&nv.transferSize<=nv.encodedBodySize)))document.documentElement.classList.add('intro')}catch(e){}</script>
-<div id="ld" aria-hidden="true"><b>Trading journal</b><i></i></div>
+<div id="ld" aria-hidden="true"><span class="ldc"><svg viewBox="0 0 64 64" style="opacity:.2"><path d="M32 3v58" stroke="#888" stroke-width="4" stroke-linecap="round"/><rect x="15" y="10" width="34" height="44" rx="15" fill="#888"/></svg><svg class="on" viewBox="0 0 64 64"><path d="M32 3v58" stroke="#00a862" stroke-width="4" stroke-linecap="round"/><rect x="15" y="10" width="34" height="44" rx="15" fill="#00a862"/><circle cx="25.5" cy="29" r="4.3" fill="#07130d"/><circle cx="38.5" cy="29" r="4.3" fill="#07130d"/><circle cx="27" cy="27.5" r="1.5" fill="#fff"/><circle cx="40" cy="27.5" r="1.5" fill="#fff"/><g fill="none" stroke="#07130d" stroke-linecap="round"><path d="M21 22.5q4-2.6 8-.7M35 21.8q4-1.9 8 .7" stroke-width="2"/><path d="M28.5 38.5q3.5 3.4 7 0" stroke-width="2.4"/></g></svg></span><b>Trading journal</b><span class="ldk"><i style="--h:32px;--i:0"></i><i style="--h:44px;--i:1"></i><i class="r" style="--h:34px;--i:2"></i><i style="--h:58px;--i:3"></i><i class="r" style="--h:44px;--i:4"></i><i style="--h:72px;--i:5"></i><i style="--h:56px;--i:6"></i><i class="r" style="--h:82px;--i:7"></i><i style="--h:64px;--i:8"></i><i style="--h:92px;--i:9"></i><i class="r" style="--h:78px;--i:10"></i><i style="--h:98px;--i:11"></i></span><span class="ldp"></span></div>
 <div id="intro" aria-hidden="true"><div class="ih it"><p class="imot">Every trade, one step closer to my first million.</p></div><div class="ih ib"><div class="iui"><div class="ibar"><i></i></div><div class="itx"><span>&#9656;&#9656; Loading - <b>0</b>%</span><span>codebymohsin.github.io/trade-tracker/journal/<b class="iyr"></b></span></div></div></div></div>
 <canvas id="flow" aria-hidden="true"></canvas>
 
@@ -515,7 +519,7 @@ main .wrap:has(.hint){margin-bottom:0}/* the Scratchbook strip below already lea
 <header>
  <div class="ttl"><span class="bwr"><button type="button" id="buddy" aria-label="Candle buddy: say my motto"><span class="btip" aria-hidden="true"></span><svg viewBox="0 0 64 64" aria-hidden="true"><g class="bb"><g class="ba"><path d="M45 34Q52 31 54.5 23.5" fill="none" stroke="#00a862" stroke-width="3.4" stroke-linecap="round"/><circle cx="55" cy="21.5" r="3.3" fill="#00a862"/></g><path d="M32 5v54" stroke="#00a862" stroke-width="3" stroke-linecap="round"/><rect x="17" y="12" width="30" height="40" rx="13" fill="#00a862"/><g class="be"><circle cx="26" cy="29" r="3.6" fill="#07130d"/><circle cx="38" cy="29" r="3.6" fill="#07130d"/><circle cx="27.3" cy="27.7" r="1.3" fill="#fff"/><circle cx="39.3" cy="27.7" r="1.3" fill="#fff"/></g><g class="bz" fill="none" stroke="#07130d" stroke-width="2.2" stroke-linecap="round"><path d="M22.6 29q3.4 3.2 6.8 0"/><path d="M34.6 29q3.4 3.2 6.8 0"/></g><g class="bq" fill="none" stroke="#07130d" stroke-width="1.7" stroke-linecap="round"><g class="bd"><path d="M22.4 23.6q3.5-2.2 7-.6"/><path d="M34.6 23q3.5-1.6 7 .6"/></g></g><filter id="bblush" x="-60%" y="-100%" width="220%" height="300%"><feGaussianBlur stdDeviation="1.3"/></filter><g class="bh"><g filter="url(#bblush)" fill="#ff9fb4" opacity=".55"><ellipse cx="21.3" cy="35.2" rx="3.6" ry="2.5"/><ellipse cx="42.7" cy="35.2" rx="3.6" ry="2.5"/></g><g fill="none" stroke="#ff6f91" stroke-width="1.1" stroke-linecap="round" opacity=".85"><path d="M19.2 36.8l1.7-3M22 36.8l1.7-3"/><path d="M40.6 36.8l1.7-3M43.4 36.8l1.7-3"/></g></g><path class="bs" d="M29 36.5q3 3 6 0" fill="none" stroke="#07130d" stroke-width="2.2" stroke-linecap="round"/><path class="bm" d="M28.5 36h7q0 5.5-3.5 5.5t-3.5-5.5z" fill="#07130d"/></g><path class="bw" d="M51 25q4 7 0 14" fill="none" stroke="#00a862" stroke-width="2.5" stroke-linecap="round"/><path class="bw" d="M56 21q7 11 0 22" fill="none" stroke="#00a862" stroke-width="2.5" stroke-linecap="round"/><g class="bn" fill="#7ee2b8" font-size="11" font-weight="700"><text x="50" y="14">♪</text></g><g class="bn bn2" fill="#7ee2b8" font-size="12" font-weight="700"><text x="4" y="20">♫</text></g><g class="bn bn3" fill="#7ee2b8" font-size="10" font-weight="700"><text x="56" y="32">♪</text></g></svg></button></span><h1>Trading journal</h1></div>
 <div class="hdr-r">
- <div class="yr"><button id="prev" class="ic ghost" aria-label="Previous year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong id="year"></strong><button id="next" class="ic ghost" aria-label="Next year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+ <div class="yw"><div class="yr"><button id="prev" class="ic ghost" aria-label="Previous year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><strong id="year"></strong><button id="next" class="ic ghost" aria-label="Next year"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><button type="button" id="allb" class="allb" aria-pressed="false" title="Show every year combined">All</button></div>
  <div class="setw"><button type="button" id="setb" class="ic ghost" aria-label="Settings" aria-expanded="false" aria-controls="setp" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4 1 2-3.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
  <div id="setp" class="setp" role="dialog" aria-modal="true" aria-label="Settings" hidden>
  <div class="sethd"><h2>Settings</h2><button type="button" id="setx" class="ic ghost" aria-label="Close settings">✕</button></div>
@@ -793,7 +797,7 @@ function trSum(e){const T=trTot(e);if(!T.k&&!T.c)return'';
  return h}
 const fromBal=e=>{if(num(e.start)&&num(e.end)){const d=Math.round((e.end-e.start+adjV(e))*100)/100;e.r=d>0?'p':d<0?'l':'n';e.amt=d||''}return e};
 // remote: {put(k,e),del(k)} for whichever account store is active; null = this browser only.
-let adjPick='o',data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
+let ALL=false,adjPick='o',data={},year=new Date().getFullYear(),sel=key(new Date()),remote=null;
 // lsErr: this browser refused to store the journal (storage full or blocked); a red banner stays up until a save works again.
 let lsErr=0;const timers={},pend=new Set(),say=s=>$('status').textContent=s,
  store=()=>{try{localStorage.setItem('tt1',JSON.stringify(saved()));lsErr=0}catch{lsErr=1}$('lserr').hidden=!lsErr};
@@ -817,8 +821,8 @@ let rq=0;const later=()=>{rq||=requestAnimationFrame(()=>{rq=0;render()})};
 $('stats').addEventListener('pointermove',ev=>{const w=ev.target.closest('.pw');if(!w)return;const r=w.getBoundingClientRect();w.style.setProperty('--tx',ev.clientX-r.left+'px');w.style.setProperty('--ty',ev.clientY-r.top+'px');w.classList.toggle('fl',ev.clientX>innerWidth-300)});
 function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ovf));
  syncStk();
- $('year').textContent=year;
- const tk=key(new Date()),ys=Object.entries(data).filter(([k])=>k.startsWith(year+'-'));MX=Math.max(0,...ys.map(([,e])=>Math.abs(+e.amt||0)));
+ $('year').textContent=year;$('year').classList.toggle('dim',ALL);document.body.classList.toggle('allm',ALL);$('allb').setAttribute('aria-pressed',ALL);$('prev').disabled=$('next').disabled=ALL;
+ const tk=key(new Date()),yr=Object.entries(data).filter(([k])=>k.startsWith(year+'-')),ys=ALL?Object.entries(data).filter(([k])=>/^\d{4}-\d\d-\d\d$/.test(k)):yr;MX=Math.max(0,...yr.map(([,e])=>Math.abs(+e.amt||0)));
  document.body.classList.toggle('nodata',!ys.some(([,e])=>!isEmpty(e)));// hide charts and tables until this year has a logged day
  const cnt=r=>ys.filter(([,e])=>e.r===r).length,P=cnt('p'),L=cnt('l'),N=cnt('n');
  const net=ys.reduce((s,[,e])=>s+(+e.amt||0),0);
@@ -831,14 +835,14 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
  // Trading days (weekdays minus NYSE holidays): since the first logged day up to today, and still ahead this year.
  const tcount=(a,b)=>{let n=0;for(const d=new Date(a);d<=b;d.setDate(d.getDate()+1)){const w=d.getDay();if(w&&w<6&&!NYSE_HOLIDAYS.has(key(d)))n++}return n};
  const t0=new Date(),yEnd=new Date(year,11,31),firstK=ys.filter(([,e])=>!isEmpty(e)).map(([k])=>k).sort()[0],firstD=firstK?parse(firstK):null,
-  cur=year===t0.getFullYear(),fullY=tcount(new Date(year,0,1),yEnd),
+  cur=ALL||year===t0.getFullYear(),fullY=tcount(new Date(year,0,1),yEnd),
   /* days logged on a weekend or holiday still count, so logged can never exceed the total */offd=ys.filter(([k,e])=>{if(isEmpty(e))return false;const d=parse(k),w=d.getDay();return !w||w>5||NYSE_HOLIDAYS.has(k)}).length,
   tdays=(!cur?fullY:firstD?tcount(firstD,t0):0)+offd,
-  tleft=year<t0.getFullYear()?0:tcount(year>t0.getFullYear()?new Date(year,0,1):new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),yEnd),
-  since=firstD?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric'}).format(firstD):'';
- $('stats').innerHTML=`<div class="${nc}"><span class="nh"><small>Net result</small>${twr!=null&&Math.abs(twr)>=0.05?`<span class="pc ${twr<0?'neg':'pos'}" title="Each day's result ÷ that day's start balance, compounded over ${twn} day${twn===1?'':'s'}">${twr<0?'▼':'▲'} ${Math.abs(twr).toFixed(1)}%</span>`:''}</span><span class="big ${nc}">${money(net)}</span>${sp}</div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':`<span class="sub">Started at ${cash(firstStart)}${moved>0?` · ${cash(moved)} moved out`:moved<0?` · ${cash(-moved)} added`:''}</span><span class="pw" tabindex="0" data-tip="Difference ${money(r2(lastEnd+moved-firstStart))}"><span class="pbar"><i style="width:${Math.max(2,Math.min(100,(lastEnd+moved)/firstStart*100)).toFixed(1)}%;background:var(${ret<0?'--l':'--p'})"></i></span></span>`}</div><div><small>Days logged</small><span class="big">${P+L+N}</span>${P+L+N?`<span class="sub">${!cur?`of ${tdays} trading days in ${year}`:`of ${tdays} trading days since ${since}`}</span><span class="sub br">${(cur?tleft:Math.max(0,tdays-(P+L+N)))} trading days left</span>`:''}</div>`;
+  tleft=ALL||year<t0.getFullYear()?0:tcount(year>t0.getFullYear()?new Date(year,0,1):new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()),yEnd),
+  since=firstD?new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',...(ALL?{year:'numeric'}:{})}).format(firstD):'';
+ $('stats').innerHTML=`<div class="${nc}"><span class="nh"><small>Net result</small>${twr!=null&&Math.abs(twr)>=0.05?`<span class="pc ${twr<0?'neg':'pos'}" title="Each day's result ÷ that day's start balance, compounded over ${twn} day${twn===1?'':'s'}">${twr<0?'▼':'▲'} ${Math.abs(twr).toFixed(1)}%</span>`:''}</span><span class="big ${nc}">${money(net)}</span>${sp}</div><div><small>Balance</small><span class="big">${lastEnd!=null?cash(lastEnd):'—'}</span>${ret==null?'<span class="sub">Add start and end balances</span>':`<span class="sub">Started at ${cash(firstStart)}${moved>0?` · ${cash(moved)} moved out`:moved<0?` · ${cash(-moved)} added`:''}</span><span class="pw" tabindex="0" data-tip="Difference ${money(r2(lastEnd+moved-firstStart))}"><span class="pbar"><i style="width:${Math.max(2,Math.min(100,(lastEnd+moved)/firstStart*100)).toFixed(1)}%;background:var(${ret<0?'--l':'--p'})"></i></span></span>`}</div><div><small>Days logged</small><span class="big">${P+L+N}</span>${P+L+N?`<span class="sub">${!cur?`of ${tdays} trading days in ${year}`:`of ${tdays} trading days since ${since}`}</span>${ALL?'':`<span class="sub br">${(cur?tleft:Math.max(0,tdays-(P+L+N)))} trading days left</span>`}`:''}</div>`;
  {const n=ys.filter(([,e])=>over(e)).length;if(!n&&ovf){ovf=false;stfLabel();document.body.classList.toggle('filt',!!(rf.size||stf.size))}
-  $('limn').textContent=LOFF?'Off: no warnings.':LIM?`${n} day${n===1?'':'s'} in ${year} lost more than ${cash(LIM)}.`:'Days that lose more than this get a warning. Saved in this browser only.';
+  $('limn').textContent=LOFF?'Off: no warnings.':LIM?`${n} day${n===1?'':'s'} ${ALL?'across all years':'in '+year} lost more than ${cash(LIM)}.`:'Days that lose more than this get a warning. Saved in this browser only.';
   $('limn').className='note limn'+(!LOFF&&LIM&&n?' warn':'');$('limsw').setAttribute('aria-checked',!LOFF);$('lim').disabled=LOFF;$('limsh').hidden=!n;$('limsh').textContent=ovf?'Show all days':'Show these days in the calendar'}
  // Month view
  const short=v=>{const a=Math.abs(v);return(v<0?'-':'')+'$'+(a>=1e6?(a/1e6).toFixed(1)+'M':a>=1e3?(a/1e3).toFixed(1)+'K':a.toFixed(2))};
@@ -851,11 +855,11 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
  }
  $('month').innerHTML=c;
  $('hint').textContent=ys.length?'':'Tap a day to log your first trade.';
- const mon=MN.map((m,i)=>ys.filter(([k])=>k.slice(5,7)==pad(i+1)).reduce((s,[,e])=>s+(+e.amt||0),0));
+ const mon=MN.map((m,i)=>yr.filter(([k])=>k.slice(5,7)==pad(i+1)).reduce((s,[,e])=>s+(+e.amt||0),0));
  // Page tint follows the month on screen in the calendar.
  document.documentElement.dataset.mood=mon[vm]>0?'p':mon[vm]<0?'l':'n';try{localStorage.setItem('tt1mood',document.documentElement.dataset.mood)}catch{}/* the privacy page reads this to match the tint */
  review(ys);
- heat(ys);
+ heat(yr);
  editor();
 }
 // Year heatmap: one column per week (Mon at top). Shade = amount vs the year's biggest move.
@@ -904,7 +908,7 @@ function editor(){
  const dirty=!!draft&&draft.k===sel&&same(data[sel])!==same(draft.orig);$('done').classList.toggle('on',dirty);$('done').textContent=dirty?'Save':'Done';
 }
 // Year review: a running total of every logged result, day by day, and a table of the months you traded.
-const dayLbl=k=>parse(k).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const dayLbl=k=>parse(k).toLocaleDateString(undefined,{month:'short',day:'numeric',...(ALL?{year:'numeric'}:{})});
 // Sortable table headers: click once for high to low, again for low to high, a third time for the default order.
 // An arrow (up = low to high, down = high to low) shows only on the column being sorted; it sits before the label (after it on the left-aligned Month column).
 const SORT={},shTh=(id,c,label,cls='',after=false)=>{const S=SORT[id],on=S&&S.c===c,ar=`<svg class="ar${on?' on':''}" style="--r:${on&&S.d===-1?'180deg':'0deg'}" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 10.5V2M6 2 2.5 5.5M6 2l3.5 3.5"/></svg>`;
@@ -952,7 +956,7 @@ function review(ys){
   const tile=(t,v,c,sub)=>`<div><small>${t}</small><strong class="${c}">${v}</strong><em>${sub}</em></div>`;
   $('cstat').innerHTML=tile('Now',money(now),cls(now),'since '+dayLbl(pts[0].k))+tile('Peak',money(best.v),cls(best.v),`${pkp!=null?(pkp<0?'−':'+')+Math.abs(pkp).toFixed(1)+'% of your account ':''}on ${dayLbl(best.k)}`)
    +tile('Biggest drop',dd?money(-dd):'None',dd?'neg':'',dd?`${ddp!=null?'−'+ddp.toFixed(1)+'% of your account ':''}from ${ddFrom?dayLbl(ddFrom):'the start'} to ${dayLbl(ddTo)}`:'no day fell below a peak');
-  $('crange').textContent=dayLbl(pts[0].k)+' – '+dayLbl(pts[pts.length-1].k)+', '+pts[0].k.slice(0,4);
+  $('crange').textContent=dayLbl(pts[0].k)+' – '+dayLbl(pts[pts.length-1].k)+(ALL?'':', '+pts[0].k.slice(0,4));
   const P=cc('var(--p)'),L=cc('var(--l)'),INK=cc('var(--ink)'),MUT=cc('var(--mut)'),BG=cc('var(--bg)'),DAY=864e5,
    tt=pts.map(p=>parse(p.k).getTime()),x0=tt[0]-DAY,x1=tt[tt.length-1];
   let top=0;for(const p of pts){top=Math.max(top,p.v);p.u=r2(p.v-top)}
@@ -1005,10 +1009,10 @@ function review(ys){
   tab('motab',pd.some(e=>e.mo)?[['Low mood (1–3)',pd.filter(e=>e.mo>=1&&e.mo<=3)],['Okay mood (4–7)',pd.filter(e=>e.mo>=4&&e.mo<=7)],['High mood (8–10)',pd.filter(e=>e.mo>=8)],['Not rated',pd.filter(e=>!e.mo)]].filter(([,x])=>x.length):[],'Rate your market mood on your days to compare them.');
   }
  // Month table: only months with logged days
- const rows=MN.map((m,i)=>{const mk=ys.filter(([k])=>+k.slice(5,7)===i+1),es=mk.map(([,e])=>e);if(!es.length)return null;
+ const gs=ALL?[...new Set(ys.map(([k])=>k.slice(0,7)))].sort():MN.map((m,i)=>pad(i+1)),rows=gs.map((g,i)=>{const mk=ys.filter(([k])=>ALL?k.slice(0,7)===g:+k.slice(5,7)===i+1),es=mk.map(([,e])=>e);if(!es.length)return null;
   const pk=mk.filter(([,e])=>(e.r==='p'||e.r==='l')&&num(e.amt)),pl=pk.map(([,e])=>e),w=pl.filter(e=>e.r==='p').length,l=pl.length-w,amts=pl.map(e=>+e.amt);
   const bk=pk.length?pk.reduce((a,b)=>+b[1].amt>+a[1].amt?b:a)[0]:null,wk=pk.length?pk.reduce((a,b)=>+b[1].amt<+a[1].amt?b:a)[0]:null;
-  return{i,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,bk,wk,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
+  return{i,g,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,bk,wk,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
  const T=$('mtab');
  if(!rows.length){T.innerHTML='<tbody><tr><td class="mu" style="text-align:center;padding:18px">Months you trade show up here.</td></tr></tbody>';return}
  {const S=SORT.mtab;if(S){const f={m:x=>x.i,net:x=>x.net,days:x=>x.days,wr:x=>x.w+x.l?x.w/(x.w+x.l):null,best:x=>x.best,worst:x=>x.worst,com:x=>x.com}[S.c];rows.sort((a,b)=>{const p=f(a),q=f(b);return p==null||q==null?(p==null)-(q==null):S.d*(p-q)})}}
@@ -1016,10 +1020,10 @@ function review(ys){
  const sum=rows.reduce((a,x)=>({net:r2(a.net+x.net),days:a.days+x.days,w:a.w+x.w,l:a.l+x.l,com:r2(a.com+x.com),...(x.best!=null&&(a.best==null||x.best>a.best)?{best:x.best,bk:x.bk}:{best:a.best,bk:a.bk}),...(x.worst!=null&&(a.worst==null||x.worst<a.worst)?{worst:x.worst,wk:x.wk}:{worst:a.worst,wk:a.wk})}),{net:0,days:0,w:0,l:0,com:0,best:null,worst:null,bk:null,wk:null});
  const bw=(v,k,n)=>v==null?'<span class="mu">—</span>':`<button type="button" class="${c(v)}" data-k="${k}" aria-label="Open ${n} day, ${dayLbl(k)}">${money(v)}</button>`,cells=x=>`<td>${x.days} <span class="mu wl">(${x.w}W ${x.l}L)</span></td><td>${wr(x)}</td><td class="bw">${bw(x.best,x.bk,'best')}${bw(x.worst,x.wk,'worst')}</td><td class="hb ${x.best==null?'mu':c(x.best)}">${x.best==null?'—':`<button type="button" data-k="${x.bk}" aria-label="Open best day, ${dayLbl(x.bk)}">${money(x.best)}</button>`}</td><td class="hb ${x.worst==null?'mu':c(x.worst)}">${x.worst==null?'—':`<button type="button" data-k="${x.wk}" aria-label="Open worst day, ${dayLbl(x.wk)}">${money(x.worst)}</button>`}</td><td class="${x.com?'':'mu'}">${x.com?cash(x.com):'—'}</td>`;
  T.innerHTML=`<thead><tr>${shTh('mtab','m','Month','',true)}${shTh('mtab','net','Net')}${shTh('mtab','days','Days')}${shTh('mtab','wr','Win<span class="hb">&nbsp;rate</span>')}<th scope="col" class="bw">Best/worst</th>${shTh('mtab','best','Best day','hb')}${shTh('mtab','worst','Worst day','hb')}${shTh('mtab','com','Fees')}</tr></thead>
-<tbody>${rows.map(x=>`<tr${x.i===vm?' class="cur"':''}><td><button type="button" data-m="${x.i}" aria-label="Show ${MN[x.i]} in the calendar">${MN[x.i]}</button></td><td><span class="${c(x.net)}">${money(x.net)}</span></td>${cells(x)}</tr>`).join('')}</tbody>
+<tbody>${rows.map(x=>`<tr${!ALL&&x.i===vm?' class="cur"':''}><td><button type="button" data-m="${ALL?+x.g.slice(5)-1:x.i}"${ALL?` data-y="${x.g.slice(0,4)}"`:''} aria-label="Show ${MN[ALL?+x.g.slice(5)-1:x.i]}${ALL?' '+x.g.slice(0,4):''} in the calendar">${ALL?MN[+x.g.slice(5)-1]+' '+x.g.slice(0,4):MN[x.i]}</button></td><td><span class="${c(x.net)}">${money(x.net)}</span></td>${cells(x)}</tr>`).join('')}</tbody>
 ${rows.length>1?`<tfoot><tr><td>Total</td><td class="${c(sum.net)}">${money(sum.net)}</td>${cells(sum)}</tr></tfoot>`:''}`;
 }
-$('mtab').addEventListener('click',ev=>{const d=ev.target.closest('[data-k]');if(d)return pick(d.dataset.k);const b=ev.target.closest('[data-m]');if(!b)return;vm=+b.dataset.m;render();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})});
+$('mtab').addEventListener('click',ev=>{const d=ev.target.closest('[data-k]');if(d)return pick(d.dataset.k);const b=ev.target.closest('[data-m]');if(!b)return;vm=+b.dataset.m;if(b.dataset.y){year=+b.dataset.y;ALL=false}render();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})});
 function renderTr(e){const t=e.tr||[],box=$('trl'),sg=sel+'|'+t.length;
  if(box.dataset.sig!==sg){box.dataset.sig=sg;box.innerHTML=t.map((x,i)=>`<div class="trr" data-i="${i}"><input class="ts" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="AAPL" aria-label="Trade ${i+1} symbol"><label class="amt"><span>$</span><input class="tp" type="number" step="0.01" placeholder="120 or -45" aria-label="Trade ${i+1} profit or loss"></label><button type="button" class="ghost tx" aria-label="Remove trade ${i+1}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>`).join('')}
  [...box.children].forEach((row,i)=>{const x=t[i];for(const[c,v]of[['ts',x.s],['tp',x.pl]]){const el=row.querySelector('.'+c);if(document.activeElement!==el)el.value=v??''}});
@@ -1309,6 +1313,7 @@ document.addEventListener('keydown',ev=>{if(ev.key.toLowerCase()!=='t'||ev.metaK
 $('today').addEventListener('click',()=>{close();document.body.classList.remove('nosel');const t=new Date();sel=key(t);year=t.getFullYear();vm=t.getMonth();render()});
 $('mprev').addEventListener('click',()=>{if(--vm<0){vm=11;year--}render()});
 $('mnext').addEventListener('click',()=>{if(++vm>11){vm=0;year++}render()});
+$('allb').addEventListener('click',()=>{ALL=!ALL;if(ALL)close();render()});
 $('prev').addEventListener('click',()=>{year--;render()});
 $('next').addEventListener('click',()=>{year++;render()});
 close();
