@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Money tests</title>
+<style>body{font:14px/1.5 system-ui;margin:24px;background:#111;color:#eee}.p{color:#5c5}.f{color:#f66}</style></head>
+<body>
+<h1>Money tests</h1>
+<p>Run from the repo root: <code>python3 -m http.server 8000</code>, then open <code>http://localhost:8000/tests/money.html</code>. Checks commissions, the Profit structure card and the Net result card against each other. No account or network needed. It clears this origin's saved journal.</p>
+<ol id="out"></ol>
+<iframe id="app" style="width:900px;height:300px;border:1px solid #333"></iframe>
+<script>
+const out = document.getElementById('out'), wait = ms => new Promise(r => setTimeout(r, ms));
+const ok = (name, pass, extra) => { const li = document.createElement('li'); li.className = pass ? 'p' : 'f'; li.textContent = (pass ? 'PASS ' : 'FAIL ') + name + (pass ? '' : ' → ' + extra); out.append(li) };
+const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringify(want), 'got ' + JSON.stringify(got) + ', wanted ' + JSON.stringify(want));
+const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10) };
+
+(async () => {
+  // Five days. Commissions come three ways: typed (5), worked out from balances (5), older per-order fee (4).
+  localStorage.clear();
+  localStorage.setItem('tt1', JSON.stringify({
+    [day(1)]: { r: 'p', amt: 100, note: '', start: '', end: '' },
+    [day(2)]: { r: 'l', amt: -40, note: '', start: '', end: '' },
+    [day(3)]: { r: 'p', amt: 60, note: '', start: '', end: '', tr: [{ s: 'AAPL', pl: 65 }], com: 5 },
+    [day(4)]: { r: 'p', amt: 65, note: '', start: 1000, end: 1065, tr: [{ s: 'MSFT', pl: 70 }] },
+    [day(5)]: { r: 'p', amt: 46, note: '', start: '', end: '', tr: [{ s: 'TSLA', pl: 50, b: 1, n: 1 }], fee: 2 }
+  }));
+  const f = document.getElementById('app');
+  f.src = '../docs/index.html?t=' + Date.now(); await new Promise(r => f.onload = r); await wait(1500);
+  const w = f.contentWindow, doc = w.document;
+
+  // The Profit structure card adds up and matches the other cards.
+  const card = doc.getElementById('psw').innerText.replace(/\s+/g, ' ');
+  ok('Won is the sum of winning days (100 + 60 + 65 + 46)', /Won \$271\.00/.test(card), card);
+  ok('Lost is the sum of losing days', /Lost \$40\.00/.test(card), card);
+  ok('Fees = typed 5 + from balances 5 + per-order 4', /Fees \$14\.00/.test(card), card);
+  ok('Net result is Won - Lost', /Net result \+\$231\.00/.test(card), card);
+  ok('headline uses net / won (85¢)', /keep 85¢ of every \$1 won/.test(card), card);
+  const top = doc.querySelector('.stats').innerText.replace(/\s+/g, ' ');
+  ok('top Net result card matches', /Net result.*\+\$231\.00/.test(top), top);
+  const foot = doc.getElementById('mtab').innerText.replace(/\s+/g, ' ') || '';
+  ok('By month Dec row: Fees', /\$14\.00/.test(foot), foot);
+  ok('By month Dec row: Net', /\+\$231\.00/.test(foot), foot);
+
+  // A year with no winning days.
+  localStorage.setItem('tt1', JSON.stringify({ [day(1)]: { r: 'l', amt: -20, note: '', start: '', end: '' } }));
+  f.src = '../docs/index.html?t=' + Date.now(); await new Promise(r => f.onload = r); await wait(1500);
+  ok('no winning days headline', /No winning days yet/.test(f.contentWindow.document.getElementById('psw').innerText), f.contentWindow.document.getElementById('psw').innerText);
+
+  localStorage.clear();
+  const bad = out.querySelectorAll('.f').length;
+  const done = document.createElement('p'); done.className = bad ? 'f' : 'p'; done.textContent = bad ? bad + ' failed' : 'All passed'; document.body.append(done);
+})();
+</script></body></html>

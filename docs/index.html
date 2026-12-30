@@ -1856,6 +1856,8 @@ async function readZip(buf){const v=new DataView(buf),u=new Uint8Array(buf),td=n
  return out}
 const EXT={'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/heic':'heic','audio/webm':'webm','audio/ogg':'ogg','audio/mp4':'m4a','audio/mpeg':'mp3','audio/wav':'wav','audio/x-m4a':'m4a','audio/aiff':'aif','audio/x-caf':'caf','audio/aac':'aac','video/quicktime':'mov','video/mp4':'mp4','video/webm':'webm'};
 // Each step gives up after a while, so a stuck file or prompt can't leave the button spinning.
+// A cloud call that gets no answer fails after 20 s, so saves are kept here and tried again instead of hanging.
+const lim=(p,ms=20000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
 const within=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
 $('bak').addEventListener('click',async()=>{const b=$('bak'),nw=bakNew;bakNew=false;if(b.dataset.run)return;
  // An empty journal would overwrite the linked backup with nothing.
@@ -1967,7 +1969,7 @@ async function supabaseStore(){
  await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';s.integrity='sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ';s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.append(s)});
  const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
  const load=async()=>{
-  const rows=[];let error;for(let i=0;;i+=1000){const r=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,followed_plan,mood,trades,commission_per_order,commissions,updated_at').order('day').range(i,i+999);if((error=r.error))break;rows.push(...r.data);if(r.data.length<1000)break}
+  const rows=[];let error;for(let i=0;;i+=1000){const r=await lim(sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,followed_plan,mood,trades,commission_per_order,commissions,updated_at').order('day').range(i,i+999)).catch(e=>({error:e}));if((error=r.error))break;rows.push(...r.data);if(r.data.length<1000)break}
   if(error)return say('Could not reach your account; saved in this browser.');
   dropOlder(new Map(rows.map(x=>[x.day,Date.parse(x.updated_at)||0])));
   data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(typeof x.followed_plan==='boolean'?{pl:x.followed_plan?'y':'n'}:{}),...(okMo(x.mood)?{mo:+x.mood}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commissions!=null?{com:+x.commissions}:x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:(x.commissions>0?{com:+x.commissions}:{}))},x.media,x.day,true)])));
@@ -1989,6 +1991,7 @@ async function supabaseStore(){
    dput:n=>sb.from('diary_notes').upsert({id:n.id,kind:n.type,body:n.html,plain:n.text.slice(0,20000),stickies:n.ti?[...n.stickies,{id:'_m',t:'',ti:n.ti}]:n.stickies,pin:n.pin??null,created_at:new Date(n.at).toISOString(),updated_at:new Date(n.up||n.at).toISOString()}).then(r=>{if(r.error)throw r.error}),
    ddel:id=>sb.from('diary_notes').delete().eq('id',id).then(r=>{if(r.error)throw r.error})
   };
+  for(const k of['put','del','dput','ddel','dlist'])remote[k]=(f=>(...x)=>lim(f(...x)))(remote[k]);
   load();dsyncRun();
  };
  // Sign-in plays the welcome animation only when you are watching Settings.
