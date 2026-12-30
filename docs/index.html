@@ -620,7 +620,7 @@ html:not(.intro):has(#ld){overflow:hidden;scrollbar-gutter:stable}html:not(.intr
   </fieldset>
   <fieldset class="adj" id="trbox">
    <legend>Trades</legend>
-   <p class="note">Add each trade's profit or loss before commissions. Type the day's commissions, or leave them blank and add start and end balances to work them out.</p>
+   <p class="note">Add each trade's profit or loss before commissions. Type the day's commissions, or leave them blank and add start and end balances to work them out. Without trades, commissions are only shown in Profit structure; your day's amount stays as typed.</p>
    <div class="trh" aria-hidden="true"><span>Symbol</span><span>Profit / loss</span><span></span></div>
    <div id="trl"></div>
    <div class="trbar"><button type="button" id="tradd" class="ghost">+ Add trade</button><label class="f amt trfee">Commissions<span>$</span><input type="number" id="fee" step="0.01" min="0" inputmode="decimal" placeholder="0.00"></label></div>
@@ -789,7 +789,7 @@ let stk=(()=>{try{const l=JSON.parse(localStorage.getItem('tt1st'));if(Array.isA
  const d=(fresh?NEW:OLD).map(([e,n])=>({e,n}));try{localStorage.setItem('tt1st',JSON.stringify(d));localStorage.removeItem('tt1fresh')}catch{}return d})();
 const stName=v=>stk.find(x=>x.e===v)?.n||'sticker',saveStk=()=>{try{localStorage.setItem('tt1st',JSON.stringify(stk))}catch{}};
 function syncStk(){let add=false;for(const e of Object.values(saved()))for(const v of stL(e.st))if(okSt(v)&&!stk.some(x=>x.e===v)){stk.push({e:v,n:''});add=true}if(add)saveStk()}
-const isEmpty=e=>!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st&&!e.tr?.length&&!e.pl&&!e.mo;
+const isEmpty=e=>!(okCom(e.com)&&+e.com>0)&&!e.r&&!e.amt&&!e.note&&!num(e.start)&&!num(e.end)&&!num(e.adj)&&!e.media?.length&&!e.st&&!e.tr?.length&&!e.pl&&!e.mo;
 const okMo=v=>Number.isInteger(+v)&&+v>=1&&+v<=10;
 // Cartoon sticker colours, warm for low moods, green for high.
 const MC=['#ff4d6d','#ff7043','#ff9f1c','#ffc83d','#c77dff','#a06cff','#4cc9f0','#3ddc97','#2ecc71','#22c55e'],moSt=(n,c='')=>`<span class="mos ${c}" aria-hidden="true" style="--mc:${MC[n-1]}">${n}</span>`;
@@ -809,6 +809,8 @@ const trTot=e=>{let g=0,o=0,k=0;for(const x of e.tr||[]){if(num(x.pl)){g+=+x.pl;
  return{g,c,auto,gap,net:r2(g-c),k}};
 // With trades and no start/end balances, the trades' net is the day's result.
 const fromTr=e=>{if(e.tr?.some(x=>num(x.pl))&&!(num(e.start)&&num(e.end))){const{net}=trTot(e);e.r=net<0?'l':'p';e.amt=net}return e};
+// Fees paid on a day: from its trades, or the amount typed on a day without trades (that day's result stays as typed).
+const dayFees=e=>e.tr?.length?trTot(e).c:okCom(e.com)?r2(+e.com):0;
 const pct=v=>(v*100).toFixed(v<.1?1:0)+'%';
 function trSum(e){const T=trTot(e);if(!T.k&&!T.c)return'';
  const L=(a,b,c='')=>`<div class="tline ${c}"><span>${a}</span><b class="${c==='net'?'':''}">${b}</b></div>`,cl=v=>v>0?'pos':v<0?'neg':'';
@@ -964,9 +966,9 @@ function plot(id,type,data,options,label,sig){const C=$(id);if(!window.Chart){C.
 const noChart=(id,msg)=>{CH[id]?.destroy();delete CH[id];delete $(id).dataset.sig;$(id).innerHTML=`<div class="em">${msg}</div>`};
 // A new theme (light or dark) redraws the charts in its colours.
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render());
-// Profit structure: what you won, what you lost and what fees took, so you can see where the profit goes. Gross profit is counted before each day's commissions.
-function profitStructure(ys){let gp=0,gl=0,cm=0;for(const[,e]of ys){if(!num(e.amt)||!(e.r==='p'||e.r==='l'||e.r==='n'))continue;const c=e.tr?.length?trTot(e).c:0,g=r2(+e.amt+c);cm=r2(cm+c);if(g>0)gp=r2(gp+g);else if(g<0)gl=r2(gl-g)}
- const box=$('psw'),net=r2(gp-gl-cm);box.hidden=!gp&&!gl;if(box.hidden)return;
+// Profit structure: what you won, what you lost and what fees took, so you can see where the profit goes. Won and lost are your daily results as logged, already after commissions; fees are shown on their own.
+function profitStructure(ys){let gp=0,gl=0,cm=0;for(const[,e]of ys){if(!num(e.amt)||!(e.r==='p'||e.r==='l'||e.r==='n'))continue;const c=dayFees(e),g=r2(+e.amt);cm=r2(cm+c);if(g>0)gp=r2(gp+g);else if(g<0)gl=r2(gl-g)}
+ const box=$('psw'),net=r2(gp-gl);box.hidden=!gp&&!gl;if(box.hidden)return;
  const ratio=gp?Math.abs(net)/gp:0,val=ratio>=1?'$'+ratio.toFixed(2):Math.round(ratio*100)+'\u00a2',head=!gp?'No winning days yet':net>=0?`You keep ${val} of every $1 won`:`You lose ${val} for every $1 won`,
   mx=Math.max(gp,gl,cm)||1,row=(n,v,c)=>`<div class="psr"><span>${n}</span><div class="pst" role="img" aria-label="${n} ${esc(cash(v))}"><i style="width:${Math.max(1,v/mx*100).toFixed(1)}%;background:${c}"></i></div><em>${cash(v)}</em></div>`;
  box.innerHTML=`<p class="psh">${head}</p>`+row('Won',gp,'#3aa563')+row('Lost',gl,'#d9534f')+(cm?row('Fees',cm,'#e9993a'):'')+`<div class="psn"><span>Net result</span><strong class="${net<0?'neg':net>0?'pos':''}">${money(net)}</strong></div>`}
@@ -1080,7 +1082,7 @@ function review(ys){
  const gs=ALL?[...new Set(ys.map(([k])=>k.slice(0,4)))].sort():MN.map((m,i)=>pad(i+1)),rows=gs.map((g,i)=>{const mk=ys.filter(([k])=>ALL?k.slice(0,4)===g:+k.slice(5,7)===i+1),es=mk.map(([,e])=>e);if(!es.length)return null;
   const pk=mk.filter(([,e])=>(e.r==='p'||e.r==='l')&&num(e.amt)),pl=pk.map(([,e])=>e),w=pl.filter(e=>e.r==='p').length,l=pl.length-w,amts=pl.map(e=>+e.amt);
   const bk=pk.length?pk.reduce((a,b)=>+b[1].amt>+a[1].amt?b:a)[0]:null,wk=pk.length?pk.reduce((a,b)=>+b[1].amt<+a[1].amt?b:a)[0]:null;
-  return{i,g,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,bk,wk,com:r2(es.reduce((a,e)=>a+(e.tr?.length?trTot(e).c:0),0))}}).filter(Boolean);
+  return{i,g,net:r2(amts.reduce((a,b)=>a+b,0)),days:es.filter(e=>e.r).length,w,l,best:amts.length?Math.max(...amts):null,worst:amts.length?Math.min(...amts):null,bk,wk,com:r2(es.reduce((a,e)=>a+dayFees(e),0))}}).filter(Boolean);
  const T=$('mtab');T.closest('.mtw').previousElementSibling.querySelector('h2').textContent=ALL?'By year':'By month';
  if(!rows.length){T.innerHTML='<tbody><tr><td class="mu" style="text-align:center;padding:18px">Months you trade show up here.</td></tr></tbody>';return}
  {const S=SORT.mtab;if(S){const f={m:x=>x.i,net:x=>x.net,days:x=>x.days,wr:x=>x.w+x.l?x.w/(x.w+x.l):null,best:x=>x.best,worst:x=>x.worst,com:x=>x.com}[S.c];rows.sort((a,b)=>{const p=f(a),q=f(b);return p==null||q==null?(p==null)-(q==null):S.d*(p-q)})}}
@@ -1109,6 +1111,7 @@ function renderView(e){
  if(e.pl)h+=`<div class="vsec"><h3>Plan</h3><p class="vtxt">${e.pl==='y'?'Followed my plan':'Broke my plan'}</p></div>`;
  if(num(e.start)||num(e.end))h+=`<div class="vsec"><h3>Balance</h3><div class="vbal"><div><small>Start</small><strong>${num(e.start)?cash(e.start):'—'}</strong></div><span aria-label="to">→</span><div><small>End</small><strong>${num(e.end)?cash(e.end):'—'}</strong></div></div></div>`;
  if(num(e.adj)&&+e.adj){const ar=AL[e.adjr]?e.adjr:{x:'o',w:'m'}[e.adjr]||'o';h+=`<div class="vsec"><h3>Money not traded</h3><p class="vtxt">${cash(e.adj)} · ${cap(AL[ar])}${e.adjn?' · '+esc(e.adjn):''}</p></div>`}
+ if(!e.tr?.length&&dayFees(e)>0)h+=`<div class="vsec"><h3>Commissions</h3><p class="vtxt">${cash(dayFees(e))} · already included in the result</p></div>`;
  if(e.tr?.length){const ts=trSum(e);h+=`<div class="vsec"><h3>Trades</h3><div class="vtr">${e.tr.map(x=>`<div><b>${esc(x.s||'Trade')}</b><em class="${+x.pl>0?'pos':+x.pl<0?'neg':''}">${num(x.pl)?money(+x.pl):'—'}</em></div>`).join('')}</div>${ts?`<div id="trsumv">${ts}</div>`:''}</div>`}
  if(e.note)h+=`<div class="vsec"><h3>Notes</h3><p class="vtxt">${esc(e.note)}</p></div>`;
  if(e.media?.length)h+=`<div class="vsec"><h3>Voice notes and screenshots</h3><div id="vmedia"></div></div>`;
@@ -1202,7 +1205,7 @@ $('trl').addEventListener('click',ev=>{const x=ev.target.closest('.tx');if(!x)re
  set(t.length?{tr:t}:{tr:[],com:'',fee:'',amt:'',r:''});($('trl').children[Math.min(i,t.length-1)]?.querySelector('.ts')||$('tradd')).focus()});
 $('tradd').addEventListener('click',()=>{const e=data[sel]||{};set({tr:[...(e.tr||[]),{s:'',pl:''}]});$('trl').lastElementChild?.querySelector('.ts').focus()});
 $('fee').addEventListener('blur',()=>renderTr(data[sel]||{}));
-$('fee').addEventListener('input',ev=>{const v=ev.target.value;if(!data[sel]?.tr?.length)return;set({com:v===''||isNaN(v)?'':Math.max(0,r2(+v)),fee:''})});
+$('fee').addEventListener('input',ev=>{const v=ev.target.value;set({com:v===''||isNaN(v)?'':Math.max(0,r2(+v)),fee:''})});
 $('carry').addEventListener('click',()=>{const pk=prevClose(sel);if(pk)set({start:data[pk].end})});
 $('clear').addEventListener('click',()=>{begin();for(const m of data[sel]?.media||[])draft.drops.push(m.id);delete data[sel];render()});
 $('done').addEventListener('click',()=>{commit();toView()});
@@ -1389,7 +1392,7 @@ close();
 // Notes starting with = + - @ (or a tab or return) get a leading ' so spreadsheets don't run them as formulas; a note that already starts with one or more ' before one of those gets another. Import strips exactly one.
 const cell=v=>{v=String(v??'');if(/^'*[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const HEAD='date,result,amount,start_balance,end_balance,note,adjustment,adjustment_reason,adjustment_note,sticker,commissions,trades,followed_plan,mood';
-function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',cell(e.st||''),e.tr?.length?trTot(e).c:'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.pl].join(':')).join(';')):'',e.pl==='y'?'yes':e.pl==='n'?'no':'',okMo(e.mo)?e.mo:''].join(',')})].join('\n')+'\n'}
+function toCSV(){const S=saved();return [HEAD,...Object.keys(S).sort().map(k=>{const e=S[k];return [k,R[e.r]||'',num(e.amt)?e.amt:'',num(e.start)?e.start:'',num(e.end)?e.end:'',cell(e.note),num(e.adj)?e.adj:'',num(e.adj)?AR[e.adjr]||AR.o:'',num(e.adj)?cell(e.adjn):'',cell(e.st||''),dayFees(e)||'',e.tr?.length?cell(e.tr.map(x=>[x.s,x.pl].join(':')).join(';')):'',e.pl==='y'?'yes':e.pl==='n'?'no':'',okMo(e.mo)?e.mo:''].join(',')})].join('\n')+'\n'}
 const fsay=s=>{$('filestat').textContent=s};
 function parseCSV(t){
  const rows=[];let row=[],f='',q=false;
@@ -1420,7 +1423,7 @@ function importCSV(text){
   {const st=get(r,'sticker').replace(/^'(?='*[=+\-@\t\r])/,'');if(okSts(st))e.st=st}
   {const fp=get(r,'followed_plan').toLowerCase();if(fp==='yes'||fp==='y')e.pl='y';else if(fp==='no'||fp==='n')e.pl='n'}
   {const mo=get(r,'mood');if(okMo(mo))e.mo=+mo}
-  const tv=get(r,'trades').replace(/^'(?='*[=+\-@\t\r])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const a=q.split(':'),[s,b,n,pl]=a.length>=4?a:[a[0],,,a[1]];return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const c=nb(get(r,'commissions')),f=nb(get(r,'commission_per_order'));if(okCom(c)){e.com=c;const a=trTot({...e,com:undefined});if(a.auto&&a.c===r2(+c))delete e.com}else if(num(f)&&f>=0)e.fee=f}}
+  const tv=get(r,'trades').replace(/^'(?='*[=+\-@\t\r])/,'');if(tv){const tr=cleanTr(tv.split(';').map(q=>{const a=q.split(':'),[s,b,n,pl]=a.length>=4?a:[a[0],,,a[1]];return{s,b,n,pl:pl===''||pl==null?'':+pl}}));if(tr){e.tr=tr;const c=nb(get(r,'commissions')),f=nb(get(r,'commission_per_order'));if(okCom(c)){e.com=c;const a=trTot({...e,com:undefined});if(a.auto&&a.c===r2(+c))delete e.com}else if(num(f)&&f>=0)e.fee=f}}else{const c=nb(get(r,'commissions'));if(okCom(c)&&c>0)e.com=c}
   if(num(e.start)&&num(e.end))fromBal(e);
   else{if(!e.r&&num(e.amt))e.r=e.amt>0?'p':e.amt<0?'l':'';e.amt=signed(e.r,e.amt)}
   if(!e.r&&!num(e.amt)&&!e.note&&!num(e.start)&&!num(e.end)&&!e.st&&!e.tr){skipped++;continue}
@@ -1961,7 +1964,7 @@ async function supabaseStore(){
   const rows=[];let error;for(let i=0;;i+=1000){const r=await sb.from('trades').select('day,result,amount,start_balance,end_balance,note,media,adjustment,adjustment_reason,adjustment_note,sticker,followed_plan,mood,trades,commission_per_order,commissions,updated_at').order('day').range(i,i+999);if((error=r.error))break;rows.push(...r.data);if(r.data.length<1000)break}
   if(error)return say('Could not reach your account; saved in this browser.');
   dropOlder(new Map(rows.map(x=>[x.day,Date.parse(x.updated_at)||0])));
-  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(typeof x.followed_plan==='boolean'?{pl:x.followed_plan?'y':'n'}:{}),...(okMo(x.mood)?{mo:+x.mood}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commissions!=null?{com:+x.commissions}:x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:{})},x.media,x.day,true)])));
+  data=keepPending(Object.fromEntries(rows.map(x=>[x.day,keepMedia({r:RR[x.result]||'',amt:x.amount==null?'':+x.amount,note:x.note||'',start:x.start_balance==null?'':+x.start_balance,end:x.end_balance==null?'':+x.end_balance,...(x.adjustment?{adj:+x.adjustment,adjr:ARR[x.adjustment_reason]||'o',...(x.adjustment_note?{adjn:x.adjustment_note}:{})}:{}),...(okSts(x.sticker)?{st:x.sticker}:{}),...(typeof x.followed_plan==='boolean'?{pl:x.followed_plan?'y':'n'}:{}),...(okMo(x.mood)?{mo:+x.mood}:{}),...(cleanTr(x.trades)?{tr:cleanTr(x.trades),...(x.commissions!=null?{com:+x.commissions}:x.commission_per_order!=null?{fee:+x.commission_per_order}:{})}:(x.commissions>0?{com:+x.commissions}:{}))},x.media,x.day,true)])));
   store();
   say('');render();sendUn();upMedia();
  };
@@ -1970,7 +1973,7 @@ async function supabaseStore(){
   if(!session){remote=null;return say('')}
   {const u=session.user,m=u.user_metadata||{},em=u.email||'',nm=String(m.full_name||m.name||'').trim(),pic=String(m.avatar_url||m.picture||''),av=$('av');$('whoname').textContent=nm||'Synced to';try{localStorage.setItem('tt1name',nm.split(' ')[0]||'');window.gbUpdate&&gbUpdate()}catch{}$('whoami').textContent=em;$('whoami').title=em;av.textContent=(nm||em||'?')[0];if(/^https:\/\//.test(pic)){const i=new Image();i.alt='';i.referrerPolicy='no-referrer';i.onload=()=>av.replaceChildren(i);i.src=pic}}
   remote={
-   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,followed_plan:e.pl==='y'?true:e.pl==='n'?false:null,mood:okMo(e.mo)?+e.mo:null,trades:e.tr||[],commission_per_order:e.tr?.length&&num(e.fee)&&!okCom(e.com)?e.fee:null,commissions:e.tr?.length&&okCom(e.com)?+e.com:null,media:e.media||[]},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
+   put:(k,e)=>sb.from('trades').upsert({day:k,result:R[e.r]||null,amount:e.amt===''||e.amt==null?null:e.amt,note:e.note||'',start_balance:num(e.start)?e.start:null,end_balance:num(e.end)?e.end:null,adjustment:num(e.adj)?e.adj:null,adjustment_reason:num(e.adj)?AR[e.adjr]||AR.o:null,adjustment_note:num(e.adj)?e.adjn||'':'',sticker:e.st||null,followed_plan:e.pl==='y'?true:e.pl==='n'?false:null,mood:okMo(e.mo)?+e.mo:null,trades:e.tr||[],commission_per_order:e.tr?.length&&num(e.fee)&&!okCom(e.com)?e.fee:null,commissions:okCom(e.com)&&(e.tr?.length||+e.com>0)?+e.com:null,media:e.media||[]},{onConflict:'user_id,day'}).then(r=>{if(r.error)throw r.error}),
    del:k=>sb.from('trades').delete().eq('day',k).then(r=>{if(r.error)throw r.error}),
    // Voice notes and screenshots: private bucket "media", one folder per user.
    upload:(id,b)=>sb.storage.from('media').upload(session.user.id+'/'+id,b,{contentType:b.type||undefined,upsert:true}).then(r=>{if(r.error)throw r.error}),
