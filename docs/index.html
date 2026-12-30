@@ -384,7 +384,7 @@ main .wrap:has(.hint){margin-bottom:0}/* the Scratchbook strip below already lea
 #sb2 .sbe{min-height:76px;max-height:min(50vh,420px);overflow:auto;padding:11px 13px;border:2px solid #2a2733;border-radius:14px;background:#fff;color:#2a2733;font:16px/1.55 Inter,sans-serif;outline:0;overflow-wrap:anywhere}
 #sb2 .sbe:focus{box-shadow:3px 3px 0 #ff9ec0}#sb2 .sbe:empty::before{content:attr(data-ph);color:#8d8798;pointer-events:none}
 #sb2 .sbe ul,#sb2 .sbe ol,#sb2 .bd ul,#sb2 .bd ol{margin:4px 0;padding-left:24px}
-#sb2 .sbtd{display:grid;gap:8px;margin:0 0 10px}#sb2 .sbtd input{width:100%;padding:6px 2px;border:0;border-bottom:2px dashed rgb(42 39 51/.25);border-radius:0;background:transparent;color:#2a2733;font:inherit;outline:none}#sb2 .sbtd input:focus{border-bottom-color:#ff6b9d}#sb2 #sb2tt{font-size:20px;font-weight:800}#sb2 .sbtd input::placeholder{color:#8d8798;font-weight:400}
+#sb2 .sbtd{display:grid;gap:8px;margin:0 0 10px}#sb2 .sbtd input{width:100%;padding:6px 2px;border:0;border-bottom:2px dashed rgb(42 39 51/.25);border-radius:0;background:transparent;color:#2a2733;font:inherit;outline:none}#sb2 .sbtd input:focus{border-bottom-color:#ff6b9d}#sb2 #sb2tt{font-size:20px;font-weight:800}@media(max-width:480px){#sb2 #sb2tt{font-size:18px}#sb2 #sb2tt::placeholder{font-size:16px}}#sb2 .sbtd input::placeholder{color:#8d8798;font-weight:400}
 #sb2 .sbtl{position:absolute;top:-14px;left:16px;z-index:3;margin:0;max-width:72%;padding:3px 12px 3px 10px;border:2px solid #2a2733;border-radius:9px;background:#fff;color:#2a2733;font-size:13.5px;font-weight:800;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 3px 0 #2a2733;rotate:-4deg}#sb2 .sbc.pinned .sbtl{left:46px}#sb2 .sbtl::before{content:'\2726';margin-right:6px;color:#ff6b9d}
 #sb2 .sbe ul.ckl,#sb2 .bd ul.ckl{list-style:none;padding-left:2px}#sb2 li[data-ck]{position:relative;padding-left:28px;min-height:1.4em}#sb2 li[data-ck]::before{content:"";position:absolute;left:2px;top:.3em;width:16px;height:16px;box-sizing:border-box;border:2px solid #2a2733;border-radius:5px;background:#fff;cursor:pointer}#sb2 li[data-ck="1"]::before{background:#2a2733 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}#sb2 li[data-ck="1"]{color:#8d8798;text-decoration:line-through}
 #sb2 .sbe hr,#sb2 .bd hr{border:0;border-top:2px dashed #2a2733;opacity:.5;margin:10px 0}
@@ -713,7 +713,7 @@ b.addEventListener('click',()=>{delete b.dataset.t;if(b.classList.contains('talk
    <input type="file" id="sb2fi" accept="image/*" multiple hidden>
   </div>
   </div><div class="nmb">
-  <div class="sbtd"><input id="sb2tt" type="text" maxlength="80" placeholder="Title (shown as a sticker on the corner)" aria-label="Title" autocomplete="off"></div>
+  <div class="sbtd"><input id="sb2tt" type="text" maxlength="80" placeholder="Title (shown as a sticker)" aria-label="Title" autocomplete="off"></div>
   <div class="sbe" id="sb2e" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write a note" data-ph="Write something worth remembering…"></div>
   <div class="sbgrip" id="sb2g" role="separator" aria-orientation="horizontal" aria-label="Drag to change the height of the box" title="Drag to change the height (double-click to reset)" tabindex="0"><i></i></div>
   <div class="sbds" id="sb2ds"></div>
