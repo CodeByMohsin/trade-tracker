@@ -575,7 +575,7 @@ html:not(.intro):has(#ld){overflow:hidden;scrollbar-gutter:stable}html:not(.intr
 </header>
 </div>
 <section class="stats" id="stats" aria-label="Year summary"></section>
-<section class="duo" id="duo" aria-label="Average win vs loss and win rate"><div class="sqb"><h3 class="csub">Win rate</h3><div class="curve sq" id="dgn"></div><div class="lgd" id="dglg"></div></div><div class="sqb" id="awb"><h3 class="csub">Average win vs loss</h3><div class="avg" id="avgwl"></div></div></section>
+<section class="duo" id="duo" aria-label="Average win vs loss and win rate"><div class="sqb"><h3 class="csub">Win rate</h3><div class="curve sq" id="dgn"></div></div><div class="sqb" id="awb"><h3 class="csub">Average win vs loss</h3><div class="avg" id="avgwl"></div></div></section>
 <section aria-label="Streaks" id="sksec">
  <div class="mtw skw" id="skw"></div>
 </section>
@@ -952,6 +952,8 @@ const GR={id:'gr',beforeDatasetsUpdate(c){const o=c.options.plugins.gr,a=c.chart
 // Extra room between a chart and its legend.
 const LG={id:'lg',beforeInit(c){const o=c.options.plugins.lg;if(!o||!c.legend)return;const f=c.legend.fit;c.legend.fit=function(){f.call(this);this.height+=o.gap}}};
 // Big number in the middle of a doughnut.
+// Doughnut: each slice's count, drawn in the middle of the slice.
+const DV={id:'dv',afterDatasetsDraw(c){if(!c.options.plugins.dv)return;const g=c.ctx,d=c.data.datasets[0].data;g.save();g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font='700 18px "Space Grotesk",Inter,sans-serif';c.getDatasetMeta(0).data.forEach((a,i)=>{if(!d[i]||!c.getDataVisibility(i)||a.endAngle-a.startAngle<.3)return;const m=(a.startAngle+a.endAngle)/2,r=(a.innerRadius+a.outerRadius)/2;g.fillText(d[i],a.x+Math.cos(m)*r,a.y+Math.sin(m)*r)});g.restore()}};
 const CT={id:'ct',afterDatasetsDraw(c){const o=c.options.plugins.ct,a=c.chartArea;if(!o||!a)return;const x=(a.left+a.right)/2,y=(a.top+a.bottom)/2,g=c.ctx;g.save();g.textAlign='center';g.textBaseline='middle';g.fillStyle=o.ink;const f=Math.max(17,Math.min(28,(a.right-a.left)/6.5));g.font=`700 ${f}px "Space Grotesk",Inter,sans-serif`;g.fillText(o.big,x,y-f*.28);g.fillStyle=o.mut;g.font=`${f>22?12:10}px Inter,sans-serif`;g.fillText(o.small,x,y+f*.62);g.restore()}};
 // Percent label at the end of each horizontal bar.
 const VL={id:'vl',afterDatasetsDraw(c){const o=c.options.plugins.vl;if(!o)return;const g=c.ctx;g.save();g.fillStyle=o.color;g.font='700 12px Inter,sans-serif';g.textBaseline='middle';c.getDatasetMeta(0).data.forEach((b,i)=>g.fillText(c.data.datasets[0].data[i]+'%',b.x+8,b.y));g.restore()}};
@@ -959,7 +961,7 @@ const VL={id:'vl',afterDatasetsDraw(c){const o=c.options.plugins.vl;if(!o)return
 const MV={id:'mv',afterDatasetsDraw(c){const o=c.options.plugins.mv;if(!o)return;const g=c.ctx,h=c.options.indexAxis==='y';g.save();g.fillStyle=o.color;g.font='700 12px Inter,sans-serif';g.textBaseline='middle';c.getDatasetMeta(0).data.forEach((b,i)=>{const v=c.data.datasets[0].data[i],t=v?axisMoney(v):'-';if(h){g.textAlign=v<0?'right':'left';g.fillText(t,b.x+(v<0?-8:8),b.y)}else{g.textAlign='center';g.textBaseline=v<0?'top':'bottom';g.fillText(t,b.x,b.y+(v<0?4:-4))}});g.restore()}};
 function plot(id,type,data,options,label,sig){const C=$(id);if(!window.Chart){C.innerHTML='<div class="em">Charts could not load.</div>';return}
  let c=CH[id];if(c&&C.contains(c.canvas)&&C.dataset.sig===sig)return;
- if(!c||!C.contains(c.canvas)){c?.destroy();C.innerHTML='<canvas></canvas>';c=CH[id]=new Chart(C.firstChild,{type,data,options,plugins:[GR,XH,CT,VL,LG,MV]})}else{c.data=data;c.options=options;c.update()}
+ if(!c||!C.contains(c.canvas)){c?.destroy();C.innerHTML='<canvas></canvas>';c=CH[id]=new Chart(C.firstChild,{type,data,options,plugins:[GR,XH,CT,DV,VL,LG,MV]})}else{c.data=data;c.options=options;c.update()}
  C.dataset.sig=sig;c.canvas.setAttribute('role','img');c.canvas.setAttribute('aria-label',label)}
 const noChart=(id,msg)=>{CH[id]?.destroy();delete CH[id];delete $(id).dataset.sig;$(id).innerHTML=`<div class="em">${msg}</div>`};
 // A new theme (light or dark) redraws the charts in its colours.
@@ -1053,10 +1055,8 @@ function review(ys){
   $('duo').hidden=!tot;
   const tcol=[mix(P,'rgb(255,255,255)',.1),mix(L,'rgb(255,255,255)',.12),'rgb(255,255,255)'],txt=t=>{const i=t.tooltip&&t.tooltip.dataPoints&&t.tooltip.dataPoints[0];return i?tcol[i.dataIndex]:'rgb(255,255,255)'};
   if(tot)plot('dgn','doughnut',{labels:['Wins','Losses','No trading'],datasets:[{data:[w,l,n],backgroundColor:[P,L,alpha(MUT,.75)],borderWidth:0,spacing:3,borderRadius:7,hoverOffset:8}]},
-   {...common,cutout:'70%',plugins:{legend:{display:false},tooltip:{...tp,...toneF(BG,INK,i=>i?[P,L,alpha(INK,.55)][i.dataIndex]:null),titleColor:t=>txt(t),callbacks:{labelTextColor:i=>tcol[i.dataIndex],label:i=>`${i.raw} day${i.raw===1?'':'s'} · ${Math.round(i.raw/tot*100)}%`}},ct:{big:w+l?Math.round(w/(w+l)*100)+'%':'—',small:'win rate',ink:INK,mut:MUT}}},
+   {...common,cutout:'70%',plugins:{legend:{display:false},dv:{on:1},tooltip:{...tp,...toneF(BG,INK,i=>i?[P,L,alpha(INK,.55)][i.dataIndex]:null),titleColor:t=>txt(t),callbacks:{labelTextColor:i=>tcol[i.dataIndex],label:i=>`${i.raw} day${i.raw===1?'':'s'} · ${Math.round(i.raw/tot*100)}%`}},ct:{big:w+l?Math.round(w/(w+l)*100)+'%':'—',small:'win rate',ink:INK,mut:MUT}}},
    `Wins ${w}, losses ${l}, no trading ${n}`,JSON.stringify([w,l,n,P,L,INK,MUT,BG,sm]));
-  // Legend: white count, coloured word. Each item is a button that hides or shows its slice.
-  {const c=CH.dgn;$('dglg').innerHTML=[['Wins',w,P],['Losses',l,L],['No trading',n,alpha(INK,.62)]].map(([t,k,col],i)=>`<button type="button" data-i="${i}" aria-pressed="${c?c.getDataVisibility(i):true}" aria-label="${t}: ${k} days. Click to hide or show"${c&&!c.getDataVisibility(i)?' class="off"':''} style="color:${col}"><b>${k}</b> ${t}</button>`).join('')}
 }
  // By plan and by sticker: profit or loss days grouped, with net, days (with wins and losses) and the average day.
  {const pd=ys.filter(([,e])=>(e.r==='p'||e.r==='l')&&num(e.amt)).map(([,e])=>e),cl=v=>v<0?'neg':v>0?'pos':'mu';
@@ -1179,7 +1179,6 @@ $('lim').value=LIM||'';$('lim').addEventListener('input',ev=>{LIM=Math.max(0,+ev
 $('limsw').addEventListener('click',()=>{LOFF=!LOFF;ovf=false;stfLabel();try{LOFF?localStorage.setItem('tt1limoff','1'):localStorage.removeItem('tt1limoff')}catch{}render()});
 $('limsh').addEventListener('click',()=>{ovf=!ovf;stfLabel();if(ovf){$('setx').click();$('mlabel').scrollIntoView({behavior:'smooth',block:'start'})}render()});
 const sttShow=o=>{$('sttw').hidden=!o;$('sttb').setAttribute('aria-expanded',o)};
-$('dglg').addEventListener('click',ev=>{const b=ev.target.closest('button'),c=CH.dgn;if(!b||!c)return;const i=+b.dataset.i;c.toggleDataVisibility(i);c.update();const on=c.getDataVisibility(i);b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on)});
 $('sttb').addEventListener('click',()=>sttShow($('sttw').hidden));
 // Clicking anywhere else, or pressing Escape, closes the sticker picker.
 document.addEventListener('pointerdown',ev=>{if(!$('sttw').hidden&&!$('sttw').contains(ev.target)&&!$('sttb').contains(ev.target))sttShow(false)});
