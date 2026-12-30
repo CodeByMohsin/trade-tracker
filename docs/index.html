@@ -291,6 +291,7 @@ aside{--card:color-mix(in srgb,var(--ink) 6%,var(--mist))}
 .psn .pos{color:var(--p)}
 .psn .neg{color:var(--l)}
 .psr{display:grid;grid-template-columns:48px minmax(0,1fr) 84px;align-items:center;gap:10px;margin:9px 0;font-size:13px;color:var(--mut)}.pst{display:flex;gap:3px;height:30px;border-radius:9px;overflow:hidden}.pst i{display:block;height:100%;border-radius:8px}.psr em{font-style:normal;text-align:right;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.gw{margin:24px 0 0;padding:16px 20px 12px}.gw:not([hidden])+.stats{margin-top:10px}.gw[hidden]{display:none}.gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 4px;font:700 clamp(18px,4vw,24px)/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}.gh em{font:600 15px 'Space Grotesk',Inter,sans-serif;font-style:normal;color:var(--p)}.gs{margin:0 0 6px;font-size:13px;color:var(--mut)}.gp{display:block;width:100%;height:auto;overflow:visible}.gp .gl{font:600 11px Inter,sans-serif;fill:var(--mut);text-anchor:middle}.gp .gl.on{fill:var(--ink)}
 .skw{padding:16px}.skh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px;font-size:12px;color:var(--mut)}.skh span:last-child{display:flex;gap:12px}.skh span span{display:inline-flex;align-items:center}.skh b{display:block;width:9px;height:9px;border-radius:3px;margin-right:5px}.sks{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 16px}.sks i{display:block;width:18px;height:18px;border-radius:5px;background:var(--p)}.sks i.p{background:var(--p)}.sks i.l{background:var(--l)}.skw .wlg{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}@media(max-width:520px){.skw .wlg strong{font-size:1.05em}}.mtw{overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:14px;background:var(--cell)}
 table.mt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .mt th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -582,6 +583,7 @@ html:not(.intro):has(#ld){overflow:hidden;scrollbar-gutter:stable}html:not(.intr
 </div>
 </header>
 </div>
+<div class="psw gw" id="gw" hidden></div>
 <section class="stats" id="stats" aria-label="Year summary"></section>
 <section class="duo" id="duo" aria-label="Average win vs loss and win rate"><div class="sqb"><h3 class="csub">Win rate</h3><div class="curve sq" id="dgn"></div></div><div class="sqb" id="awb"><h3 class="csub">Average win vs loss</h3><div class="avg" id="avgwl"></div></div></section>
 <div class="psw" id="psw"></div>
@@ -890,7 +892,7 @@ function render(){document.body.classList.toggle('filt',!!(rf.size||stf.size||ov
  // Page tint follows the month on screen in the calendar.
  document.documentElement.dataset.mood=mon[vm]>0?'p':mon[vm]<0?'l':'n';try{localStorage.setItem('tt1mood',document.documentElement.dataset.mood)}catch{}/* the privacy page reads this to match the tint */
  review(ys);
- profitStructure(ys);weekday(ys);streaks(ys);bystock(ys);
+ profitStructure(ys);goals();weekday(ys);streaks(ys);bystock(ys);
  heat(yr);
  editor();
 }
@@ -981,6 +983,29 @@ function profitStructure(ys){let gp=0,gl=0,cm=0;for(const[,e]of ys){if(!num(e.am
  const ratio=gp?Math.abs(net)/gp:0,val=ratio>=1?'$'+ratio.toFixed(2):Math.round(ratio*100)+'\u00a2',head=!gp?'No winning days yet':net>=0?`You keep ${val} of every $1 won`:`You lose ${val} for every $1 won`,
   mx=Math.max(gp,gl,cm)||1,row=(n,v,c)=>`<div class="psr"><span>${n}</span><div class="pst" role="img" aria-label="${n} ${esc(cash(v))}"><i style="width:${Math.max(1,v/mx*100).toFixed(1)}%;background:${c}"></i></div><em>${cash(v)}</em></div>`;
  box.innerHTML=`<p class="psh">${head}</p>`+row('Won',gp,'#3aa563')+row('Lost',gl,'#d9534f')+(cm?row('Fees',cm,'#e9993a'):'')+`<div class="psn"><span>Net result</span><strong class="${net<0?'neg':net>0?'pos':''}">${money(net)}</strong></div>`}
+// Goal path: your balance on its way to $1,000,000, with a stop every $50,000 from $100,000. Shows the last stop you passed and the next few.
+function goals(){
+ const box=$('gw'),ks=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(data[k].end)).sort(),b=ks.length?+data[ks[ks.length-1]].end:null;
+ box.hidden=b==null;if(b==null)return;
+ const GO=1e6,ST=[];for(let v=1e5;v<=GO;v+=5e4)ST.push(v);
+ const g$=v=>'$'+Math.round(v).toLocaleString('en-US'),f=v=>v>=1e6?v/1e6+'M':v/1e3+'k',done=ST.filter(v=>b>=v),nx=ST.find(v=>b<v);
+ if(nx==null){box.innerHTML=`<p class="gh">Goal reached<em>${f(GO)}</em></p><p class="gs">Your balance is ${g$(b)}.</p>`;return}
+ const prev=done.length?done[done.length-1]:0,pct=Math.max(0,Math.min(1,(b-prev)/(nx-prev))),nodes=[{v:prev,d:true,l:prev?f(prev):'Start'}];
+ for(const v of ST.filter(v=>v>prev).slice(0,4))nodes.push({v,d:false,l:f(v)});
+ if(nodes[nodes.length-1].v<GO)nodes.push({v:GO,d:false,l:f(GO),flag:true});
+ const W=600,H=76,n=nodes.length,xs=nodes.map((_,i)=>30+i*(W-60)/(n-1)),ys=nodes.map((_,i)=>i%2?50:28);
+ let d=`M${xs[0]} ${ys[0]}`;for(let i=1;i<n;i++){const m=(xs[i-1]+xs[i])/2;d+=` C${m} ${ys[i-1]},${m} ${ys[i]},${xs[i]} ${ys[i]}`}
+ const frac=pct/(n-1);
+ box.innerHTML=`<p class="gh"><span>Next goal ${g$(nx)}</span><em>${Math.floor(pct*100)}%</em></p><p class="gs">${g$(nx-b)} to go · balance ${g$(b)}</p>
+ <svg class="gp" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Balance ${esc(g$(b))}, ${Math.floor(pct*100)} percent of the way to ${esc(g$(nx))}. Goal ${esc(g$(GO))}.">
+  <path id="gpa" d="${d}" pathLength="100" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-dasharray="0.1 3.2" stroke-linecap="round"/>
+  <path d="${d}" pathLength="100" fill="none" stroke="var(--p)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(frac*100).toFixed(2)} 200"/>
+  ${nodes.map((o,i)=>o.flag?`<g transform="translate(${xs[i]} ${ys[i]})"><path d="M0 8V-14M0 -14L14 -9L0 -4" fill="var(--p)" stroke="var(--p)" stroke-width="2" stroke-linejoin="round"/></g>`:`<circle cx="${xs[i]}" cy="${ys[i]}" r="8" fill="${o.d?'var(--p)':'var(--cell)'}" stroke="var(--p)" stroke-width="2.5"/>${o.d?`<path d="M${xs[i]-3.5} ${ys[i]}l2.5 2.5l4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`:''}`).join('')}
+  <circle id="gpm" r="6" fill="#fff" stroke="var(--p)" stroke-width="3"/>
+  ${nodes.map((o,i)=>`<text class="gl${i===1?' on':''}" x="${xs[i]}" y="${H+8}">${o.l}</text>`).join('')}
+ </svg>`;
+ const pa=box.querySelector('#gpa'),mk=box.querySelector('#gpm');try{const pt=pa.getPointAtLength(pa.getTotalLength()*frac);mk.setAttribute('cx',pt.x);mk.setAttribute('cy',pt.y)}catch{mk.remove()}
+}
 // Best weekday: your average result on each day of the week.
 function weekday(ys){const a=[0,1,2,3,4,5,6].map(()=>({s:0,n:0})),NM=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  for(const[k,e]of ys){if(!num(e.amt)||!(e.r==='p'||e.r==='l'))continue;const d=parse(k).getDay();a[d].s+= +e.amt;a[d].n++}
