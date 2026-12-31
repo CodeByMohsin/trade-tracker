@@ -1019,6 +1019,7 @@ function goals(){
  const box=$('gw');if(box._busy)return;const ks=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(data[k].end)).sort();
  box.hidden=!ks.length;if(!ks.length)return;
  const GO=1e6,ST=[];for(let v=1e4;v<1e5;v+=1e4)ST.push(v);for(let v=1e5;v<=GO;v+=5e4)ST.push(v);// every $10,000 up to $100,000, then every $50,000
+ const FL=c=>`<path d="M0 -9V-50" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/><circle cx="0" cy="-52" r="2.8" fill="#f3d34a"/><path d="M1.5 -48C8 -53 15 -44 25 -49C24 -42 24 -38 25 -33C15 -28 8 -37 1.5 -32Z" fill="${c}"/>`;
  const g$=v=>'$'+Math.round(v).toLocaleString('en-US'),f=v=>v>=1e6?v/1e6+'M':v/1e3+'k',b=+data[ks[ks.length-1]].end;
  if(b>=GO){// Goal reached: a quiet flag in dotted rings; the first time (and when you click it) a 30-second party plays around it
   const sig='r'+b;if(box.dataset.sig===sig)return;box.dataset.sig=sig;
@@ -1032,7 +1033,7 @@ function goals(){
    return `<p class="gh"><span>Goal reached</span><em>${f(GO)}</em></p><p class="gs">Every stop done \u00b7 balance ${g$(b)}</p>
  <svg class="gp" viewBox="0 6 680 152" role="img" aria-label="Goal reached: your balance is ${esc(g$(b))}. Click the flag to replay the party.">
   <path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>${ticks}
-  <g class="gfl" style="cursor:pointer" transform="translate(${fx} ${ys[k]})"><path d="M0 0V-28M0 -28L16 -22L0 -16" fill="#f3d34a" stroke="#f3d34a" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 -64l3 7l7 3l-7 3l-3 7l-3 -7l-7 -3l7 -3Z" fill="#f3d34a" opacity=".9"/><path d="M-16 -50l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2Z" fill="#f3d34a" opacity=".7"/><rect x="-24" y="-74" width="72" height="80" fill="transparent"/></g>
+  <g class="gfl" style="cursor:pointer" transform="translate(${fx} ${ys[k]})"><circle r="9" fill="#f3d34a"/><path d="M-4 0l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${FL('#f3d34a')}<path d="M38 -66l3 7l7 3l-7 3l-3 7l-3 -7l-7 -3l7 -3Z" fill="#f3d34a" opacity=".9"/><path d="M-18 -56l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2Z" fill="#f3d34a" opacity=".7"/><rect x="-26" y="-80" width="84" height="100" fill="transparent"/></g>
   <circle cx="${lx}" cy="${ly}" r="7" fill="#fff" stroke="var(--p)" stroke-width="3.5"/><circle class="gnow" data-b="${b}" cx="${lx}" cy="${ly}" r="18" fill="transparent"/>${labs}
  </svg>`};
   let play=false,rv=box._replay;box._replay=0;try{play=!localStorage.getItem('tt1party')}catch{}if(rv)play=true;
@@ -1043,8 +1044,12 @@ function goals(){
 
   return}
  const done=ST.filter(v=>b>=v),prev=done.length?done[done.length-1]:0,nx=ST.find(v=>b<v),pct=Math.max(0,Math.min(1,(b-prev)/(nx-prev))),
-  pass=done.slice(-2),fut=ST.filter(v=>v>b).slice(0,3),ni=pass.length,n=ni+1+fut.length+1,
-  xs=Array.from({length:n},(_,i)=>34+i*606/(n-1)),ys=xs.map((_,i)=>i===n-1?70:(i-ni)%2===0?58:100);
+  pass=done.slice(-2),fut=ST.filter(v=>v>b).slice(0,3),an=Math.max(1,pass.length),n=an+fut.length+1,// anchors: the stops you passed, or one Start dot before the first stop
+  xs=Array.from({length:n},(_,i)=>34+i*606/(n-1)),ys=xs.map((_,i)=>i===n-1?92:(i-an)%2===0?100:58);
+ // "Now" sits on the road between the last stop you passed (or the start, at zero) and the next one, as far along as your progress percent.
+ const sx0=xs[an-1],sx1=xs[an],sy0=ys[an-1],sy1=ys[an],sm=(sx0+sx1)/2,gap=20/(sx1-sx0),tx=sx0+Math.max(gap,Math.min(1-gap,pct))*(sx1-sx0);// never on top of a stop: it keeps a small space from both ends
+ let t0=0,t1=1;for(let i=0;i<24;i++){const t=(t0+t1)/2,u=1-t;((sx0*u*u*u+3*sm*u*u*t+3*sm*u*t*t+sx1*t*t*t)<tx?(t0=t):(t1=t))}
+ const tt=(t0+t1)/2,uu=1-tt,nowX=sx0*uu*uu*uu+3*sm*uu*uu*tt+3*sm*uu*tt*tt+sx1*tt*tt*tt,nowY=sy0*(uu*uu*uu+3*uu*uu*tt)+sy1*(3*uu*tt*tt+tt*tt*tt);
  // Reaching a new stop plays the 30-second party once (clicking a check dot replays it). The first time ever, stops you already passed are just remembered.
  {const hi=done.length?done[done.length-1]:0,rv=box._replay;box._replay=0;let seen=null;try{const w=localStorage.getItem('tt1goal');seen=w===null?null:+w}catch{}
   const play=rv||(seen!==null&&hi>seen?hi:0);if(seen===null&&!rv){try{localStorage.setItem('tt1goal',hi)}catch{}}
@@ -1053,10 +1058,11 @@ function goals(){
  let d=`M${xs[0].toFixed(1)} ${ys[0]}`;for(let i=1;i<n;i++){const m=((xs[i-1]+xs[i])/2).toFixed(1);d+=` C${m} ${ys[i-1]} ${m} ${ys[i]} ${xs[i].toFixed(1)} ${ys[i]}`}
  const tk=(x,y,v)=>`<g class="gtk" data-s="${v}"><circle cx="${x}" cy="${y}" r="9" fill="var(--p)"/><path d="M${x-4} ${y}l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`;
  let ticks='',nodes='',labs='';
- pass.forEach((v,i)=>{ticks+=tk(xs[i].toFixed(1),ys[i],v);labs+=`<text class="gl" x="${xs[i].toFixed(1)}" y="130">${f(v)}</text>`});
- fut.forEach((v,j)=>{const i=ni+1+j,x=xs[i].toFixed(1);nodes+=`<g class="gup" data-t="${g$(v)}" data-d="${g$(v-b)} to go"><circle cx="${x}" cy="${ys[i]}" r="9" fill="var(--cell)" stroke="var(--p)" stroke-width="2.5"/><circle cx="${x}" cy="${ys[i]}" r="15" fill="transparent"/></g>`;labs+=`<text class="gl${v===nx?' on':''}" x="${x}" y="130">${f(v)}</text>`});
- const lx=xs[ni].toFixed(1),ly=ys[ni],fxx=xs[n-1].toFixed(1),
-  flag=`<g class="gup" data-m="1" data-t="${g$(GO)}" data-d="${g$(GO-b)} to go" transform="translate(${fxx} ${ys[n-1]+12})"><path d="M0 0V-28M0 -28L16 -22L0 -16" fill="var(--p)" stroke="var(--p)" stroke-width="2.5" stroke-linejoin="round"/><rect x="-10" y="-34" width="34" height="38" fill="transparent"/></g>`;
+ if(pass.length)pass.forEach((v,i)=>{ticks+=tk(xs[i].toFixed(1),ys[i],v);labs+=`<text class="gl" x="${xs[i].toFixed(1)}" y="130">${f(v)}</text>`});
+ else{ticks+=`<circle cx="${xs[0].toFixed(1)}" cy="${ys[0]}" r="5" fill="var(--mut)" opacity=".8"/>`;labs+=`<text class="gl" x="${xs[0].toFixed(1)}" y="130">Start</text>`}
+ fut.forEach((v,j)=>{const i=an+j,x=xs[i].toFixed(1);nodes+=`<g class="gup" data-t="${g$(v)}" data-d="${g$(v-b)} to go"><circle cx="${x}" cy="${ys[i]}" r="9" fill="var(--cell)" stroke="var(--p)" stroke-width="2.5"/><circle cx="${x}" cy="${ys[i]}" r="15" fill="transparent"/></g>`;labs+=`<text class="gl${v===nx?' on':''}" x="${x}" y="130">${f(v)}</text>`});
+ const lx=nowX.toFixed(1),ly=nowY.toFixed(1),fxx=xs[n-1].toFixed(1),
+  flag=`<g class="gup" data-m="1" data-t="${g$(GO)}" data-d="${g$(GO-b)} to go" transform="translate(${fxx} ${ys[n-1]})"><circle r="9" fill="var(--cell)" stroke="var(--p)" stroke-width="2.5"/>${FL('var(--p)')}<rect x="-16" y="-66" width="52" height="86" fill="transparent"/></g>`;
  labs+=`<text class="gl" x="${fxx}" y="130">${f(GO)}</text><text class="gl gnow" data-b="${b}" x="${lx}" y="150">Now</text>`;
  box.innerHTML=`<p class="gh"><span>Next goal ${g$(nx)}</span><em>${Math.floor(pct*100)}%</em></p><p class="gs">${g$(nx-b)} to go \u00b7 balance ${g$(b)}</p>
  <svg class="gp" viewBox="0 36 680 122" role="img" aria-label="Balance ${esc(g$(b))}, ${Math.floor(pct*100)} percent of the way to ${esc(g$(nx))}. Final goal ${esc(g$(GO))}.">
