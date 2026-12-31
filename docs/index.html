@@ -991,8 +991,32 @@ function profitStructure(ys){let gp=0,gl=0,cm=0;for(const[,e]of ys){if(!num(e.am
   mx=Math.max(gp,gl,cm)||1,row=(n,v,c)=>`<div class="psr"><span>${n}</span><div class="pst" role="img" aria-label="${n} ${esc(cash(v))}"><i style="width:${Math.max(1,v/mx*100).toFixed(1)}%;background:${c}"></i></div><em>${cash(v)}</em></div>`;
  box.innerHTML=`<p class="psh">${head}</p>`+row('Won',gp,'#3aa563')+row('Lost',gl,'#d9534f')+(cm?row('Fees',cm,'#e9993a'):'')+`<div class="psn"><span>Net result</span><strong class="${net<0?'neg':net>0?'pos':''}">${money(net)}</strong></div>`}
 // Goal path: a rolling dotted road of hills and valleys. Stops you passed (a tick) sit behind "Now", the stops ahead and the $1,000,000 flag in front. The waves are just the road's shape, not your balance.
+// A 30-second party in the goal card (poppers, confetti, partygoers, fireworks); done() runs the moment it ends.
+function goalParty(box,title,sub,done){
+  box._busy=true;
+  const R=(a,z)=>a+Math.random()*(z-a),C=['#f3d34a','#4f9de8','#e9993a','#3aa563','#d9534f','#ffffff'],pc=(x,y,dx,dy,dl,du,cl)=>`<rect class="gpc" x="${x}" y="${y}" width="${R(4,7).toFixed(1)}" height="${R(7,11).toFixed(1)}" rx="1" fill="${C[cl%6]}" style="--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${Math.round(R(-540,540))}deg;animation-delay:${dl.toFixed(2)}s;animation-duration:${du.toFixed(2)}s"/>`;
+  const dots=[[150,8,'#f3d34a'],[104,22,'#4f9de8'],[196,22,'#e9993a'],[92,62,'var(--p)'],[208,62,'#d9534f'],[104,102,'#f3d34a'],[196,102,'#4f9de8']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('');
+  let an='';
+  {
+   for(let i=0;i<30;i++)an+=pc(R(20,500).toFixed(0),-14,R(-30,30),250,R(0,22),R(5,7),i).replace('class="gpc"','class="gpc gfall"');
+   for(const [x,sg] of[[26,1],[494,-1]]){an+=`<g class="gpp"><path d="M${x-14*sg} 214L${x+8*sg} 176L${x+18*sg} 190Z" fill="#e9993a"/><path d="M${x+8*sg} 176L${x+18*sg} 190" stroke="#f3d34a" stroke-width="3" stroke-linecap="round"/></g>`;
+    }
+   const hats=['#d9534f','#4f9de8','#f3d34a','#3aa563','#e9993a'],bod=['#4f9de8','#d9534f','#3aa563','#e9993a','#9b7bd6'],px=[70,112,408,450,(260)];
+   an+='<g class="gpg">'+px.slice(0,4).map((x,i)=>`<g class="gpj" style="animation-delay:${(i*.23).toFixed(2)}s"><g transform="translate(${x} 218)"><path d="M-9 -4V-28Q-9 -33 -4 -33H4Q9 -33 9 -28V-4Z" fill="${bod[i]}"/><path d="M-9 -28L-18 -46M9 -28L18 -46" stroke="${bod[i]}" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="-42" r="8.5" fill="#f2c9a0"/><path d="M-6 -48L6 -48L0 -64Z" fill="${hats[i]}"/><circle cx="0" cy="-65" r="2.5" fill="#fff"/></g></g>`).join('')+'</g>';
+   for(const [cx,cy,dl] of[[150,40,9],[390,55,15],[260,25,21]]){for(let i=0;i<10;i++){const an2=i/10*Math.PI*2,r=R(34,52);an+=`<circle class="gfw" cx="${cx}" cy="${cy}" r="3" fill="${C[i%6]}" style="--dx:${(Math.cos(an2)*r).toFixed(0)}px;--dy:${(Math.sin(an2)*r).toFixed(0)}px;animation-delay:${dl}s"/>`}}
+  }
+  clearTimeout(box._t);(box._pt||[]).forEach(clearTimeout);// the card keeps one size while the party plays, then goes back to the road
+  box.innerHTML=`<svg class="gp gpa" style="max-width:520px;margin:0 auto;overflow:hidden" viewBox="0 0 520 230" role="img" aria-label="${esc(title)}: ${esc(sub)}">
+   <g transform="translate(110 0)"><g fill="none" stroke-linecap="round" stroke-width="3"><circle cx="150" cy="62" r="34" stroke="var(--p)" stroke-opacity=".35" stroke-dasharray="0.1 9"/><circle cx="150" cy="62" r="52" stroke="#f3d34a" stroke-opacity=".35" stroke-dasharray="0.1 12"/></g>${dots}
+   <path d="M150 82V46M150 46L170 53L150 60" fill="var(--p)" stroke="var(--p)" stroke-width="3" stroke-linejoin="round"/>
+   <text x="150" y="128" text-anchor="middle" style="font:700 20px 'Space Grotesk',Inter,sans-serif;fill:var(--ink)">${esc(title)}</text>
+   <text x="150" y="146" text-anchor="middle" style="font:500 12px Inter,sans-serif;fill:var(--mut)">${esc(sub)}</text></g>${an?`<g class="anim">${an}</g>`:''}</svg>`;
+  const sv=box.querySelector('.gpa'),back=()=>{if(box.querySelector('.gpa')===sv){clearTimeout(box._t);(box._pt||[]).forEach(clearTimeout);box._busy=false;done()}};
+  box._pt=[400,7000,14000].map(t=>setTimeout(()=>{if(window.gconf)sv.querySelectorAll('.gpp').forEach((e,i)=>{const q=e.getBoundingClientRect();gconf(q.left+q.width*(i?.3:.7),q.top+q.height*.25,34,320,560,i?-.5:.5,.5)})},t));// back to the road the moment the last animation ends
+  sv.addEventListener('animationend',()=>{if(sv.getAnimations({subtree:true}).every(a=>a.effect.getComputedTiming().iterations===Infinity||a.playState==='finished'))back()});box._t=setTimeout(back,31000);
+}
 function goals(){
- const box=$('gw'),ks=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(data[k].end)).sort();
+ const box=$('gw');if(box._busy)return;const ks=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(data[k].end)).sort();
  box.hidden=!ks.length;if(!ks.length)return;
  const GO=1e6,ST=[];for(let v=1e4;v<1e5;v+=1e4)ST.push(v);for(let v=1e5;v<=GO;v+=5e4)ST.push(v);// every $10,000 up to $100,000, then every $50,000
  const g$=v=>'$'+Math.round(v).toLocaleString('en-US'),f=v=>v>=1e6?v/1e6+'M':v/1e3+'k',b=+data[ks[ks.length-1]].end;
@@ -1001,8 +1025,8 @@ function goals(){
   const road=()=>{// the same rolling road, with the stops you passed behind you and the flag planted at $1,000,000
    const pass=ST.filter(v=>v<GO&&b>=v).slice(-4),k=pass.length,n=k+2,xs=Array.from({length:n},(_,i)=>34+i*606/(n-1)),ys=xs.map((_,i)=>i%2?58:100);
    let d=`M${xs[0].toFixed(1)} ${ys[0]}`;for(let i=1;i<n;i++){const m=((xs[i-1]+xs[i])/2).toFixed(1);d+=` C${m} ${ys[i-1]} ${m} ${ys[i]} ${xs[i].toFixed(1)} ${ys[i]}`}
-   const tk=(x,y)=>`<g class="gtk"><circle cx="${x}" cy="${y}" r="9" fill="var(--p)"/><path d="M${x-4} ${y}l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`;
-   let ticks='',labs='';pass.forEach((v,i)=>{ticks+=tk(xs[i].toFixed(1),ys[i]);labs+=`<text class="gl" x="${xs[i].toFixed(1)}" y="130">${f(v)}</text>`});
+   const tk=(x,y,v)=>`<g class="gtk" data-s="${v}"><circle cx="${x}" cy="${y}" r="9" fill="var(--p)"/><path d="M${x-4} ${y}l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`;
+   let ticks='',labs='';pass.forEach((v,i)=>{ticks+=tk(xs[i].toFixed(1),ys[i],v);labs+=`<text class="gl" x="${xs[i].toFixed(1)}" y="130">${f(v)}</text>`});
    const fx=xs[k].toFixed(1),lx=xs[k+1].toFixed(1),ly=ys[k+1];
    labs+=`<text class="gl on" x="${fx}" y="130">${f(GO)}</text><text class="gl gnow" data-b="${b}" x="${lx}" y="150">Now</text>`;
    return `<p class="gh"><span>Goal reached</span><em>${f(GO)}</em></p><p class="gs">Every stop done \u00b7 balance ${g$(b)}</p>
@@ -1011,37 +1035,25 @@ function goals(){
   <g class="gfl" style="cursor:pointer" transform="translate(${fx} ${ys[k]})"><path d="M0 0V-28M0 -28L16 -22L0 -16" fill="#f3d34a" stroke="#f3d34a" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 -64l3 7l7 3l-7 3l-3 7l-3 -7l-7 -3l7 -3Z" fill="#f3d34a" opacity=".9"/><path d="M-16 -50l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2Z" fill="#f3d34a" opacity=".7"/><rect x="-24" y="-74" width="72" height="80" fill="transparent"/></g>
   <circle cx="${lx}" cy="${ly}" r="7" fill="#fff" stroke="var(--p)" stroke-width="3.5"/><circle class="gnow" data-b="${b}" cx="${lx}" cy="${ly}" r="18" fill="transparent"/>${labs}
  </svg>`};
-  let play=false;try{play=!localStorage.getItem('tt1party')}catch{}if(box._replay){play=true;box._replay=false}
+  let play=false,rv=box._replay;box._replay=0;try{play=!localStorage.getItem('tt1party')}catch{}if(rv)play=true;
   if(play&&document.documentElement.classList.contains('intro')){play=false;setTimeout(()=>{delete box.dataset.sig;goals()},7000)}// wait for the loading screen so the party is seen from its start
   else if(play){try{localStorage.setItem('tt1party','1')}catch{}}
-  const R=(a,z)=>a+Math.random()*(z-a),C=['#f3d34a','#4f9de8','#e9993a','#3aa563','#d9534f','#ffffff'],pc=(x,y,dx,dy,dl,du,cl)=>`<rect class="gpc" x="${x}" y="${y}" width="${R(4,7).toFixed(1)}" height="${R(7,11).toFixed(1)}" rx="1" fill="${C[cl%6]}" style="--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${Math.round(R(-540,540))}deg;animation-delay:${dl.toFixed(2)}s;animation-duration:${du.toFixed(2)}s"/>`;
-  const dots=[[150,8,'#f3d34a'],[104,22,'#4f9de8'],[196,22,'#e9993a'],[92,62,'var(--p)'],[208,62,'#d9534f'],[104,102,'#f3d34a'],[196,102,'#4f9de8']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join('');
-  let an='';
-  if(play){
-   for(let i=0;i<30;i++)an+=pc(R(20,500).toFixed(0),-14,R(-30,30),250,R(0,22),R(5,7),i).replace('class="gpc"','class="gpc gfall"');
-   for(const [x,sg] of[[26,1],[494,-1]]){an+=`<g class="gpp"><path d="M${x-14*sg} 214L${x+8*sg} 176L${x+18*sg} 190Z" fill="#e9993a"/><path d="M${x+8*sg} 176L${x+18*sg} 190" stroke="#f3d34a" stroke-width="3" stroke-linecap="round"/></g>`;
-    for(const t of[.4,7,14])for(let i=0;i<14;i++)an+=pc(x+8*sg,178,sg*R(30,150),R(-170,-60),t+R(0,.4),R(2,2.8),i)}
-   const hats=['#d9534f','#4f9de8','#f3d34a','#3aa563','#e9993a'],bod=['#4f9de8','#d9534f','#3aa563','#e9993a','#9b7bd6'],px=[70,112,408,450,(260)];
-   an+='<g class="gpg">'+px.slice(0,4).map((x,i)=>`<g class="gpj" style="animation-delay:${(i*.23).toFixed(2)}s"><g transform="translate(${x} 218)"><path d="M-9 -4V-28Q-9 -33 -4 -33H4Q9 -33 9 -28V-4Z" fill="${bod[i]}"/><path d="M-9 -28L-18 -46M9 -28L18 -46" stroke="${bod[i]}" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="-42" r="8.5" fill="#f2c9a0"/><path d="M-6 -48L6 -48L0 -64Z" fill="${hats[i]}"/><circle cx="0" cy="-65" r="2.5" fill="#fff"/></g></g>`).join('')+'</g>';
-   for(const [cx,cy,dl] of[[150,40,9],[390,55,15],[260,25,21]]){for(let i=0;i<10;i++){const an2=i/10*Math.PI*2,r=R(34,52);an+=`<circle class="gfw" cx="${cx}" cy="${cy}" r="3" fill="${C[i%6]}" style="--dx:${(Math.cos(an2)*r).toFixed(0)}px;--dy:${(Math.sin(an2)*r).toFixed(0)}px;animation-delay:${dl}s"/>`}}
-  }
-  clearTimeout(box._t);// the card keeps one size while the party plays, then goes back to the road
-  if(!play){box.innerHTML=road();return}
-  box.innerHTML=`<svg class="gp gpa" style="max-width:520px;margin:0 auto;cursor:pointer;overflow:hidden" viewBox="0 0 520 230" role="img" aria-label="Goal reached: your balance is ${esc(g$(b))}. Click to replay the party.">
-   <g transform="translate(110 0)"><g fill="none" stroke-linecap="round" stroke-width="3"><circle cx="150" cy="62" r="34" stroke="var(--p)" stroke-opacity=".35" stroke-dasharray="0.1 9"/><circle cx="150" cy="62" r="52" stroke="#f3d34a" stroke-opacity=".35" stroke-dasharray="0.1 12"/></g>${dots}
-   <path d="M150 82V46M150 46L170 53L150 60" fill="var(--p)" stroke="var(--p)" stroke-width="3" stroke-linejoin="round"/>
-   <text x="150" y="128" text-anchor="middle" style="font:700 20px 'Space Grotesk',Inter,sans-serif;fill:var(--ink)">You did it</text>
-   <text x="150" y="146" text-anchor="middle" style="font:500 12px Inter,sans-serif;fill:var(--mut)">${esc(g$(b))}</text></g>${an?`<g class="anim">${an}</g>`:''}</svg>`;
-  const sv=box.querySelector('.gpa'),back=()=>{if(box.querySelector('.gpa')===sv){clearTimeout(box._t);box.innerHTML=road()}};// back to the road the moment the last animation ends
-  sv.addEventListener('animationend',()=>{if(sv.getAnimations({subtree:true}).every(a=>a.effect.getComputedTiming().iterations===Infinity||a.playState==='finished'))back()});box._t=setTimeout(back,31000);
+  const hit=rv&&rv<GO,title=hit?`You hit ${g$(rv)}`:'You did it',sub=hit?`Balance ${g$(b)}`:g$(b);
+  if(play)goalParty(box,title,sub,()=>{box.innerHTML=road()});else box.innerHTML=road();
+
   return}
  const done=ST.filter(v=>b>=v),prev=done.length?done[done.length-1]:0,nx=ST.find(v=>b<v),pct=Math.max(0,Math.min(1,(b-prev)/(nx-prev))),
   pass=done.slice(-2),fut=ST.filter(v=>v>b).slice(0,3),ni=pass.length,n=ni+1+fut.length+1,
   xs=Array.from({length:n},(_,i)=>34+i*606/(n-1)),ys=xs.map((_,i)=>i===n-1?70:(i-ni)%2===0?58:100);
+ // Reaching a new stop plays the 30-second party once (clicking a check dot replays it). The first time ever, stops you already passed are just remembered.
+ {const hi=done.length?done[done.length-1]:0,rv=box._replay;box._replay=0;let seen=null;try{const w=localStorage.getItem('tt1goal');seen=w===null?null:+w}catch{}
+  const play=rv||(seen!==null&&hi>seen?hi:0);if(seen===null&&!rv){try{localStorage.setItem('tt1goal',hi)}catch{}}
+  if(play&&!rv&&document.documentElement.classList.contains('intro'))setTimeout(goals,7000);// wait for the loading screen
+  else if(play){if(!rv){try{localStorage.setItem('tt1goal',hi)}catch{}}goalParty(box,`You hit ${g$(play)}`,`Balance ${g$(b)}`,goals);return}}
  let d=`M${xs[0].toFixed(1)} ${ys[0]}`;for(let i=1;i<n;i++){const m=((xs[i-1]+xs[i])/2).toFixed(1);d+=` C${m} ${ys[i-1]} ${m} ${ys[i]} ${xs[i].toFixed(1)} ${ys[i]}`}
- const tk=(x,y)=>`<g class="gtk"><circle cx="${x}" cy="${y}" r="9" fill="var(--p)"/><path d="M${x-4} ${y}l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`;
+ const tk=(x,y,v)=>`<g class="gtk" data-s="${v}"><circle cx="${x}" cy="${y}" r="9" fill="var(--p)"/><path d="M${x-4} ${y}l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`;
  let ticks='',nodes='',labs='';
- pass.forEach((v,i)=>{ticks+=tk(xs[i].toFixed(1),ys[i]);labs+=`<text class="gl" x="${xs[i].toFixed(1)}" y="130">${f(v)}</text>`});
+ pass.forEach((v,i)=>{ticks+=tk(xs[i].toFixed(1),ys[i],v);labs+=`<text class="gl" x="${xs[i].toFixed(1)}" y="130">${f(v)}</text>`});
  fut.forEach((v,j)=>{const i=ni+1+j,x=xs[i].toFixed(1);nodes+=`<g class="gup" data-t="${g$(v)}" data-d="${g$(v-b)} to go"><circle cx="${x}" cy="${ys[i]}" r="9" fill="var(--cell)" stroke="var(--p)" stroke-width="2.5"/><circle cx="${x}" cy="${ys[i]}" r="15" fill="transparent"/></g>`;labs+=`<text class="gl${v===nx?' on':''}" x="${x}" y="130">${f(v)}</text>`});
  const lx=xs[ni].toFixed(1),ly=ys[ni],fxx=xs[n-1].toFixed(1),
   flag=`<g class="gup" data-m="1" data-t="${g$(GO)}" data-d="${g$(GO-b)} to go" transform="translate(${fxx} ${ys[n-1]+12})"><path d="M0 0V-28M0 -28L16 -22L0 -16" fill="var(--p)" stroke="var(--p)" stroke-width="2.5" stroke-linejoin="round"/><rect x="-10" y="-34" width="34" height="38" fill="transparent"/></g>`;
@@ -1051,8 +1063,8 @@ function goals(){
   <path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>${ticks}${nodes}${flag}
   <circle cx="${lx}" cy="${ly}" r="7" fill="#fff" stroke="var(--p)" stroke-width="3.5"/><circle class="gnow" data-b="${b}" cx="${lx}" cy="${ly}" r="18" fill="transparent"/>${labs}
  </svg>`}
-// Clicking the finished goal replays the 30-second party.
-$('gw').addEventListener('click',ev=>{if(ev.target.closest('.gpa,.gfl')){const g=$('gw');g._replay=true;delete g.dataset.sig;goals()}});
+// Clicking a check dot (or the gold flag) replays that stop's 30-second party.
+$('gw').addEventListener('click',ev=>{const k=ev.target.closest('.gtk,.gfl');if(!k)return;const g=$('gw');g._replay=k.classList.contains('gfl')?1e6:+k.dataset.s;delete g.dataset.sig;goals()});
 // Hovering "Now" on the goal path shows your current balance, in the same tip the Streaks squares use.
 {const gw=$('gw'),tip=()=>document.getElementById('skt');
  gw.addEventListener('pointerover',ev=>{const n=ev.target.closest('.gnow'),t=tip();if(!n||!t)return;t.innerHTML=`<small>Now</small><strong>${esc(cash(+n.dataset.b))}</strong>`;t.hidden=false;
@@ -1060,19 +1072,17 @@ $('gw').addEventListener('click',ev=>{if(ev.target.closest('.gpa,.gfl')){const g
  gw.addEventListener('pointerout',ev=>{if(ev.target.closest('.gnow')){const t=tip();if(t)t.hidden=true}})}
 // Hovering a stop you passed pops confetti; hovering a stop ahead shows how far it is; hovering the 1M flag fires a big confetti burst (the flag ahead also has a note of its own). Confetti is skipped when the device asks for less motion.
 {const cols=['#3aa563','#e9993a','#d9534f','#4f9de8','#f3d34a','#ffffff'],tip=()=>document.getElementById('skt'),
- pop=(el,n,sp)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*Math.PI*2,d=sp*(.6+Math.random()*.7),z=4+Math.random()*3,dx=Math.cos(a)*d,dy=Math.sin(a)*d-12;
-   p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${z}px;height:${z*(i%2?1:2)}px;background:${cols[i%6]};border-radius:${i%3?'1px':'50%'};pointer-events:none;z-index:2147480001`;document.body.append(p);
-   p.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+26}px)) rotate(${Math.round((Math.random()-.5)*600)}deg)`,opacity:0}],{duration:650+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}},
- big=el=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=(a,z)=>a+Math.random()*(z-a);
+ conf=(cx,cy,n,v0,v1,ab,as)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const R=(a,z)=>a+Math.random()*(z-a);
   // Each piece follows real motion with air drag: thrown up and out, it slows smoothly, then drifts down at a steady speed (no hang at the top, no speeding up).
-  for(let i=0;i<56;i++){const p=document.createElement('i'),z=R(4,8),a=R(-.85,.85),v=R(300,560),vx=v*Math.sin(a),vy=v*Math.cos(a),k=R(2.2,3.2),vt=R(70,130),sw=R(8,26),ph=R(0,6.3),fl=R(.6,1.8)*(i%2?1:-1),T=R(2.8,3.8),rib=i%5===0,N=28,kf=[];
+  for(let i=0;i<n;i++){const p=document.createElement('i'),z=R(4,8),a=ab+R(-as,as),v=R(v0,v1),vx=v*Math.sin(a),vy=v*Math.cos(a),k=R(2.2,3.2),vt=R(70,130),sw=R(8,26),ph=R(0,6.3),fl=R(.6,1.8)*(i%2?1:-1),T=R(2.8,3.8),rib=i%5===0,N=28,kf=[];
    for(let j=0;j<=N;j++){const u=j/N,t=u*T,e=(1-Math.exp(-k*t))/k,x=vx*e+sw*Math.sin(t*5+ph)*Math.min(1,t*.8),y=-(vy+vt)*e+vt*t;
     kf.push({transform:`translate(calc(-50% + ${x.toFixed(1)}px),calc(-50% + ${y.toFixed(1)}px)) perspective(240px) rotateX(${(u*fl*1080).toFixed(0)}deg) rotateZ(${(u*fl*300).toFixed(0)}deg)`,opacity:u<.78?1:+(1-(u-.78)/.22).toFixed(2)})}
    p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${rib?z*.55:z}px;height:${rib?z*2.4:z*1.5}px;background:${cols[i%6]};border-radius:${i%4?'1px':'50%'};pointer-events:none;z-index:2147479990;will-change:transform,opacity`;document.body.append(p);
-   p.animate(kf,{duration:T*1000,delay:R(0,160),easing:'linear',fill:'backwards'}).onfinish=()=>p.remove()}};
+   p.animate(kf,{duration:T*1000,delay:R(0,160),easing:'linear',fill:'backwards'}).onfinish=()=>p.remove()}},
+ big=el=>{const r=el.getBoundingClientRect();conf(r.left+r.width/2,r.top+r.height/2,56,180,420,0,Math.PI)};
+ window.gconf=conf;
  $('gw').addEventListener('pointerover',ev=>{const k=ev.target.closest('.gtk,.gup,.gfl');if(!k||(ev.relatedTarget&&k.contains(ev.relatedTarget)))return;
-  if(k.classList.contains('gtk'))return pop(k,18,45);
+  if(k.classList.contains('gtk')){const q=k.getBoundingClientRect();return conf(q.left+q.width/2,q.top+q.height/2,26,150,330,0,Math.PI)}
   if(k.classList.contains('gfl'))return big(k);
   if(k.dataset.m)big(k);
   const t=tip();if(t){t.classList.toggle('cheer',!!k.dataset.m);t.innerHTML=k.dataset.m?`<strong>You can do it</strong><em>I believe in you</em>`:`<small>Goal</small><strong>${esc(k.dataset.t)}</strong><em>${esc(k.dataset.d)}</em>`;t.hidden=false;const r=k.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.top-h-10<8?r.bottom+10:r.top-h-10)+'px'}});
