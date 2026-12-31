@@ -1006,7 +1006,7 @@ function goals(){
    const fx=xs[k].toFixed(1),lx=xs[k+1].toFixed(1),ly=ys[k+1];
    labs+=`<text class="gl on" x="${fx}" y="130">${f(GO)}</text><text class="gl gnow" data-b="${b}" x="${lx}" y="150">Now</text>`;
    return `<p class="gh"><span>Goal reached</span><em>${f(GO)}</em></p><p class="gs">Every stop done \u00b7 balance ${g$(b)}</p>
- <svg class="gp" viewBox="0 0 680 160" role="img" aria-label="Goal reached: your balance is ${esc(g$(b))}. Click the flag to replay the party.">
+ <svg class="gp" viewBox="0 6 680 152" role="img" aria-label="Goal reached: your balance is ${esc(g$(b))}. Click the flag to replay the party.">
   <path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>${ticks}
   <g class="gfl" style="cursor:pointer" transform="translate(${fx} ${ys[k]})"><path d="M0 0V-28M0 -28L16 -22L0 -16" fill="#f3d34a" stroke="#f3d34a" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 -64l3 7l7 3l-7 3l-3 7l-3 -7l-7 -3l7 -3Z" fill="#f3d34a" opacity=".9"/><path d="M-16 -50l2 5l5 2l-5 2l-2 5l-2 -5l-5 -2l5 -2Z" fill="#f3d34a" opacity=".7"/><rect x="-24" y="-74" width="72" height="80" fill="transparent"/></g>
   <circle cx="${lx}" cy="${ly}" r="7" fill="#fff" stroke="var(--p)" stroke-width="3.5"/><circle class="gnow" data-b="${b}" cx="${lx}" cy="${ly}" r="18" fill="transparent"/>${labs}
@@ -1047,7 +1047,7 @@ function goals(){
   flag=`<g class="gup" data-m="1" data-t="${g$(GO)}" data-d="${g$(GO-b)} to go" transform="translate(${fxx} ${ys[n-1]+12})"><path d="M0 0V-28M0 -28L16 -22L0 -16" fill="var(--p)" stroke="var(--p)" stroke-width="2.5" stroke-linejoin="round"/><rect x="-10" y="-34" width="34" height="38" fill="transparent"/></g>`;
  labs+=`<text class="gl" x="${fxx}" y="130">${f(GO)}</text><text class="gl gnow" data-b="${b}" x="${lx}" y="150">Now</text>`;
  box.innerHTML=`<p class="gh"><span>Next goal ${g$(nx)}</span><em>${Math.floor(pct*100)}%</em></p><p class="gs">${g$(nx-b)} to go \u00b7 balance ${g$(b)}</p>
- <svg class="gp" viewBox="0 0 680 160" role="img" aria-label="Balance ${esc(g$(b))}, ${Math.floor(pct*100)} percent of the way to ${esc(g$(nx))}. Final goal ${esc(g$(GO))}.">
+ <svg class="gp" viewBox="0 36 680 122" role="img" aria-label="Balance ${esc(g$(b))}, ${Math.floor(pct*100)} percent of the way to ${esc(g$(nx))}. Final goal ${esc(g$(GO))}.">
   <path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>${ticks}${nodes}${flag}
   <circle cx="${lx}" cy="${ly}" r="7" fill="#fff" stroke="var(--p)" stroke-width="3.5"/><circle class="gnow" data-b="${b}" cx="${lx}" cy="${ly}" r="18" fill="transparent"/>${labs}
  </svg>`}
