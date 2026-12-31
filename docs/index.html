@@ -1065,11 +1065,12 @@ $('gw').addEventListener('click',ev=>{if(ev.target.closest('.gpa,.gfl')){const g
    p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${z}px;height:${z*(i%2?1:2)}px;background:${cols[i%6]};border-radius:${i%3?'1px':'50%'};pointer-events:none;z-index:2147480001`;document.body.append(p);
    p.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+26}px)) rotate(${Math.round((Math.random()-.5)*600)}deg)`,opacity:0}],{duration:650+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}},
  big=el=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=(a,z)=>a+Math.random()*(z-a);
-  // Each piece is thrown up and out, slows at the top, then flutters down: a little sway, a flip as it turns, and a soft fade near the ground.
-  for(let i=0;i<56;i++){const p=document.createElement('i'),z=R(4,8),a=-Math.PI/2+R(-.9,.9),v=R(120,300),ax=Math.cos(a)*v*.6,ay=Math.sin(a)*v*.6,sw=R(-26,26),fl=Math.round(R(240,720))*(i%2?1:-1),rib=i%5===0;
+  // Each piece follows real motion with air drag: thrown up and out, it slows smoothly, then drifts down at a steady speed (no hang at the top, no speeding up).
+  for(let i=0;i<56;i++){const p=document.createElement('i'),z=R(4,8),a=R(-.85,.85),v=R(300,560),vx=v*Math.sin(a),vy=v*Math.cos(a),k=R(2.2,3.2),vt=R(70,130),sw=R(8,26),ph=R(0,6.3),fl=R(.6,1.8)*(i%2?1:-1),T=R(2.8,3.8),rib=i%5===0,N=28,kf=[];
+   for(let j=0;j<=N;j++){const u=j/N,t=u*T,e=(1-Math.exp(-k*t))/k,x=vx*e+sw*Math.sin(t*5+ph)*Math.min(1,t*.8),y=-(vy+vt)*e+vt*t;
+    kf.push({transform:`translate(calc(-50% + ${x.toFixed(1)}px),calc(-50% + ${y.toFixed(1)}px)) perspective(240px) rotateX(${(u*fl*1080).toFixed(0)}deg) rotateZ(${(u*fl*300).toFixed(0)}deg)`,opacity:u<.78?1:+(1-(u-.78)/.22).toFixed(2)})}
    p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${rib?z*.55:z}px;height:${rib?z*2.4:z*1.5}px;background:${cols[i%6]};border-radius:${i%4?'1px':'50%'};pointer-events:none;z-index:2147479990;will-change:transform,opacity`;document.body.append(p);
-   const T=(x,y,rz,rx)=>`translate(calc(-50% + ${x.toFixed(0)}px),calc(-50% + ${y.toFixed(0)}px)) perspective(240px) rotateX(${rx}deg) rotateZ(${rz}deg)`;
-   p.animate([{transform:T(0,0,0,0),opacity:1,easing:'cubic-bezier(.12,.75,.3,1)'},{transform:T(ax,ay,fl*.3,200),opacity:1,offset:.34,easing:'cubic-bezier(.3,.1,.6,1)'},{transform:T(ax*1.25+sw,ay+(-ay+90)*.55,fl*.7,520),opacity:1,offset:.7},{transform:T(ax*1.4+sw*1.6,-ay*.2+170+R(0,50),fl,880),opacity:0}],{duration:R(2200,3400),delay:R(0,220),fill:'backwards'}).onfinish=()=>p.remove()}};
+   p.animate(kf,{duration:T*1000,delay:R(0,160),easing:'linear',fill:'backwards'}).onfinish=()=>p.remove()}};
  $('gw').addEventListener('pointerover',ev=>{const k=ev.target.closest('.gtk,.gup,.gfl');if(!k||(ev.relatedTarget&&k.contains(ev.relatedTarget)))return;
   if(k.classList.contains('gtk'))return pop(k,18,45);
   if(k.classList.contains('gfl'))return big(k);
