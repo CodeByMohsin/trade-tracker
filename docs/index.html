@@ -983,29 +983,52 @@ function profitStructure(ys){let gp=0,gl=0,cm=0;for(const[,e]of ys){if(!num(e.am
  const ratio=gp?Math.abs(net)/gp:0,val=ratio>=1?'$'+ratio.toFixed(2):Math.round(ratio*100)+'\u00a2',head=!gp?'No winning days yet':net>=0?`You keep ${val} of every $1 won`:`You lose ${val} for every $1 won`,
   mx=Math.max(gp,gl,cm)||1,row=(n,v,c)=>`<div class="psr"><span>${n}</span><div class="pst" role="img" aria-label="${n} ${esc(cash(v))}"><i style="width:${Math.max(1,v/mx*100).toFixed(1)}%;background:${c}"></i></div><em>${cash(v)}</em></div>`;
  box.innerHTML=`<p class="psh">${head}</p>`+row('Won',gp,'#3aa563')+row('Lost',gl,'#d9534f')+(cm?row('Fees',cm,'#e9993a'):'')+`<div class="psn"><span>Net result</span><strong class="${net<0?'neg':net>0?'pos':''}">${money(net)}</strong></div>`}
-// Goal path: your balance on its way to $1,000,000, with a stop every $50,000 from $100,000. Shows the last stop you passed and the next few.
+// Goal path: your balance journey in soft curves with a tick on every stop you passed, then a dotted road to the next stops and the $1,000,000 flag.
 function goals(){
- const box=$('gw'),ks=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(data[k].end)).sort(),b=ks.length?+data[ks[ks.length-1]].end:null;
- box.hidden=b==null;if(b==null)return;
- const GO=1e6,ST=[];for(let v=1e5;v<=GO;v+=5e4)ST.push(v);
- const g$=v=>'$'+Math.round(v).toLocaleString('en-US'),f=v=>v>=1e6?v/1e6+'M':v/1e3+'k',done=ST.filter(v=>b>=v),nx=ST.find(v=>b<v);
- if(nx==null){box.innerHTML=`<p class="gh">Goal reached<em>${f(GO)}</em></p><p class="gs">Your balance is ${g$(b)}.</p>`;return}
- const prev=done.length?done[done.length-1]:0,pct=Math.max(0,Math.min(1,(b-prev)/(nx-prev))),nodes=[{v:prev,d:true,l:prev?f(prev):'Start'}];
- for(const v of ST.filter(v=>v>prev).slice(0,4))nodes.push({v,d:false,l:f(v)});
- if(nodes[nodes.length-1].v<GO)nodes.push({v:GO,d:false,l:f(GO),flag:true});
- const W=600,H=76,n=nodes.length,xs=nodes.map((_,i)=>30+i*(W-60)/(n-1)),ys=nodes.map((_,i)=>i%2?50:28);
- let d=`M${xs[0]} ${ys[0]}`;for(let i=1;i<n;i++){const m=(xs[i-1]+xs[i])/2;d+=` C${m} ${ys[i-1]},${m} ${ys[i]},${xs[i]} ${ys[i]}`}
- const frac=pct/(n-1);
- box.innerHTML=`<p class="gh"><span>Next goal ${g$(nx)}</span><em>${Math.floor(pct*100)}%</em></p><p class="gs">${g$(nx-b)} to go · balance ${g$(b)}</p>
- <svg class="gp" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Balance ${esc(g$(b))}, ${Math.floor(pct*100)} percent of the way to ${esc(g$(nx))}. Goal ${esc(g$(GO))}.">
-  <path id="gpa" d="${d}" pathLength="100" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-dasharray="0.1 3.2" stroke-linecap="round"/>
-  <path d="${d}" pathLength="100" fill="none" stroke="var(--p)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${(frac*100).toFixed(2)} 200"/>
-  ${nodes.map((o,i)=>o.flag?`<g transform="translate(${xs[i]} ${ys[i]})"><path d="M0 8V-14M0 -14L14 -9L0 -4" fill="var(--p)" stroke="var(--p)" stroke-width="2" stroke-linejoin="round"/></g>`:`<circle cx="${xs[i]}" cy="${ys[i]}" r="8" fill="${o.d?'var(--p)':'var(--cell)'}" stroke="var(--p)" stroke-width="2.5"/>${o.d?`<path d="M${xs[i]-3.5} ${ys[i]}l2.5 2.5l4.5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`:''}`).join('')}
-  <circle id="gpm" r="6" fill="#fff" stroke="var(--p)" stroke-width="3"/>
-  ${nodes.map((o,i)=>`<text class="gl${i===1?' on':''}" x="${xs[i]}" y="${H+8}">${o.l}</text>`).join('')}
- </svg>`;
- const pa=box.querySelector('#gpa'),mk=box.querySelector('#gpm');try{const pt=pa.getPointAtLength(pa.getTotalLength()*frac);mk.setAttribute('cx',pt.x);mk.setAttribute('cy',pt.y)}catch{mk.remove()}
-}
+ const box=$('gw'),ks=Object.keys(data).filter(k=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(data[k].end)).sort();
+ box.hidden=!ks.length;if(!ks.length)return;
+ const GO=1e6,ST=[];for(let v=1e4;v<1e5;v+=1e4)ST.push(v);for(let v=1e5;v<=GO;v+=5e4)ST.push(v);// every $10,000 up to $100,000, then every $50,000
+ const g$=v=>'$'+Math.round(v).toLocaleString('en-US'),f=v=>v>=1e6?v/1e6+'M':v/1e3+'k';
+ const pts=ks.map(k=>+data[k].end);if(num(data[ks[0]].start))pts.unshift(+data[ks[0]].start);
+ const b=pts[pts.length-1];
+ if(b>=GO){box.innerHTML=`<p class="gh">Goal reached<em>${f(GO)}</em></p><p class="gs">Your balance is ${g$(b)}.</p>`;return}
+ const done=ST.filter(v=>b>=v),prev=done.length?done[done.length-1]:0,nx=ST.find(v=>b<v),pct=Math.max(0,Math.min(1,(b-prev)/(nx-prev))),first=v=>pts.findIndex(x=>x>=v);
+ // The journey starts a little before the second-last stop you passed, and shows at most the last 24 points.
+ let st=done.length?Math.max(0,first(done[Math.max(0,done.length-2)])-2):0;st=Math.max(st,pts.length-24);
+ const N=pts.length-st,sidx=Array.from({length:Math.min(N,13)},(_,i)=>st+Math.round(i*(N-1)/(Math.min(N,13)-1||1)));// at most 13 points, so the journey rolls in broad curves
+ const w=sidx.map(i=>pts[i]),m=w.length,X0=34,X1=370,X=i=>m>1?X0+i*(X1-X0)/(m-1):X1,lo=Math.min(...w),hi=Math.max(...w),Y=v=>hi>lo?100-(v-lo)/(hi-lo)*60:70,
+  S=(x0,y0,x1,y1)=>`C${(x0+x1)/2} ${y0} ${(x0+x1)/2} ${y1} ${x1} ${y1}`,lx=X(m-1),ly=Y(b);
+ // One continuous dotted path, the same grey dots as the road ahead.
+ let jr='';if(m>1){let d=`M${X(0).toFixed(1)} ${Y(w[0]).toFixed(1)}`;for(let i=1;i<m;i++)d+=' '+S(X(i-1),Y(w[i-1]),X(i),Y(w[i])).replace(/(\d+\.\d+)/g,n=>(+n).toFixed(1));jr=`<path d="${d}" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>`}
+ const tk=(x,y)=>`<g class="gtk"><circle cx="${x}" cy="${y}" r="9" fill="var(--p)"/><path d="M${x-4} ${y}l3 3l5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="15" fill="transparent"/></g>`;
+ let ticks='',labs='',lastx=-99;
+ for(const v of done){const c=first(v);if(c<st&&v!==prev)continue;let i=sidx.findIndex(a=>a>=c);if(i<0)i=m-1;const x=X(i),y=Y(w[i]);ticks+=tk(x.toFixed(1),y.toFixed(1));if(x-lastx>34){labs+=`<text class="gl" x="${x.toFixed(1)}" y="130">${f(v)}</text>`;lastx=x}}
+ const fut=ST.filter(v=>v>b).slice(0,3),fx=[435,505,570],fy=[100,58,100];
+ let road=`M${lx.toFixed(1)} ${ly.toFixed(1)}`,px=lx,py=ly,nodes='';
+ fut.forEach((v,i)=>{road+=' '+S(px,py,fx[i],fy[i]);px=fx[i];py=fy[i];nodes+=`<g class="gup" data-t="${g$(v)}" data-d="${g$(v-b)} to go"><circle cx="${fx[i]}" cy="${fy[i]}" r="9" fill="var(--cell)" stroke="var(--p)" stroke-width="2.5"/><circle cx="${fx[i]}" cy="${fy[i]}" r="15" fill="transparent"/></g>`;labs+=`<text class="gl${v===nx?' on':''}" x="${fx[i]}" y="130">${f(v)}</text>`});
+ road+=' '+S(px,py,640,70);
+ const flag=`<g class="gup" data-t="${g$(GO)}" data-d="${g$(GO-b)} to go"><path d="M640 82V54M640 54L656 60L640 66" fill="var(--p)" stroke="var(--p)" stroke-width="2.5" stroke-linejoin="round"/><rect x="630" y="48" width="34" height="38" fill="transparent"/></g>`;
+ labs+=`<text class="gl" x="640" y="130">${f(GO)}</text><text class="gl gnow" data-b="${b}" x="${lx.toFixed(1)}" y="150">Now</text>`;
+ box.innerHTML=`<p class="gh"><span>Next goal ${g$(nx)}</span><em>${Math.floor(pct*100)}%</em></p><p class="gs">${g$(nx-b)} to go \u00b7 balance ${g$(b)}</p>
+ <svg class="gp" viewBox="0 0 680 160" role="img" aria-label="Balance ${esc(g$(b))}, ${Math.floor(pct*100)} percent of the way to ${esc(g$(nx))}. Final goal ${esc(g$(GO))}.">
+  <path d="${road}" fill="none" stroke="var(--mut)" stroke-opacity=".7" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>${jr}${ticks}${nodes}${flag}
+  <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="7" fill="#fff" stroke="${m>1&&b<w[m-2]?'var(--l)':'var(--p)'}" stroke-width="3.5"/><circle class="gnow" data-b="${b}" cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="18" fill="transparent"/>${labs}
+ </svg>`}
+// Hovering "Now" on the goal path shows your current balance, in the same tip the Streaks squares use.
+{const gw=$('gw'),tip=()=>document.getElementById('skt');
+ gw.addEventListener('pointerover',ev=>{const n=ev.target.closest('.gnow'),t=tip();if(!n||!t)return;t.innerHTML=`<small>Now</small><strong>${esc(cash(+n.dataset.b))}</strong>`;t.hidden=false;
+  const r=n.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.top-h-10<8?r.bottom+10:r.top-h-10)+'px'});
+ gw.addEventListener('pointerout',ev=>{if(ev.target.closest('.gnow')){const t=tip();if(t)t.hidden=true}})}
+// Hovering a stop you passed pops confetti; hovering a stop ahead shows how far it is. Skipped when the device asks for less motion.
+{const cols=['#3aa563','#e9993a','#d9534f','#4f9de8','#f3d34a','#ffffff'],tip=()=>document.getElementById('skt'),
+ pop=(el,n,sp)=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(let i=0;i<n;i++){const p=document.createElement('i'),a=Math.random()*Math.PI*2,d=sp*(.6+Math.random()*.7),z=4+Math.random()*3,dx=Math.cos(a)*d,dy=Math.sin(a)*d-12;
+   p.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;width:${z}px;height:${z*(i%2?1:2)}px;background:${cols[i%6]};border-radius:${i%3?'1px':'50%'};pointer-events:none;z-index:2147480001`;document.body.append(p);
+   p.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy+26}px)) rotate(${Math.round((Math.random()-.5)*600)}deg)`,opacity:0}],{duration:650+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>p.remove()}};
+ $('gw').addEventListener('pointerover',ev=>{const k=ev.target.closest('.gtk,.gup');if(!k||(ev.relatedTarget&&k.contains(ev.relatedTarget)))return;
+  if(k.classList.contains('gtk'))return pop(k,18,45);
+  const t=tip();if(t){t.innerHTML=`<small>Goal</small><strong>${esc(k.dataset.t)}</strong><em>${esc(k.dataset.d)}</em>`;t.hidden=false;const r=k.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';t.style.top=(r.top-h-10<8?r.bottom+10:r.top-h-10)+'px'}});
+ $('gw').addEventListener('pointerout',ev=>{const k=ev.target.closest('.gup');if(k&&!(ev.relatedTarget&&k.contains(ev.relatedTarget))){const t=tip();if(t)t.hidden=true}})}
 // Best weekday: your average result on each day of the week.
 function weekday(ys){const a=[0,1,2,3,4,5,6].map(()=>({s:0,n:0})),NM=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
  for(const[k,e]of ys){if(!num(e.amt)||!(e.r==='p'||e.r==='l'))continue;const d=parse(k).getDay();a[d].s+= +e.amt;a[d].n++}
